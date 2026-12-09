@@ -1,6 +1,7 @@
+use crate::git_exec::{git_ok, git_stdout};
 use crate::git_parse::{
-    collect_branch_diff, collect_working_diff, git_ok, git_stdout, status_has_changes,
-    strip_repo_prefix, synthesize_added_diff,
+    collect_branch_diff, collect_working_diff, status_has_changes, strip_repo_prefix,
+    synthesize_added_diff,
 };
 use crate::model::{DiffScope, DiffStatus, KogError, ScopeRequest};
 use std::collections::HashMap;
@@ -19,16 +20,10 @@ pub struct GitContext {
     pub default_branch: Option<String>,
     pub churn: HashMap<String, usize>,
     pub diff_files: HashMap<String, FileDiffStat>,
+    pub git_available: bool,
 }
 
-pub fn inspect_git(root: &Path, scope_req: ScopeRequest, churn_days: u32) -> GitContext {
-    if !is_git_repo(root) {
-        return GitContext {
-            diff_scope: Some(DiffScope::None),
-            ..GitContext::default()
-        };
-    }
-
+pub(crate) fn inspect_repo(root: &Path, scope_req: ScopeRequest, churn_days: u32) -> GitContext {
     let (prefix, has_head) = rayon::join(
         || {
             git_stdout(root, &["rev-parse", "--show-prefix"])
@@ -78,19 +73,15 @@ pub fn inspect_git(root: &Path, scope_req: ScopeRequest, churn_days: u32) -> Git
         default_branch,
         churn,
         diff_files,
+        git_available: true,
     }
 }
 
-pub fn unified_diff(
+pub(crate) fn repo_unified_diff(
     root: &Path,
     scope_req: ScopeRequest,
     rel_path: &str,
 ) -> Result<String, KogError> {
-    validate_rel_path(rel_path)?;
-    if !is_git_repo(root) {
-        return Ok(String::new());
-    }
-
     let (scope, has_head, branch_base) = resolve_diff_target(root, scope_req);
 
     match scope {
@@ -219,7 +210,10 @@ fn resolve_scope(scope_req: ScopeRequest, working_dirty: bool, has_branch_diff: 
     }
 }
 
-fn validate_rel_path(rel_path: &str) -> Result<(), KogError> {
+pub(crate) fn validate_rel_path(rel_path: &str) -> Result<(), KogError> {
+    if rel_path.ends_with(['/', '\\']) {
+        return Err(KogError::InvalidPath(rel_path.to_string()));
+    }
     let mut has_component = false;
     for component in Path::new(rel_path).components() {
         if !matches!(component, Component::Normal(_)) {
@@ -233,7 +227,7 @@ fn validate_rel_path(rel_path: &str) -> Result<(), KogError> {
     Ok(())
 }
 
-fn is_git_repo(root: &Path) -> bool {
+pub(crate) fn is_git_repo(root: &Path) -> bool {
     git_stdout(root, &["rev-parse", "--is-inside-work-tree"])
         .is_some_and(|out| out.trim() == "true")
 }

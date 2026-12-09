@@ -190,6 +190,7 @@ fn snapshot_serializes_cleanly_to_json() {
         root: "/tmp/demo".into(),
         diff_scope: DiffScope::Working,
         default_branch: Some("main".into()),
+        git_available: true,
         files: vec![FileHealth {
             path: "src/app.ts".into(),
             diff_status: DiffStatus::Modified,

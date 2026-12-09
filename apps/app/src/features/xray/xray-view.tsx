@@ -1,17 +1,22 @@
 import { EmptyState } from "@kog/ui";
 import { Box } from "lucide-react";
 import { useMemo, useState } from "react";
-import { districtOf } from "../../lib/file-labels";
+import { districtOf, isHotspot } from "../../lib/file-labels";
 import type { FileHealth } from "../../lib/types";
 import { FileHealthRail } from "../shell/file-health-rail";
+import { GitUnavailableBanner } from "./git-unavailable-banner";
+import { HotspotTriage } from "./hotspot-triage";
 import { XrayCityStage } from "./xray-city-stage";
 import { XrayFilters } from "./xray-filters";
 import { XrayTable } from "./xray-table";
 
 export type XrayTab = "city" | "table" | "hotspots";
 
+const HOTSPOT_LIMIT = 30;
+
 type XrayViewProps = {
   files: FileHealth[];
+  gitAvailable: boolean;
   tab: XrayTab;
   districts: string[];
   selectedDistrict: string;
@@ -23,6 +28,7 @@ type XrayViewProps = {
 
 export function XrayView({
   files,
+  gitAvailable,
   tab,
   districts,
   selectedDistrict,
@@ -54,7 +60,10 @@ export function XrayView({
       return f.path.toLowerCase().includes(query.trim().toLowerCase());
     });
     if (tab === "hotspots") {
-      return [...base].sort((a, b) => b.risk_score - a.risk_score).slice(0, 30);
+      return base
+        .filter(isHotspot)
+        .sort((a, b) => b.risk_score - a.risk_score)
+        .slice(0, HOTSPOT_LIMIT);
     }
     return base;
   }, [files, selectedDistrict, query, tab]);
@@ -87,6 +96,7 @@ export function XrayView({
         files={filtered}
         activeFile={activeFile}
         selectedPath={selected?.path ?? null}
+        gitAvailable={gitAvailable}
         filters={filters}
         onSelect={(file) => onSelectPath(file.path)}
         onHover={setHovered}
@@ -106,7 +116,7 @@ export function XrayView({
               </h1>
               <p className="text-sm text-muted-foreground">
                 {tab === "hotspots"
-                  ? "Top files ranked by composite Risk Score across the repository."
+                  ? "Files combining churn with size or a medium Risk Score, ranked for triage."
                   : "All repository files by size, 90-day git churn, and Risk Score."}
               </p>
             </div>
@@ -116,11 +126,22 @@ export function XrayView({
             </div>
           </div>
 
-          <XrayTable
-            files={filtered}
-            selectedPath={selected?.path ?? null}
-            onSelect={(file) => onSelectPath(file.path)}
-          />
+          {!gitAvailable && <GitUnavailableBanner />}
+
+          {tab === "hotspots" ? (
+            <HotspotTriage
+              hotspots={filtered}
+              selectedPath={selected?.path ?? null}
+              onSelect={(file) => onSelectPath(file.path)}
+            />
+          ) : (
+            <XrayTable
+              files={filtered}
+              selectedPath={selected?.path ?? null}
+              showDistrict={selectedDistrict === "all"}
+              onSelect={(file) => onSelectPath(file.path)}
+            />
+          )}
         </div>
       </div>
 

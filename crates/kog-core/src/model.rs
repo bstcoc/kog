@@ -13,7 +13,7 @@ pub enum KogError {
     Io(#[from] std::io::Error),
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ScopeRequest {
     #[default]
@@ -89,5 +89,6 @@ pub struct Snapshot {
     pub root: String,
     pub diff_scope: DiffScope,
     pub default_branch: Option<String>,
+    pub git_available: bool,
     pub files: Vec<FileHealth>,
 }

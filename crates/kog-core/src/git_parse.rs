@@ -1,9 +1,9 @@
 use crate::git::FileDiffStat;
+use crate::git_exec::git_stdout;
 use crate::model::{DiffStatus, KogError};
 use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
-use std::process::Command;
 
 pub(crate) fn collect_working_diff(
     root: &Path,
@@ -196,27 +196,4 @@ pub(crate) fn strip_repo_prefix(path: &str, prefix: &str) -> Option<String> {
     } else {
         cleaned.strip_prefix(prefix).map(ToString::to_string)
     }
-}
-
-pub(crate) fn git_ok(root: &Path, args: &[&str]) -> bool {
-    Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
-        .is_ok_and(|out| out.status.success())
-}
-
-pub(crate) fn git_stdout(root: &Path, args: &[&str]) -> Option<String> {
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["-c", "core.quotepath=false"])
-        .args(args)
-        .output()
-        .ok()?;
-    if !out.status.success() {
-        return None;
-    }
-    Some(String::from_utf8_lossy(&out.stdout).into_owned())
 }

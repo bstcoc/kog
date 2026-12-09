@@ -35,18 +35,21 @@ export function useKogData(scope: ScopeRequest): KogDataState {
   const [notes, setNotes] = useState<ReviewNote[]>([]);
   const requestIdRef = useRef(0);
 
-  const loadData = useCallback(async (targetScope: ScopeRequest) => {
-    const [snap, states, loadedNotes] = await Promise.all([
-      fetchSnapshot(targetScope),
-      fetchReviewStates(),
-      fetchReviewNotes(),
-    ]);
-    return { snap, states, loadedNotes };
-  }, []);
+  const loadData = useCallback(
+    async (targetScope: ScopeRequest, rescan: boolean) => {
+      const [snap, states, loadedNotes] = await Promise.all([
+        fetchSnapshot(targetScope, rescan),
+        fetchReviewStates(),
+        fetchReviewNotes(),
+      ]);
+      return { snap, states, loadedNotes };
+    },
+    [],
+  );
 
   const executeLoad = useCallback(
-    (targetScope: ScopeRequest, requestId: number) => {
-      loadData(targetScope)
+    (targetScope: ScopeRequest, requestId: number, rescan: boolean) => {
+      loadData(targetScope, rescan)
         .then(({ snap, states, loadedNotes }) => {
           if (requestIdRef.current !== requestId) return;
           setError(null);
@@ -78,7 +81,7 @@ export function useKogData(scope: ScopeRequest): KogDataState {
 
   useEffect(() => {
     const requestId = ++requestIdRef.current;
-    executeLoad(scope, requestId);
+    executeLoad(scope, requestId, false);
 
     return () => {
       requestIdRef.current += 1;
@@ -89,7 +92,7 @@ export function useKogData(scope: ScopeRequest): KogDataState {
     const requestId = ++requestIdRef.current;
     setRefreshing(true);
     setError(null);
-    executeLoad(scope, requestId);
+    executeLoad(scope, requestId, true);
   }, [scope, executeLoad]);
 
   const toggleReviewed = useCallback(
@@ -111,9 +114,7 @@ export function useKogData(scope: ScopeRequest): KogDataState {
           return copy;
         });
         setError(
-          err instanceof Error
-            ? err.message
-            : "Failed to update review state",
+          err instanceof Error ? err.message : "Failed to update review state",
         );
       }
     },

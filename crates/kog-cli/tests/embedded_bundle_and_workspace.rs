@@ -108,8 +108,8 @@ fn non_git_parent_with_nested_repos_serves_valid_snapshot() {
     assert_eq!(res.status, 200);
 
     let snap: Value = serde_json::from_slice(&res.body).expect("snapshot json");
-    assert_eq!(snap["diff_scope"], "none");
-    assert!(snap["default_branch"].is_null());
+    assert_eq!(snap["git_available"], true);
+    assert_eq!(snap["default_branch"], "main");
 
     let paths: Vec<&str> = snap["files"]
         .as_array()
