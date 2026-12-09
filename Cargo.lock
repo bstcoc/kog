@@ -501,7 +501,7 @@ dependencies = [
 
 [[package]]
 name = "kog-cli"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "clap",
@@ -521,7 +521,7 @@ dependencies = [
 
 [[package]]
 name = "kog-core"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "ignore",
  "rayon",

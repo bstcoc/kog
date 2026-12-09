@@ -80,6 +80,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: kog-*
@@ -88,12 +92,30 @@ jobs:
       - name: Generate checksums.txt
         run: sha256sum kog-*.tar.gz > checksums.txt && cat checksums.txt
 
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          version="${RELEASE_TAG#v}"
+          if [ -f CHANGELOG.md ]; then
+            awk -v ver="$version" '
+              BEGIN { gsub(/\./, "\\.", ver) }
+              $0 ~ "^## \\[" ver "\\]" { found=1; next }
+              found && ($0 ~ "^## \\[" || $0 ~ "^\\[[^]]+\\]:[[:space:]]") { exit }
+              found { print }
+            ' CHANGELOG.md | awk 'NF { p=1 } p' > release-notes.raw.md
+            if [ -s release-notes.raw.md ]; then
+              awk '{ lines[NR]=$0 } END { last=NR; while (last>0 && lines[last] ~ /^[[:space:]]*$/) last--; for (i=1; i<=last; i++) print lines[i] }' release-notes.raw.md > release-notes.md
+            fi
+            rm -f release-notes.raw.md
+          fi
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" kog-*.tar.gz checksums.txt --clobber --repo "$GITHUB_REPOSITORY"
+          elif [ -s release-notes.md ]; then
+            gh release create "$RELEASE_TAG" kog-*.tar.gz checksums.txt --verify-tag --notes-file release-notes.md --title "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$RELEASE_TAG" kog-*.tar.gz checksums.txt --verify-tag --generate-notes --title "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
           fi
