@@ -3,161 +3,129 @@
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="./assets/logo-dark.svg" />
       <source media="(prefers-color-scheme: light)" srcset="./assets/logo.svg" />
-      <img src="./assets/logo.svg" width="100px" alt="KOG logo" />
+      <img src="./assets/logo.svg" width="160" alt="KOG logo" />
     </picture>
   </a>
 </p>
 
-<h2 align="center">Every tool draws your codebase. KOG tells you what it missed.</h2>
-
-<p align="center"><a href="./docs/design/v0-design.md"><img src="./assets/icons/book.svg" width="12" height="12"/> Design</a> · <a href="./ROADMAP.md"><img src="./assets/icons/map.svg" width="12" height="12"/> Roadmap</a> · <a href="./docs/measurements/"><img src="./assets/icons/star.svg" width="12" height="12"/> Measurements</a></p>
+<h2 align="center">KOG — Review Radar & Codebase X-Ray</h2>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/cover-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/cover-light.svg" />
-    <img src="./assets/cover-light.svg" alt="KOG banner" />
-  </picture>
+  <strong>See what is heating up in your repository and what is risky in the changes you or your AI agents just made.</strong>
 </p>
 
-<br />
+<p align="center">
+  <a href="./docs/design/v2-design.md">Design</a> ·
+  <a href="./GLOSSARY.md">Glossary</a> ·
+  <a href="./ROADMAP.md">Roadmap</a> ·
+  <a href="./docs/adr/">ADRs</a>
+</p>
 
-> [!NOTE]
-> **v0.** TypeScript only, file-level granularity. The graph is a proof of the pipeline,
-> not an interface yet — no search, no filters, no clustering. What is finished is the
-> part that has to be right: the resolution, and the number that reports it.
+---
 
-<br />
+## Why KOG v2
 
-# Why KOG
+When an AI coding agent touches 15 files in a single turn, a flat alphabetical `git diff` hides risk. KOG scans your repository locally in milliseconds—**100% deterministic, zero LLMs, language-agnostic**—and ships as a **single Rust binary** with an embedded UI and a built-in MCP server. Nothing is ever written into the scanned repository.
 
-A dependency graph is easy to draw and easy to get wrong, and a wrong one is worse than
-none — it looks authoritative while quietly omitting edges.
+### Two unified views
 
-Take the most-depended-upon file in [documenso](https://github.com/documenso/documenso),
-`packages/prisma/index.ts`. Ask an agent, or yourself, *what depends on this?* The obvious
-move is to grep for its path:
+1. **Review Radar** *(diff-first)* — Automatically detects the active **Diff Scope** (`working` tree if dirty, otherwise current `branch` vs default branch). Ranks changed files by **Risk Score** (`0..=100`, `high` / `medium` / `low`) with exact, auditable reasons. Inspect unified diffs, toggle **Review State** (`J`/`K`/`R`), and leave inline or file **Review Notes** that AI agents pull live via MCP.
+2. **Codebase X-Ray** *(repo-wide)* — Maps the entire repository as an interactive **3D Code City** (`Three.js` `InstancedMesh`) alongside a sortable table:
+   - **Districts** = directories
+   - **Footprint** = file size (LOC)
+   - **Height** = 90-day git churn
+   - **Colour** = Risk Tier & active diff highlight
 
-```bash
-rg -l "packages/prisma/index" -g '*.ts' -g '*.tsx'   # 0 files
-rg -l "@documenso/prisma"     -g '*.ts' -g '*.tsx'   # 476 files
-```
+---
 
-Not one import names the path. All 476 go through the workspace package name, and grep
-cannot connect the two. The graph finds 484 edges into that file; the obvious answer finds
-none, and nothing says so.
+## Deterministic Risk Signals
 
-Resolving it means reading the root `package.json` `workspaces`, finding the package that
-declares that name, and following its `types` entry to source rather than its `main` entry
-into `dist/`.
+Works out of the box on TypeScript, Rust, Go, Python, Swift, and mixed monorepos—no language-specific AST parser required.
 
-KOG does that, along with `tsconfig` `paths` across `extends` chains — and then reports,
-specifier by specifier, everything it still could not resolve.
+| # | Risk Signal | How it is measured |
+| --- | --- | --- |
+| 1 | **Git Churn** | Commit count touching the file over the last 90 days |
+| 2 | **Size & Indentation** | Non-empty LOC + language-agnostic max/average indentation depth |
+| 3 | **Diff Magnitude** | Lines added/deleted + rewrite ratio in the active Diff Scope |
+| 4 | **Test Pairing** | Presence of a sibling/mirror test file and whether the diff updated it |
+| 5 | **Sensitive Zones** | Configurable path patterns (`auth`, `security`, `migration`, `schema`, `payment`, `billing`, `.github/workflows`, manifests, etc.) |
 
-<br />
+---
 
-# Installation
+## Quick Start
 
-### <img src="./assets/icons/rocket.svg" width="14" height="14"/> Build and install
+### Build & install from source
+
+Requires [Bun](https://bun.sh) and [Rust](https://rustup.rs) (`stable`).
 
 ```bash
 git clone https://github.com/kog-hq/kog
 cd kog
-just install
+bun install
+bun run build
+cargo install --path crates/kog-cli
 ```
 
-Builds the page, then the CLI that embeds it, then installs `kog` to `~/.cargo/bin`.
-No `just`? The [`justfile`](justfile) shows the two commands it runs.
-
-### <img src="./assets/icons/code.svg" width="14" height="14"/> Run it
+### Run the local UI
 
 ```bash
 cd ~/your-project
-kog
+kog                         # scans ".", binds 127.0.0.1:0, opens browser
+kog ~/other-repo --no-open  # prints URL without opening browser
+kog . --port 4173           # bind a specific loopback port
 ```
 
-Scans the current directory, serves the graph from a page embedded in the binary, opens
-your browser. Nothing is written to your project.
+### Connect an AI agent via MCP (`stdio`)
+
+KOG exposes four deterministic tools over MCP `stdio` and bridges live **Review Notes** from any running local `kog` UI server:
+
+```json
+{
+  "mcpServers": {
+    "kog": {
+      "command": "kog",
+      "args": ["mcp", "/path/to/your-project"]
+    }
+  }
+}
+```
+
+| Tool | Purpose |
+| --- | --- |
+| `kog_diff_radar` | Active Diff Scope ranked by Risk Score with Risk Tier, exact reasons, and Review State |
+| `kog_xray` | Top repository Hotspots, filterable by directory prefix or Risk Signal |
+| `kog_file_health` | Full Risk Signal breakdown, Review Notes, and unified diff for one file |
+| `kog_review_notes` | List, delete, or clear human Review Notes left in Review Radar |
+
+---
+
+## Optional `.kog.toml`
+
+Place a `.kog.toml` at your repository root to customize churn window, ignored paths, or Sensitive Zones:
+
+```toml
+[scan]
+churn_days = 90
+ignore = ["vendor", "generated"]
+
+[sensitive_zones]
+patterns = ["checkout", "ledger"]
+replace = false
+```
+
+---
+
+## Development
 
 ```bash
-kog view ~/other      # view a different project
-kog scan              # stats to stdout, writes nothing
-kog scan -o g.json    # write the graph as JSON
+bun run check                                            # file size <= 300 LOC, anti-slop, oxlint, tsgo, knip
+bun run build                                            # build embedded React/Vite SPA
+cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+cargo build --bin kog && bun run test:e2e                # real-binary Playwright E2E suite (e2e.com)
 ```
 
-The server binds to `127.0.0.1` on an OS-assigned port and prints the URL before opening
-anything, so `kog` over SSH still tells you where to look.
+Contributions welcome — see [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md).
 
-<br />
-
-# The number, and how to check it
-
-Every scan reports a resolution rate. Externals leave the denominator — `import react` has
-no file to point at. So do **excluded** specifiers: those resolved to a real path outside
-the scanned set, which is a policy decision, not a parser failure.
-
-```
-resolution rate = resolved / (internal − excluded)
-```
-
-Measured on two public repositories, at a commit you can check out yourself:
-
-| Repository | Files | Internal | Resolved | Unresolved | Rate |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| [documenso/documenso](https://github.com/documenso/documenso) | 2,073 | 10,346 | 10,101 | 229 | **0.9778** |
-| [TanStack/query](https://github.com/TanStack/query) | 1,027 | 1,588 | 1,462 | 8 | **0.9946** |
-
-The remainder is not hidden. Every specifier that did not become an edge is listed in
-`stats.diagnostics` with its file, its line and its category — on documenso, 225 of the 229
-are imports into code that `prisma generate` and `react-router typegen` produce, absent from
-a fresh clone. Run those generators and they resolve.
-
-Reproduce it:
-
-```bash
-git clone --depth 1 https://github.com/documenso/documenso
-kog scan documenso
-```
-
-Full breakdown, with the raw output and every gap categorised, in
-[`docs/measurements/`](docs/measurements/).
-
-<br />
-
-# <img src="./assets/icons/shield.svg" width="20" height="20"/> What it does not do
-
-Stated plainly, because a tool that only advertises its strengths is not measuring anything.
-
-- **One language.** TypeScript and TSX. Go is next, and it will publish its own rate — a
-  language ships when it passes its own gate, not when its grammar compiles.
-- **Files, not symbols.** Nodes are files, edges are static imports. Call graphs need a type
-  checker to be right, and a wrong call graph is worse than a coarse import graph.
-- **No dynamic `import()`**, no `require()`.
-- **The renderer is a prototype.** It proves 2,000 nodes render and stay interactive. It is
-  not an interface.
-- **Two repositories is not a corpus.** The rates above are two data points, both TypeScript.
-
-<br />
-
-# Stack
-
-Rust, [tree-sitter](https://tree-sitter.github.io) for parsing, no LLM anywhere in the
-pipeline — resolution is deterministic or it is not reported. The page is
-[sigma.js](https://www.sigmajs.org) and [graphology](https://graphology.github.io) on WebGL,
-built with Vite and embedded in the binary at compile time.
-
-<br />
-
-# Project status
-
-v0 is complete and measured. [`ROADMAP.md`](ROADMAP.md) has the order: recording *why* each
-specifier was excluded, then Go, then an MCP server so an agent can ask the graph questions
-instead of grepping, then a desktop shell.
-
-Contributions welcome — [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
-
-<br />
-
-# License
+## License
 
 Dual-licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), at your option.
