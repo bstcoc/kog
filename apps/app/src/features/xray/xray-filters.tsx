@@ -35,7 +35,7 @@ export function XrayFilters({
         aria-label="Search repository files"
         className={
           compact
-            ? "h-8 w-44 rounded-xl border-transparent bg-muted/60 text-xs focus-visible:border-border focus-visible:bg-white"
+            ? "h-8 w-44 rounded-md border-transparent bg-muted/60 text-xs focus-visible:border-border focus-visible:bg-background"
             : "w-56"
         }
       />
@@ -44,7 +44,7 @@ export function XrayFilters({
         value={selectedDistrict}
         onValueChange={onSelectDistrict}
         options={districtOptions}
-        className={compact ? "h-8 rounded-xl bg-white text-xs" : undefined}
+        className={compact ? "h-8 rounded-md bg-background text-xs" : undefined}
       />
     </>
   );

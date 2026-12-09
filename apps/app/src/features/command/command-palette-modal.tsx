@@ -106,7 +106,7 @@ export function CommandPaletteModal({
         ref={dialogRef}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-hairline bg-popover shadow-popover"
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-hairline bg-popover shadow-popover"
       >
         <div className="flex items-center gap-2.5 border-b border-border px-3.5 py-2.5">
           <Search className="h-4 w-4 text-muted-foreground" />
