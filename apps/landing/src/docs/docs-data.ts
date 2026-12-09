@@ -21,6 +21,7 @@ export const CLI_COMMANDS = [
   { command: "kog <path> --no-open", defaultVal: "no browser launch" },
   { command: "kog <path> --port <u16>", defaultVal: "127.0.0.1:<port>" },
   { command: "kog mcp [path]", defaultVal: "MCP stdio (root = .)" },
+  { command: "kog update", defaultVal: "GitHub Releases" },
 ] as const;
 
 export const RADAR_SHORTCUTS = [

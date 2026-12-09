@@ -61,8 +61,8 @@ export const de: LandingMessages = {
   install: {
     eyebrow: "Installation",
     title: "Lokal. Deterministisch. Ein Binary.",
-    lead: "Kein Konto, keine Cloud, kein LLM. Wird mit Bun und Rust aus dem Quellcode gebaut.",
-    copySteps: "Installationsschritte kopieren",
+    lead: "Kein Konto, keine Cloud, kein LLM. Vorgefertigte Binaries für macOS und Linux, per SHA-256 verifiziert.",
+    copySteps: "Installationsbefehl kopieren",
     copyRun: "Startbefehl kopieren",
     runHint: "Starte es in einem beliebigen Git-Repo.",
     copied: "Kopiert",

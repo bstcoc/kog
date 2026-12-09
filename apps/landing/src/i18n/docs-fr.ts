@@ -20,7 +20,7 @@ export const docsFr: DocsMessages = {
     configuration: "Configuration",
   },
   leads: {
-    "quick-start": "Compilez KOG depuis les sources avec Bun et Rust, puis analysez n’importe quel dépôt git local en quelques secondes.",
+    "quick-start": "Installez KOG en une commande, puis analysez n’importe quel dépôt git local en quelques secondes.",
     "review-radar": "Classez chaque fichier du Diff Scope actif par Risk Score afin de relire d’abord les changements les plus risqués.",
     "codebase-xray": "Explorez la santé globale du dépôt dans la 3D Code City ou la liste classée des Hotspots.",
     "risk-signals": "Cinq signaux déterministes et agnostiques au langage, additionnés en un Risk Score de 0 à 100 avec raisons auditables.",
@@ -51,6 +51,7 @@ export const docsFr: DocsMessages = {
     "Scanne un dépôt et affiche l’URL locale loopback sans ouvrir le navigateur.",
     "Démarre l’interface web embarquée sur un port loopback précis sur 127.0.0.1.",
     "Lance le serveur MCP JSON-RPC sur stdio pour les agents de code IA.",
+    "Télécharge la dernière GitHub Release pour votre plateforme, vérifie son SHA-256 et remplace le binaire sur place.",
   ],
   shortcutDescriptions: [
     "Passe au fichier suivant dans le classement Review Radar.",
@@ -79,9 +80,14 @@ export const docsFr: DocsMessages = {
     "quick-start": [
       {
         id: "install",
-        heading: "Installer depuis les sources",
-        body: "KOG est distribué sous la forme d’un unique binaire Rust embarquant son interface web. Vous avez uniquement besoin de Bun et de Rust (stable).",
+        heading: "Installation",
+        body: "Installez le binaire unique précompilé pour macOS (Apple Silicon, Intel) ou Linux (x86_64, arm64), vérifié via le fichier checksums.txt de la release. Par défaut il s’installe dans ~/.local/bin (personnalisable via KOG_INSTALL_DIR) et se met à jour avec kog update.",
         note: "Le scan tourne 100 % en local : aucun code ni métadonnée de dépôt envoyé, zéro LLM et aucune écriture dans le dépôt scanné. Seul appel sortant : une vérification optionnelle des mises à jour sur GitHub Releases (KOG_NO_UPDATE_CHECK=1 la désactive).",
+      },
+      {
+        id: "build-from-source",
+        heading: "Compiler depuis les sources",
+        body: "Vous préférez compiler localement ? KOG est distribué sous la forme d’un unique binaire Rust embarquant son interface web. Vous avez uniquement besoin de Bun et de Rust (stable).",
       },
       {
         id: "cli",

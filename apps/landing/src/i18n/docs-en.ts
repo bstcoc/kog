@@ -20,7 +20,7 @@ export const docsEn: DocsMessages = {
     configuration: "Configuration",
   },
   leads: {
-    "quick-start": "Build KOG from source with Bun and Rust, then inspect any local git repository in seconds.",
+    "quick-start": "Install KOG with one command, then inspect any local git repository in seconds.",
     "review-radar": "Rank every file in the active Diff Scope by Risk Score so you review the riskiest edits first.",
     "codebase-xray": "Explore repository-wide health in 3D Code City or the ranked Hotspots list.",
     "risk-signals": "Five deterministic, language-agnostic signals summed into a 0–100 Risk Score with auditable reasons.",
@@ -51,6 +51,7 @@ export const docsEn: DocsMessages = {
     "Scan a repository and print the local loopback URL without launching a browser.",
     "Bind the embedded web UI to a specific loopback port on 127.0.0.1.",
     "Start the JSON-RPC MCP server over stdio for AI coding agents.",
+    "Download the latest GitHub Release for this platform, verify its SHA-256, and replace the binary in place.",
   ],
   shortcutDescriptions: [
     "Move selection to the next ranked file in Review Radar.",
@@ -79,9 +80,14 @@ export const docsEn: DocsMessages = {
     "quick-start": [
       {
         id: "install",
-        heading: "Install from source",
-        body: "KOG ships as a single Rust binary with the web UI embedded at build time. You need Bun and a stable Rust toolchain.",
+        heading: "Install",
+        body: "Install the prebuilt single binary for macOS (Apple Silicon, Intel) or Linux (x86_64, arm64), verified against the release checksums.txt. By default it installs to ~/.local/bin (override with KOG_INSTALL_DIR) and self-updates with kog update.",
         note: "Scanning runs 100% locally: zero code or repository metadata sent anywhere, zero LLM calls, and zero writes inside the scanned repository. The only outbound call is an optional GitHub Releases update check (KOG_NO_UPDATE_CHECK=1 disables it).",
+      },
+      {
+        id: "build-from-source",
+        heading: "Build from source",
+        body: "Prefer compiling locally? KOG ships as a single Rust binary with the web UI embedded at build time. You need Bun and a stable Rust toolchain.",
       },
       {
         id: "cli",

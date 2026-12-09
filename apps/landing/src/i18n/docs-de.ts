@@ -20,7 +20,7 @@ export const docsDe: DocsMessages = {
     configuration: "Konfiguration",
   },
   leads: {
-    "quick-start": "Baue KOG mit Bun und Rust aus dem Quellcode und prüfe jedes lokale Git-Repository in Sekunden.",
+    "quick-start": "Installiere KOG mit einem Befehl und prüfe jedes lokale Git-Repository in Sekunden.",
     "review-radar": "Sortiere jede geänderte Datei im aktiven Diff Scope nach Risk Score, um die riskantesten Änderungen zuerst zu prüfen.",
     "codebase-xray": "Erkunde die Gesundheit des gesamten Repositorys in der 3D Code City oder der priorisierten Hotspots-Liste.",
     "risk-signals": "Fünf deterministische, sprachunabhängige Signale ergeben einen Risk Score von 0–100 mit nachvollziehbaren Gründen.",
@@ -51,6 +51,7 @@ export const docsDe: DocsMessages = {
     "Scannt ein Repository und gibt die lokale Loopback-URL aus, ohne den Browser zu starten.",
     "Bindet die eingebettete Web-UI an einen festen Loopback-Port auf 127.0.0.1.",
     "Startet den JSON-RPC-MCP-Server über stdio für KI-Coding-Agenten.",
+    "Lädt das neueste GitHub Release für deine Plattform, prüft die SHA-256-Prüfsumme und ersetzt das Binary direkt.",
   ],
   shortcutDescriptions: [
     "Springt zur nächsten gerankten Datei im Review Radar.",
@@ -79,9 +80,14 @@ export const docsDe: DocsMessages = {
     "quick-start": [
       {
         id: "install",
-        heading: "Aus dem Quellcode installieren",
-        body: "KOG wird als einzelnes Rust-Binary mit eingebetteter Web-UI gebaut. Du benötigst lediglich Bun und eine aktuelle Rust-Toolchain.",
+        heading: "Installation",
+        body: "Installiere das vorgefertigte Einzel-Binary für macOS (Apple Silicon, Intel) oder Linux (x86_64, arm64), verifiziert anhand der Release-Datei checksums.txt. Standardmäßig landet es in ~/.local/bin (überschreibbar mit KOG_INSTALL_DIR) und aktualisiert sich per kog update.",
         note: "Der Scan läuft 100 % lokal: kein Code und keine Repository-Metadaten werden versendet, keine LLMs und keine Schreibzugriffe im gescannten Repository. Einziger ausgehender Aufruf ist eine optionale Update-Prüfung gegen GitHub Releases (KOG_NO_UPDATE_CHECK=1 schaltet sie ab).",
+      },
+      {
+        id: "build-from-source",
+        heading: "Aus dem Quellcode bauen",
+        body: "Lieber lokal kompilieren? KOG wird als einzelnes Rust-Binary mit eingebetteter Web-UI gebaut. Du benötigst lediglich Bun und eine aktuelle Rust-Toolchain.",
       },
       {
         id: "cli",

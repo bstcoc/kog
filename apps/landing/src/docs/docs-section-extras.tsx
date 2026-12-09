@@ -1,7 +1,7 @@
 import { Kbd, RiskBadge } from "@kog/ui";
 import { CodeBlock } from "../components/code-block";
 import { useDocsMessages } from "../i18n/use-docs-messages";
-import { INSTALL_STEPS } from "../lib/landing-data";
+import { BUILD_FROM_SOURCE_STEPS, INSTALL_STEPS } from "../lib/landing-data";
 import type { DocsSlug } from "../lib/router";
 import {
   CLI_COMMANDS,
@@ -27,7 +27,16 @@ export function DocsSectionExtras({ slug, sectionId }: DocsSectionExtrasProps) {
   const c = docs.columns;
 
   if (slug === "quick-start" && sectionId === "install") {
-    return <CodeBlock lines={INSTALL_STEPS} label={docs.copySnippet} />;
+    return (
+      <div className="flex flex-col gap-3">
+        <CodeBlock lines={INSTALL_STEPS} label={docs.copySnippet} />
+        <CodeBlock lines={["kog"]} label={docs.copySnippet} />
+      </div>
+    );
+  }
+
+  if (slug === "quick-start" && sectionId === "build-from-source") {
+    return <CodeBlock lines={BUILD_FROM_SOURCE_STEPS} label={docs.copySnippet} />;
   }
 
   if (slug === "quick-start" && sectionId === "cli") {
