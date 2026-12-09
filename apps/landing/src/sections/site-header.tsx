@@ -40,7 +40,7 @@ export function SiteHeader() {
           <AppLink
             to="/docs"
             aria-current={isDocs ? "page" : undefined}
-            className={`${HEADER_ACTION_CLASS} ${isDocs ? "bg-muted text-foreground" : HEADER_ACTION_IDLE_CLASS}`}
+            className={`${HEADER_ACTION_CLASS} px-2.5 ${isDocs ? "bg-muted text-foreground" : HEADER_ACTION_IDLE_CLASS}`}
           >
             <span>{header.docs}</span>
           </AppLink>
@@ -50,9 +50,9 @@ export function SiteHeader() {
           <a
             href={GITHUB_URL}
             aria-label="GitHub"
-            className="kog-btn ml-1 inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background text-foreground no-underline hover:bg-muted"
+            className="kog-btn ml-1 inline-flex h-8 w-8 items-center justify-center rounded-md border p-0 border-border bg-background text-foreground no-underline hover:bg-muted"
           >
-            <GithubMark />
+            <GithubMark className="h-4 w-4 shrink-0" />
           </a>
         </div>
       </div>

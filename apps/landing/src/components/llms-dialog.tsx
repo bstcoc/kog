@@ -1,5 +1,5 @@
 import { Button } from "@kog/ui";
-import { ExternalLink, Sparkles, X } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useLandingMessages } from "../i18n/use-landing-messages";
@@ -103,12 +103,9 @@ export function LlmsDialog({ open, onClose }: LlmsDialogProps) {
       >
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-5 py-4">
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <Sparkles aria-hidden="true" className="h-4 w-4 text-primary" />
-              <h2 id={titleId} className="m-0 text-[15px] font-semibold tracking-[-0.02em] text-foreground">
-                {llms.title}
-              </h2>
-            </div>
+            <h2 id={titleId} className="m-0 text-[15px] font-semibold tracking-[-0.02em] text-foreground">
+              {llms.title}
+            </h2>
             <p className="m-0 mt-1 text-[13px] text-muted-foreground">{llms.subtitle}</p>
           </div>
           <div className="flex shrink-0 items-center gap-1">
