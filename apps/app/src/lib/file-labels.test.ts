@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { isHotspot, pathWithinDistrict } from "./file-labels";
+import { isHotspot } from "./file-labels";
 import type { FileHealth } from "./types";
 
 function file(risk: number, churn: number, loc: number): FileHealth {
@@ -37,16 +37,3 @@ describe("isHotspot", () => {
   });
 });
 
-describe("pathWithinDistrict", () => {
-  test("strips the district prefix", () => {
-    expect(pathWithinDistrict("crates/kog-core/src/git.rs")).toBe("src/git.rs");
-  });
-
-  test("keeps root files intact", () => {
-    expect(pathWithinDistrict("README.md")).toBe("README.md");
-  });
-
-  test("keeps the file name for single-segment districts", () => {
-    expect(pathWithinDistrict("docs/guide.md")).toBe("guide.md");
-  });
-});

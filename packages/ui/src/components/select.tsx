@@ -53,7 +53,7 @@ export function Select({
               <SelectPrimitive.Item
                 key={opt.value}
                 value={opt.value}
-                className="relative flex h-8 cursor-pointer items-center rounded-lg pr-8 pl-2.5 text-[13px] text-foreground outline-none select-none data-[highlighted]:bg-muted data-[state=checked]:font-medium"
+                className="relative flex h-8 cursor-pointer items-center rounded-sm pr-8 pl-2.5 text-[13px] text-foreground outline-none select-none data-[highlighted]:bg-muted data-[state=checked]:font-medium"
               >
                 <SelectPrimitive.ItemText>
                   <span lang={opt.lang} className="inline-flex items-center gap-2">

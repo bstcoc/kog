@@ -22,7 +22,7 @@ export const docsEn: DocsMessages = {
   leads: {
     "quick-start": "Build KOG from source with Bun and Rust, then inspect any local git repository in seconds.",
     "review-radar": "Rank every file in the active Diff Scope by Risk Score so you review the riskiest edits first.",
-    "codebase-xray": "Explore repository-wide health in 3D Code City, a sortable Table, or the Hotspots list.",
+    "codebase-xray": "Explore repository-wide health in 3D Code City or the ranked Hotspots list.",
     "risk-signals": "Five deterministic, language-agnostic signals summed into a 0–100 Risk Score with auditable reasons.",
     "mcp-server": "Expose Risk Scores, Hotspots, and live human Review Notes to AI coding agents over MCP stdio.",
     configuration: "Customize churn lookback, ignored paths, and Sensitive Zones with an optional .kog.toml file.",
@@ -115,8 +115,8 @@ export const docsEn: DocsMessages = {
       },
       {
         id: "views",
-        heading: "Table, Hotspots & Command Palette",
-        body: "Switch between 3D Code City, the sortable Table view, and the Hotspots list whenever you want exact numbers. Filter by District or press Cmd+K to open the Command Palette and jump straight to any file or District.",
+        heading: "Hotspots & Command Palette",
+        body: "Switch from 3D Code City to the ranked Hotspots list whenever you want exact numbers. Filter by District or press Cmd+K to open the Command Palette and jump straight to any file or District.",
       },
     ],
     "risk-signals": [

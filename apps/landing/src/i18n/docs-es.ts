@@ -22,7 +22,7 @@ export const docsEs: DocsMessages = {
   leads: {
     "quick-start": "Compila KOG desde el código fuente con Bun y Rust e inspecciona cualquier repositorio git local en segundos.",
     "review-radar": "Ordena cada archivo del Diff Scope activo por Risk Score para revisar primero los cambios más arriesgados.",
-    "codebase-xray": "Explora la salud global del repositorio en 3D Code City, la tabla ordenable o la lista de Hotspots.",
+    "codebase-xray": "Explora la salud global del repositorio en 3D Code City o la lista clasificada de Hotspots.",
     "risk-signals": "Cinco señales deterministas independientes del lenguaje sumadas en un Risk Score de 0 a 100 con razones auditables.",
     "mcp-server": "Expone Risk Scores, Hotspots y Review Notes en vivo a tus agentes de código mediante MCP stdio.",
     configuration: "Ajusta la ventana de churn, rutas ignoradas y Sensitive Zones con un archivo .kog.toml opcional.",
@@ -115,8 +115,8 @@ export const docsEs: DocsMessages = {
       },
       {
         id: "views",
-        heading: "Tabla, Hotspots y Command Palette",
-        body: "Cambia entre 3D Code City, la tabla ordenable y la lista de Hotspots cuando necesites cifras exactas. Filtra por District o pulsa Cmd+K para abrir la Command Palette.",
+        heading: "Hotspots y Command Palette",
+        body: "Cambia de 3D Code City a la lista clasificada de Hotspots cuando necesites cifras exactas. Filtra por District o pulsa Cmd+K para abrir la Command Palette.",
       },
     ],
     "risk-signals": [

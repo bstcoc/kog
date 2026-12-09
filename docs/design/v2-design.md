@@ -15,7 +15,7 @@ When AI coding agents touch 15 files in a single turn, a flat alphabetical `git 
 KOG v2 unifies two complementary views powered by one deterministic, language-agnostic engine:
 
 1. **Review Radar** *(diff-first)* — Automatically detects the active **Diff Scope** (local working tree if dirty, otherwise current branch vs default branch, with a switcher in the UI). Ranks changed files by **Risk Score** (`high` / `medium` / `low`) with exact, human-readable reasons. The reviewer inspects diffs, marks files as reviewed, and leaves **Review Notes** that AI agents pull via MCP to fix issues directly.
-2. **Codebase X-Ray** *(repo-wide)* — Renders the entire repository as an interactive **3D Code City** (`Three.js` `InstancedMesh`) alongside a sortable table:
+2. **Codebase X-Ray** *(repo-wide)* — Renders the entire repository as an interactive **3D Code City** (`Three.js` `InstancedMesh`) alongside a ranked Hotspots list:
    - Directories = districts
    - Footprint area = file size (LOC)
    - Building height = 90-day git churn
@@ -76,7 +76,7 @@ kog/
 │       └── src/
 │           ├── features/
 │           │   ├── radar/      # Review Radar (risk list, diff viewer, review notes)
-│           │   └── xray/       # Codebase X-Ray (Three.js InstancedMesh Code City + table)
+│           │   └── xray/       # Codebase X-Ray (Three.js InstancedMesh Code City + Hotspots)
 │           └── lib/            # Typed API client & state
 ├── packages/
 │   └── ui/                     # Reusable UI components built on shadcn/ui (Radix) + Tailwind CSS v4

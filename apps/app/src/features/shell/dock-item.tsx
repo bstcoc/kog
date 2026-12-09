@@ -25,7 +25,7 @@ export function DockItem({
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       data-section={value}
-      className={`kog-btn relative inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl px-3 text-[13px] font-medium ${
+      className={`kog-btn relative inline-flex h-9 cursor-pointer items-center gap-2 rounded-md px-3 text-[13px] font-medium ${
         active
           ? "text-background"
           : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -37,7 +37,7 @@ export function DockItem({
         <span
           className={`rounded-md px-1.5 py-0.5 text-[11px] tabular-nums ${
             active
-              ? "bg-white/15 text-background"
+              ? "bg-background/15 text-background"
               : highlightBadge
                 ? "bg-primary/12 text-primary"
                 : "bg-muted text-muted-foreground"

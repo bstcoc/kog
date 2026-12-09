@@ -110,7 +110,7 @@ export function CodeCityCanvas({
   if (!webglSupported) {
     return (
       <div className="flex h-full items-center justify-center bg-sidebar p-8 text-center text-[13px] text-muted-foreground">
-        WebGL is unavailable in this browser context. Switch to the Table tab to
+        WebGL is unavailable in this browser context. Switch to the Hotspots tab to
         inspect all Codebase X-Ray Hotspots.
       </div>
     );

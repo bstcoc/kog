@@ -66,7 +66,7 @@ export function XrayCityStage({
             size="sm"
             onClick={() => setResetToken((n) => n + 1)}
             aria-label="Recenter view (Esc, F or double-click)"
-            className="h-8 rounded-xl px-2.5 text-xs"
+            className="h-8 rounded-md px-2.5 text-xs"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>

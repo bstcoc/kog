@@ -33,7 +33,7 @@ Diff-focused view that ranks every file in the active Diff Scope by Risk Score s
 
 ## Codebase X-Ray
 
-Repository-wide health view mapping every file into an interactive 3D Code City (`Three.js` `InstancedMesh`), paired with Home, sortable Table, Hotspots list, and Command Palette (`Cmd+K`).
+Repository-wide health view mapping every file into an interactive 3D Code City (`Three.js` `InstancedMesh`), paired with Home, a ranked Hotspots list, and Command Palette (`Cmd+K`).
 
 - **Districts**: Directories (up to two path segments).
 - **Footprint**: File size (non-empty LOC).

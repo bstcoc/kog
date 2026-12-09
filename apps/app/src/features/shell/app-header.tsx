@@ -36,7 +36,7 @@ export function AppHeader({
       }`}
     >
       <div
-        className={`pointer-events-auto flex items-center gap-2 rounded-xl px-3 py-1.5 ${
+        className={`pointer-events-auto flex items-center gap-2 rounded-2xl px-3 py-1.5 ${
           immersive ? "kog-floating" : "-ml-3"
         }`}
       >
