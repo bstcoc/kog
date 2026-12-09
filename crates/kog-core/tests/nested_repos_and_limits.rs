@@ -90,3 +90,30 @@ fn caps_text_metrics_for_oversized_files() {
     assert!(huge.signals.loc > 0);
     assert!(huge.signals.loc < full_loc);
 }
+
+#[cfg(unix)]
+#[test]
+fn ignores_command_hooks_from_untrusted_nested_repo_config() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = tempdir().expect("tempdir");
+    let root = dir.path();
+    let repo = root.join("repo-a");
+    init_committed_repo(&repo, "src/main.ts", 1);
+    fs::write(repo.join("src/main.ts"), "export const v = 9;\n").expect("modify");
+
+    let marker = root.join("hook-ran");
+    let hook = root.join("hook.sh");
+    fs::write(&hook, format!("#!/bin/sh\ntouch '{}'\n", marker.display())).expect("hook");
+    fs::set_permissions(&hook, fs::Permissions::from_mode(0o755)).expect("chmod");
+    let hook_path = hook.display().to_string();
+    run_git(&repo, &["config", "core.fsmonitor", &hook_path]);
+    run_git(&repo, &["config", "diff.external", &hook_path]);
+
+    scan_repo(root, ScopeRequest::Auto).expect("scan");
+    file_diff(root, ScopeRequest::Working, "repo-a/src/main.ts").expect("diff");
+    assert!(
+        !marker.exists(),
+        "untrusted git config must not run commands"
+    );
+}

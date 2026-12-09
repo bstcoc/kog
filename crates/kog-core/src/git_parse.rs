@@ -13,9 +13,21 @@ pub(crate) fn collect_working_diff(
 ) -> HashMap<String, FileDiffStat> {
     let mut map = HashMap::new();
     let numstat_args: Vec<&str> = if has_head {
-        vec!["diff", "--numstat", "HEAD"]
+        vec![
+            "diff",
+            "--no-ext-diff",
+            "--no-textconv",
+            "--numstat",
+            "HEAD",
+        ]
     } else {
-        vec!["diff", "--numstat", "--cached"]
+        vec![
+            "diff",
+            "--no-ext-diff",
+            "--no-textconv",
+            "--numstat",
+            "--cached",
+        ]
     };
     if let Some(out) = git_stdout(root, &numstat_args) {
         parse_numstat(&out, prefix, &mut map);
@@ -72,10 +84,19 @@ pub(crate) fn collect_branch_diff(
 ) -> HashMap<String, FileDiffStat> {
     let mut map = HashMap::new();
     let range = format!("{base}...HEAD");
-    if let Some(out) = git_stdout(root, &["diff", "--numstat", &range]) {
+    if let Some(out) = git_stdout(
+        root,
+        &[
+            "diff",
+            "--no-ext-diff",
+            "--no-textconv",
+            "--numstat",
+            &range,
+        ],
+    ) {
         parse_numstat(&out, prefix, &mut map);
     }
-    if let Some(out) = git_stdout(root, &["diff", "--name-status", &range]) {
+    if let Some(out) = git_stdout(root, &["diff", "--no-ext-diff", "--name-status", &range]) {
         for line in out.lines() {
             let mut parts = line.split('\t');
             let Some(code) = parts.next() else { continue };
@@ -198,19 +219,34 @@ pub(crate) fn strip_repo_prefix(path: &str, prefix: &str) -> Option<String> {
     }
 }
 
-pub(crate) fn git_ok(root: &Path, args: &[&str]) -> bool {
-    Command::new("git")
-        .arg("-C")
+fn git_command(root: &Path) -> Command {
+    let mut cmd = Command::new("git");
+    cmd.arg("-C")
         .arg(root)
+        .args([
+            "-c",
+            "core.fsmonitor=false",
+            "-c",
+            "core.hooksPath=/dev/null",
+            "-c",
+            "diff.external=",
+            "-c",
+            "core.pager=cat",
+        ])
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env_remove("GIT_EXTERNAL_DIFF");
+    cmd
+}
+
+pub(crate) fn git_ok(root: &Path, args: &[&str]) -> bool {
+    git_command(root)
         .args(args)
         .output()
         .is_ok_and(|out| out.status.success())
 }
 
 pub(crate) fn git_stdout(root: &Path, args: &[&str]) -> Option<String> {
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(root)
+    let out = git_command(root)
         .args(["-c", "core.quotepath=false"])
         .args(args)
         .output()

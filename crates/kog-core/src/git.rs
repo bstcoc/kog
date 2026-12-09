@@ -105,6 +105,8 @@ pub(crate) fn repo_unified_diff(
                 vec![
                     "--literal-pathspecs",
                     "diff",
+                    "--no-ext-diff",
+                    "--no-textconv",
                     "--no-color",
                     "HEAD",
                     "--",
@@ -114,6 +116,8 @@ pub(crate) fn repo_unified_diff(
                 vec![
                     "--literal-pathspecs",
                     "diff",
+                    "--no-ext-diff",
+                    "--no-textconv",
                     "--no-color",
                     "--cached",
                     "--",
@@ -132,6 +136,8 @@ pub(crate) fn repo_unified_diff(
                 &[
                     "--literal-pathspecs",
                     "diff",
+                    "--no-ext-diff",
+                    "--no-textconv",
                     "--no-color",
                     &range,
                     "--",
