@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useLandingMessages } from "../i18n/use-landing-messages";
 import { useReducedMotion } from "../lib/use-media-query";
 import { placeCamera, RISE_TOTAL_MS } from "./city-model";
 import { type CityWorld, createWorld, disposeWorld, placeBuildings } from "./city-world";
@@ -9,6 +10,7 @@ const ORBIT_RADIANS_PER_MS = 0.00004;
 export function CityCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
+  const { xray } = useLandingMessages();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -70,7 +72,7 @@ export function CityCanvas() {
       ref={canvasRef}
       className="block h-full w-full"
       role="img"
-      aria-label="3D Code City: districts are folders, height is 90-day churn, color is risk, blue roofs are files in the current diff"
+      aria-label={xray.cityLabel}
     />
   );
 }
