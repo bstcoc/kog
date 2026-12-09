@@ -9,7 +9,7 @@ import { RankedRow } from "../mocks/ranked-row";
 export function RadarSection() {
   const { radar } = useLandingMessages();
   return (
-    <section id="radar">
+    <section id="radar" className="scroll-mt-14">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
         <SectionHeading eyebrow="Review Radar" title={radar.title}>
           {radar.lead}

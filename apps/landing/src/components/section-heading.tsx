@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { EyebrowBadge } from "./eyebrow-badge";
 
 type SectionHeadingProps = {
   eyebrow: string;
@@ -9,9 +10,7 @@ type SectionHeadingProps = {
 export function SectionHeading({ eyebrow, title, children }: SectionHeadingProps) {
   return (
     <div className="landing-reveal mx-auto flex max-w-2xl flex-col items-center text-center">
-      <span className="mb-5 inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-[13px] font-medium text-primary">
-        {eyebrow}
-      </span>
+      <EyebrowBadge className="mb-5 self-center">{eyebrow}</EyebrowBadge>
       <h2 className="m-0 text-[32px] leading-[1.05] font-semibold tracking-[-0.04em] text-foreground sm:text-[44px]">
         {title}
       </h2>

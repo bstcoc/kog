@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { canonicalPath, parseRoute, type AppRoute } from "./router";
 
 type RouterLocation = {
@@ -33,20 +33,23 @@ export function RouterProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
+  const scrolledPathname = useRef<string | null>(null);
+
   useEffect(() => {
     if (window.location.pathname !== location.pathname) {
       window.history.replaceState(null, "", `${location.pathname}${location.hash}`);
     }
 
-    if (location.hash) {
-      const target = document.getElementById(location.hash.slice(1));
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth" });
-        return;
-      }
+    const samePage = scrolledPathname.current === location.pathname;
+    scrolledPathname.current = location.pathname;
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+
+    if (target) {
+      target.scrollIntoView({ behavior: samePage ? "auto" : "instant", block: "start" });
+      return;
     }
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, [location.pathname, location.hash]);
+    window.scrollTo({ top: 0, behavior: samePage ? "auto" : "instant" });
+  }, [location]);
 
   const navigate = useCallback((to: string) => {
     const url = new URL(to, window.location.origin);

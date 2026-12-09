@@ -7,12 +7,12 @@ type DocsTableProps = {
 
 export function DocsTable({ headers, rows }: DocsTableProps) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-card">
+    <div className="overflow-x-auto rounded-xl border border-border bg-background">
       <table className="w-full border-collapse text-left text-[13.5px]">
         <thead>
-          <tr className="border-b border-border bg-muted/50">
+          <tr className="border-b border-border">
             {headers.map((header) => (
-              <th key={header} className="px-4 py-2.5 text-[12px] font-semibold tracking-[0.02em] text-muted-foreground">
+              <th key={header} className="px-4 py-2.5 text-[12.5px] font-medium text-muted-foreground">
                 {header}
               </th>
             ))}

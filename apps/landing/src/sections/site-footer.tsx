@@ -1,61 +1,71 @@
-import { Tooltip } from "@kog/ui";
+import { KogLogo } from "@kog/ui";
 import { ArrowUp, Bot } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { AppLink } from "../components/app-link";
+import { FooterLink } from "../components/footer-link";
+import { FooterLinkGroup } from "../components/footer-link-group";
 import { useLandingMessages } from "../i18n/use-landing-messages";
+import { GITHUB_URL } from "../lib/landing-data";
+import { GithubMark } from "./github-mark";
 
 const CitySkyline = lazy(() =>
   import("../city/city-skyline").then((module) => ({ default: module.CitySkyline })),
 );
 
 export function SiteFooter() {
-  const { footer, llms } = useLandingMessages();
+  const { footer, header, hero, llms } = useLandingMessages();
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   };
 
   return (
-    <footer className="landing-reveal pt-24">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 text-[13px] text-muted-foreground sm:px-8">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span>{footer.license}</span>
-          <AppLink to="/docs" className="landing-link text-muted-foreground no-underline hover:text-foreground">
-            {footer.docs}
-          </AppLink>
-          <Tooltip content={llms.tooltip} side="top">
-            <a
-              href="/llms.txt"
-              className="landing-link inline-flex items-center gap-1.5 text-muted-foreground no-underline hover:text-foreground"
-            >
+    <footer className="landing-reveal pt-32">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+          <div className="col-span-2 flex flex-col gap-3 sm:col-span-1">
+            <AppLink to="/" className="flex items-center gap-2 text-foreground no-underline" aria-label={header.home}>
+              <KogLogo className="h-5 w-5" />
+              <span className="text-[15px] font-semibold tracking-[-0.03em]">KOG</span>
+            </AppLink>
+            <p className="m-0 max-w-[16rem] text-[13px] leading-relaxed text-muted-foreground">{hero.title}</p>
+          </div>
+          <FooterLinkGroup title={footer.product}>
+            <FooterLink to="/#xray">Codebase X-Ray</FooterLink>
+            <FooterLink to="/#radar">Review Radar</FooterLink>
+            <FooterLink to="/#agents">{header.agents}</FooterLink>
+          </FooterLinkGroup>
+          <FooterLinkGroup title={footer.resources}>
+            <FooterLink to="/docs">{footer.docs}</FooterLink>
+            <FooterLink to="/llms.txt" external>
               <Bot aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>{llms.title}</span>
-            </a>
-          </Tooltip>
-          <span aria-hidden="true" className="text-border">
-            ·
-          </span>
-          <AppLink to="/legal" className="landing-link text-muted-foreground no-underline hover:text-foreground">
-            {footer.legal}
-          </AppLink>
-          <AppLink to="/privacy" className="landing-link text-muted-foreground no-underline hover:text-foreground">
-            {footer.privacy}
-          </AppLink>
-          <AppLink to="/security" className="landing-link text-muted-foreground no-underline hover:text-foreground">
-            {footer.security}
-          </AppLink>
+              {llms.title}
+            </FooterLink>
+            <FooterLink to={GITHUB_URL} external>
+              <GithubMark className="h-3.5 w-3.5" />
+              GitHub
+            </FooterLink>
+          </FooterLinkGroup>
+          <FooterLinkGroup title={footer.legalGroup}>
+            <FooterLink to="/legal">{footer.legal}</FooterLink>
+            <FooterLink to="/privacy">{footer.privacy}</FooterLink>
+            <FooterLink to="/security">{footer.security}</FooterLink>
+          </FooterLinkGroup>
         </div>
-        <button
-          type="button"
-          onClick={scrollToTop}
-          className="landing-link inline-flex cursor-pointer items-center gap-1.5 font-medium text-foreground hover:text-primary"
-        >
-          {footer.top}
-          <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />
-        </button>
+        <div className="mt-14 flex items-center justify-between gap-4 border-t border-border pt-6 text-[13px] text-muted-foreground">
+          <span>{footer.license}</span>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="kog-btn inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2.5 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            {footer.top}
+            <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
-      <Suspense fallback={<div className="mt-12 h-56 sm:h-[18vw]" />}>
-        <div className="mt-12">
+      <Suspense fallback={<div className="mt-16 h-56 sm:h-[18vw]" />}>
+        <div className="mt-16">
           <CitySkyline />
         </div>
       </Suspense>

@@ -6,7 +6,7 @@ import { AgentSession } from "../mocks/agent-session";
 export function AgentsSection() {
   const { agents } = useLandingMessages();
   return (
-    <section id="agents">
+    <section id="agents" className="scroll-mt-14">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
         <SectionHeading eyebrow={agents.eyebrow} title={agents.title}>
           <span className="font-medium text-foreground">kog mcp</span> {agents.lead}

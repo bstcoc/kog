@@ -74,6 +74,9 @@ export const fr: LandingMessages = {
     privacy: "Confidentialité",
     security: "Sécurité",
     top: "Haut de page",
+    product: "Produit",
+    resources: "Ressources",
+    legalGroup: "Juridique",
   },
   pageTitles: {
     docs: "Documentation KOG",
