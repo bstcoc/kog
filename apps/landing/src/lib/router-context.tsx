@@ -45,10 +45,10 @@ export function RouterProvider({ children }: { children: ReactNode }) {
     const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
 
     if (target) {
-      target.scrollIntoView({ behavior: samePage ? "smooth" : "instant", block: "start" });
+      target.scrollIntoView({ behavior: samePage ? "auto" : "instant", block: "start" });
       return;
     }
-    window.scrollTo({ top: 0, behavior: samePage ? "smooth" : "instant" });
+    window.scrollTo({ top: 0, behavior: samePage ? "auto" : "instant" });
   }, [location]);
 
   const navigate = useCallback((to: string) => {

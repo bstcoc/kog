@@ -16,7 +16,7 @@ export function SiteFooter() {
   const { footer, header, hero, llms } = useLandingMessages();
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   };
 
   return (

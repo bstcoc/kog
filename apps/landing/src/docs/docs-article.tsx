@@ -61,7 +61,7 @@ export function DocsArticle({ slug }: DocsArticleProps) {
           {prevItem && (
             <AppLink
               to={docsHref(prevItem.slug)}
-              className="landing-link flex flex-col gap-1 kog-btn rounded-xl border border-border bg-background px-4 py-3.5 no-underline hover:bg-muted"
+              className="kog-btn flex flex-col gap-1 rounded-xl border border-border bg-background px-4 py-3.5 no-underline hover:bg-muted"
             >
               <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -75,7 +75,7 @@ export function DocsArticle({ slug }: DocsArticleProps) {
           {nextItem && (
             <AppLink
               to={docsHref(nextItem.slug)}
-              className="landing-link flex flex-col items-end gap-1 kog-btn rounded-xl border border-border bg-background px-4 py-3.5 text-right no-underline hover:bg-muted"
+              className="kog-btn flex flex-col items-end gap-1 rounded-xl border border-border bg-background px-4 py-3.5 text-right no-underline hover:bg-muted"
             >
               <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
                 {docs.next}
