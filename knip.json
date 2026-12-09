@@ -17,6 +17,15 @@
       "project": [
         "src/**/*.{ts,tsx}"
       ]
+    },
+    "apps/promo": {
+      "entry": [
+        "src/index.ts",
+        "remotion.config.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}"
+      ]
     }
   },
   "ignoreDependencies": [

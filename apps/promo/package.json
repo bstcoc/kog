@@ -1,0 +1,27 @@
+{
+  "name": "@kog/promo",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts kog-promo out/kog-promo.mp4",
+    "render:portrait": "remotion render src/index.ts kog-promo-portrait out/kog-promo-portrait.mp4",
+    "typecheck": "tsgo --noEmit"
+  },
+  "dependencies": {
+    "@kog/ui": "workspace:*",
+    "lucide-react": "^1.89.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.549",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/tailwind-v4": "4.0.549",
+    "@types/react": "^19.0.0",
+    "@types/three": "^0.187.0",
+    "tailwindcss": "^4.1.0"
+  }
+}
