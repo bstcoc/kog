@@ -45,7 +45,7 @@ High-craft frontend built with React 19, Vite, Tailwind CSS v4, `shadcn/ui` (Rad
 
 - [x] Design system setup in `packages/ui` (`shadcn/ui` + Radix + custom KOG tokens, Inter only)
 - [x] **Review Radar**: risk-ranked file list, Diff Scope switcher, syntax-highlighted diff viewer, "Reviewed" toggle, inline/file Review Notes
-- [x] **Codebase X-Ray**: interactive 3D Code City (`InstancedMesh`: footprint = LOC, height = churn, colour = risk + diff glow), district navigation, hover/click inspector, sortable table view
+- [x] **Codebase X-Ray**: interactive 3D Code City (`InstancedMesh`: footprint = LOC, height = churn, colour = risk + diff glow), district navigation, hover/click inspector
 - [x] Command palette (`Cmd+K`) & keyboard-first review flow
 - [x] Visual & UX polish pass, new KOG brand identity / logo / assets, and real-binary `e2e` test suite
 

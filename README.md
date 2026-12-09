@@ -30,7 +30,7 @@
 
 **Your whole repo, as a city.**
 
-KOG scans your repository locally in milliseconds and maps every file into an interactive **3D Code City** (`Three.js` `InstancedMesh`), paired with a **Home** overview, a sortable **Table**, a **Hotspots** list, and a **Command Palette** (`Cmd+K`).
+KOG scans your repository locally in milliseconds and maps every file into an interactive **3D Code City** (`Three.js` `InstancedMesh`), paired with a **Home** overview, a ranked **Hotspots** list, and a **Command Palette** (`Cmd+K`).
 
 - **Districts** — directories
 - **Footprint** — file size (LOC)

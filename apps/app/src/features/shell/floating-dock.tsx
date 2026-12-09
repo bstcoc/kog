@@ -41,7 +41,7 @@ export function FloatingDock({
       >
         <span
           aria-hidden="true"
-          className={`absolute top-1.5 left-0 h-9 rounded-xl bg-foreground ${
+          className={`absolute top-1.5 left-0 h-9 rounded-md bg-foreground ${
             indicator.animate ? "kog-dock-indicator" : ""
           }`}
           style={{
@@ -79,9 +79,9 @@ export function FloatingDock({
           <div
             role="group"
             aria-label="Codebase X-Ray view"
-            className="kog-reveal relative mx-0.5 flex origin-left items-center gap-0.5 rounded-xl bg-muted/90 p-0.5"
+            className="kog-reveal relative mx-0.5 flex origin-left items-center gap-0.5 rounded-md bg-muted p-0.5"
           >
-            {(["city", "table", "hotspots"] as const).map((tab) => {
+            {(["city", "hotspots"] as const).map((tab) => {
               const active = xrayTab === tab;
               return (
                 <button
@@ -89,9 +89,9 @@ export function FloatingDock({
                   type="button"
                   aria-pressed={active}
                   onClick={() => onSelectXrayTab(tab)}
-                  className={`kog-btn h-7 cursor-pointer rounded-lg px-2.5 text-xs font-medium capitalize ${
+                  className={`kog-btn h-7 cursor-pointer rounded-sm px-2.5 text-xs font-medium capitalize ${
                     active
-                      ? "bg-white text-foreground shadow-2xs"
+                      ? "bg-background text-foreground shadow-hairline"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -117,7 +117,7 @@ export function FloatingDock({
           type="button"
           onClick={onOpenPalette}
           aria-label="Open command palette"
-          className="kog-btn relative inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl px-2.5 text-[13px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="kog-btn relative inline-flex h-9 cursor-pointer items-center gap-2 rounded-md px-2.5 text-[13px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           <Search className="h-4 w-4" />
           <Kbd>⌘K</Kbd>

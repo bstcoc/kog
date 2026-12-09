@@ -8,9 +8,8 @@ import { GitUnavailableBanner } from "./git-unavailable-banner";
 import { HotspotTriage } from "./hotspot-triage";
 import { XrayCityStage } from "./xray-city-stage";
 import { XrayFilters } from "./xray-filters";
-import { XrayTable } from "./xray-table";
 
-export type XrayTab = "city" | "table" | "hotspots";
+export type XrayTab = "city" | "hotspots";
 
 const HOTSPOT_LIMIT = 30;
 
@@ -59,13 +58,11 @@ export function XrayView({
       if (query.trim() === "") return true;
       return f.path.toLowerCase().includes(query.trim().toLowerCase());
     });
-    if (tab === "hotspots") {
-      return base
-        .filter(isHotspot)
-        .sort((a, b) => b.risk_score - a.risk_score)
-        .slice(0, HOTSPOT_LIMIT);
-    }
-    return base;
+    if (tab === "city") return base;
+    return base
+      .filter(isHotspot)
+      .sort((a, b) => b.risk_score - a.risk_score)
+      .slice(0, HOTSPOT_LIMIT);
   }, [files, selectedDistrict, query, tab]);
 
   const activeFile = hovered ?? selected ?? filtered[0] ?? null;
@@ -112,12 +109,11 @@ export function XrayView({
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1">
               <h1 className="text-xl font-semibold tracking-tight text-foreground">
-                {tab === "hotspots" ? "Hotspots" : "Codebase X-Ray"}
+                Hotspots
               </h1>
               <p className="text-sm text-muted-foreground">
-                {tab === "hotspots"
-                  ? "Files combining churn with size or a medium Risk Score, ranked for triage."
-                  : "All repository files by size, 90-day git churn, and Risk Score."}
+                Files combining churn with size or a medium Risk Score, ranked
+                for triage.
               </p>
             </div>
 
@@ -128,20 +124,11 @@ export function XrayView({
 
           {!gitAvailable && <GitUnavailableBanner />}
 
-          {tab === "hotspots" ? (
-            <HotspotTriage
-              hotspots={filtered}
-              selectedPath={selected?.path ?? null}
-              onSelect={(file) => onSelectPath(file.path)}
-            />
-          ) : (
-            <XrayTable
-              files={filtered}
-              selectedPath={selected?.path ?? null}
-              showDistrict={selectedDistrict === "all"}
-              onSelect={(file) => onSelectPath(file.path)}
-            />
-          )}
+          <HotspotTriage
+            hotspots={filtered}
+            selectedPath={selected?.path ?? null}
+            onSelect={(file) => onSelectPath(file.path)}
+          />
         </div>
       </div>
 
