@@ -33,3 +33,8 @@ cargo build --bin kog && bun run test:e2e   # required for UI, API, or CLI chang
 - **Mandatory review before merge**: every PR must be reviewed against `AGENTS.md`, `GLOSSARY.md`, `docs/design/v2-design.md`, correctness, security, and accessibility before merging.
 - **Post findings on GitHub**: leave a direct, severity-tagged review comment on the PR (`high` / `medium` / `low`, citing exact `path:line` and concrete fixes) whenever issues exist, and resolve them before merging.
 - **Wait for required CI**: merge only after all required status checks pass on the latest head SHA, then fast-forward local `main`.
+
+## Releases & Versioning
+
+- **Atomic bump**: run `bun run release:bump <patch|minor|major|X.Y.Z>` to update `Cargo.toml`, `Cargo.lock`, all workspace `package.json`, `bun.lock`, `apps/landing/index.html`, and promote `CHANGELOG.md` (`bun run release:check` enforces sync in `bun run check`).
+- **Publish tag**: after merging the release PR to `main`, push `git tag vX.Y.Z && git push origin vX.Y.Z` to trigger `.github/workflows/release.yml` (which extracts release notes from `CHANGELOG.md`).
