@@ -1,0 +1,253 @@
+use crate::git_parse::{
+    collect_branch_diff, collect_working_diff, git_ok, git_stdout, parse_porcelain_path,
+    strip_repo_prefix, synthesize_added_diff,
+};
+use crate::model::{DiffScope, DiffStatus, KogError, ScopeRequest};
+use std::collections::HashMap;
+use std::path::{Component, Path};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FileDiffStat {
+    pub status: DiffStatus,
+    pub added: usize,
+    pub deleted: usize,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct GitContext {
+    pub diff_scope: Option<DiffScope>,
+    pub default_branch: Option<String>,
+    pub churn: HashMap<String, usize>,
+    pub diff_files: HashMap<String, FileDiffStat>,
+}
+
+pub fn inspect_git(root: &Path, scope_req: ScopeRequest, churn_days: u32) -> GitContext {
+    if !is_git_repo(root) {
+        return GitContext {
+            diff_scope: Some(DiffScope::None),
+            ..GitContext::default()
+        };
+    }
+
+    let prefix = git_stdout(root, &["rev-parse", "--show-prefix"])
+        .unwrap_or_default()
+        .trim()
+        .to_string();
+    let has_head = git_ok(root, &["rev-parse", "--verify", "HEAD"]);
+    let default_branch = detect_default_branch(root);
+    let churn = if has_head {
+        collect_churn(root, &prefix, churn_days)
+    } else {
+        HashMap::new()
+    };
+
+    let working_dirty = has_working_changes(root, &prefix);
+    let branch_base = default_branch
+        .as_deref()
+        .and_then(|base| resolve_branch_base(root, base, has_head));
+
+    let scope = resolve_scope(scope_req, working_dirty, branch_base.is_some());
+    let diff_files = match scope {
+        DiffScope::Working => collect_working_diff(root, &prefix, has_head),
+        DiffScope::Branch => branch_base
+            .as_deref()
+            .map(|base| collect_branch_diff(root, &prefix, base))
+            .unwrap_or_default(),
+        DiffScope::None => HashMap::new(),
+    };
+
+    GitContext {
+        diff_scope: Some(scope),
+        default_branch,
+        churn,
+        diff_files,
+    }
+}
+
+pub fn unified_diff(
+    root: &Path,
+    scope_req: ScopeRequest,
+    rel_path: &str,
+) -> Result<String, KogError> {
+    validate_rel_path(rel_path)?;
+    if !is_git_repo(root) {
+        return Ok(String::new());
+    }
+
+    let ctx = inspect_git(root, scope_req, 1);
+    let scope = ctx.diff_scope.unwrap_or(DiffScope::None);
+    let has_head = git_ok(root, &["rev-parse", "--verify", "HEAD"]);
+
+    match scope {
+        DiffScope::None => Ok(String::new()),
+        DiffScope::Working => {
+            let untracked = git_stdout(
+                root,
+                &[
+                    "--literal-pathspecs",
+                    "ls-files",
+                    "--others",
+                    "--exclude-standard",
+                    "--",
+                    rel_path,
+                ],
+            )
+            .unwrap_or_default();
+            if !untracked.trim().is_empty() {
+                return synthesize_added_diff(root, rel_path);
+            }
+            let args: Vec<&str> = if has_head {
+                vec![
+                    "--literal-pathspecs",
+                    "diff",
+                    "--no-color",
+                    "HEAD",
+                    "--",
+                    rel_path,
+                ]
+            } else {
+                vec![
+                    "--literal-pathspecs",
+                    "diff",
+                    "--no-color",
+                    "--cached",
+                    "--",
+                    rel_path,
+                ]
+            };
+            Ok(git_stdout(root, &args).unwrap_or_default())
+        }
+        DiffScope::Branch => {
+            let Some(default_branch) = ctx.default_branch else {
+                return Ok(String::new());
+            };
+            let Some(base) = resolve_branch_base(root, &default_branch, has_head) else {
+                return Ok(String::new());
+            };
+            let range = format!("{base}...HEAD");
+            Ok(git_stdout(
+                root,
+                &[
+                    "--literal-pathspecs",
+                    "diff",
+                    "--no-color",
+                    &range,
+                    "--",
+                    rel_path,
+                ],
+            )
+            .unwrap_or_default())
+        }
+    }
+}
+
+fn resolve_scope(scope_req: ScopeRequest, working_dirty: bool, has_branch_diff: bool) -> DiffScope {
+    match scope_req {
+        ScopeRequest::Working => DiffScope::Working,
+        ScopeRequest::Branch => {
+            if has_branch_diff {
+                DiffScope::Branch
+            } else {
+                DiffScope::None
+            }
+        }
+        ScopeRequest::Auto => {
+            if working_dirty {
+                DiffScope::Working
+            } else if has_branch_diff {
+                DiffScope::Branch
+            } else {
+                DiffScope::None
+            }
+        }
+    }
+}
+
+fn validate_rel_path(rel_path: &str) -> Result<(), KogError> {
+    let mut has_component = false;
+    for component in Path::new(rel_path).components() {
+        if !matches!(component, Component::Normal(_)) {
+            return Err(KogError::InvalidPath(rel_path.to_string()));
+        }
+        has_component = true;
+    }
+    if !has_component {
+        return Err(KogError::InvalidPath(rel_path.to_string()));
+    }
+    Ok(())
+}
+
+fn is_git_repo(root: &Path) -> bool {
+    git_stdout(root, &["rev-parse", "--is-inside-work-tree"])
+        .is_some_and(|out| out.trim() == "true")
+}
+
+fn detect_default_branch(root: &Path) -> Option<String> {
+    if let Some(sym) = git_stdout(
+        root,
+        &["symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"],
+    ) {
+        let trimmed = sym.trim();
+        if let Some(name) = trimmed.strip_prefix("refs/remotes/origin/") {
+            if !name.is_empty() {
+                return Some(name.to_string());
+            }
+        }
+    }
+    for candidate in ["main", "master"] {
+        if git_ok(
+            root,
+            &["rev-parse", "--verify", &format!("refs/heads/{candidate}")],
+        ) {
+            return Some(candidate.to_string());
+        }
+    }
+    None
+}
+
+fn resolve_branch_base(root: &Path, default_branch: &str, has_head: bool) -> Option<String> {
+    if !has_head {
+        return None;
+    }
+    let current = git_stdout(root, &["rev-parse", "--abbrev-ref", "HEAD"])?;
+    if current.trim() == default_branch {
+        return None;
+    }
+    if git_ok(root, &["merge-base", default_branch, "HEAD"]) {
+        return Some(default_branch.to_string());
+    }
+    let remote_ref = format!("origin/{default_branch}");
+    if git_ok(root, &["merge-base", &remote_ref, "HEAD"]) {
+        return Some(remote_ref);
+    }
+    None
+}
+
+fn collect_churn(root: &Path, prefix: &str, churn_days: u32) -> HashMap<String, usize> {
+    let since = format!("--since={churn_days} days ago");
+    let Some(out) = git_stdout(root, &["log", &since, "--format=", "--name-only"]) else {
+        return HashMap::new();
+    };
+    let mut counts = HashMap::new();
+    for line in out.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if let Some(rel) = strip_repo_prefix(trimmed, prefix) {
+            *counts.entry(rel).or_insert(0) += 1;
+        }
+    }
+    counts
+}
+
+fn has_working_changes(root: &Path, prefix: &str) -> bool {
+    let Some(out) = git_stdout(root, &["status", "--porcelain=v1", "-uall"]) else {
+        return false;
+    };
+    out.lines().any(|line| {
+        parse_porcelain_path(line)
+            .and_then(|p| strip_repo_prefix(p, prefix))
+            .is_some()
+    })
+}

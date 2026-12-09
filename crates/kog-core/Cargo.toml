@@ -1,0 +1,18 @@
+[package]
+name = "kog-core"
+description = "Deterministic, language-agnostic codebase risk and health engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ignore.workspace = true
+rayon.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile = "3"

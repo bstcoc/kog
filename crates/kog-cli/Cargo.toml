@@ -1,6 +1,6 @@
 [package]
 name = "kog-cli"
-description = "Command line interface for kog"
+description = "KOG local server and MCP binary"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -13,9 +13,10 @@ path = "src/main.rs"
 [dependencies]
 anyhow.workspace = true
 clap.workspace = true
-kog-graph = { path = "../kog-graph" }
+kog-core = { path = "../kog-core" }
 open.workspace = true
 rust-embed.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 tiny_http.workspace = true
 
