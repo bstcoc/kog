@@ -20,3 +20,11 @@ export function riskRampStop(score: number): RiskRampStop {
   if (score < 65) return { from: RISK_RAMP.warm, to: RISK_RAMP.medium, t: (score - 45) / 20 };
   return { from: RISK_RAMP.medium, to: RISK_RAMP.high, t: Math.min(1, (score - 65) / 25) };
 }
+
+export function riskRampCss(score: number): string {
+  const { from, to, t } = riskRampStop(score);
+  const r = Math.round(((from >> 16) & 255) + (((to >> 16) & 255) - ((from >> 16) & 255)) * t);
+  const g = Math.round(((from >> 8) & 255) + (((to >> 8) & 255) - ((from >> 8) & 255)) * t);
+  const b = Math.round((from & 255) + ((to & 255) - (from & 255)) * t);
+  return `rgb(${r} ${g} ${b})`;
+}

@@ -1,11 +1,10 @@
-import { CITY, tallestHotBuilding } from "@kog/promo/src/city/city-model";
+import { DEMO_CITY, DEMO_CITY_GRID, tallestHotBuilding } from "@kog/demo";
 import type * as THREE from "three";
 
-export { CITY };
+export const CITY = DEMO_CITY;
 
 type Building = (typeof CITY.buildings)[number];
 
-const GRID = 4;
 const RISE_DELAY_MS = 90;
 const RISE_DURATION_MS = 900;
 
@@ -14,7 +13,7 @@ function easeOut(t: number): number {
 }
 
 function riseOrder(building: Building): number {
-  return (building.district % GRID) + Math.floor(building.district / GRID);
+  return (building.district % DEMO_CITY_GRID) + Math.floor(building.district / DEMO_CITY_GRID);
 }
 
 export function riseAt(elapsedMs: number, building: Building): number {
@@ -22,7 +21,7 @@ export function riseAt(elapsedMs: number, building: Building): number {
   return easeOut(Math.min(1, Math.max(0, t)));
 }
 
-export const RISE_TOTAL_MS = (GRID * 2 - 2) * RISE_DELAY_MS + RISE_DURATION_MS;
+export const RISE_TOTAL_MS = (DEMO_CITY_GRID * 2 - 2) * RISE_DELAY_MS + RISE_DURATION_MS;
 
 const HOTSPOT = tallestHotBuilding();
 

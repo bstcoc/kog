@@ -36,8 +36,6 @@ export function mountCityScene(opts: MountOptions): CitySceneController | null {
     camera,
     controls,
     instanced,
-    roofMesh,
-    changedIndices,
     districtIndex,
     defaultCamPos,
     defaultTarget,
@@ -64,17 +62,37 @@ export function mountCityScene(opts: MountOptions): CitySceneController | null {
   const flyFromTarget = new THREE.Vector3();
   const flyToTarget = new THREE.Vector3();
 
-  function applyColors() {
+  const pathToIndex = new Map<string, number>();
+  layout.buildings.forEach((b, idx) => {
+    pathToIndex.set(b.file.path, idx);
+  });
+
+  function initColors() {
     layout.buildings.forEach((b, idx) => {
-      colorTmp.copy(b.baseColor);
-      if (idx === hoveredIdx) {
-        colorTmp.offsetHSL(0, 0, 0.08);
-      }
-      instanced.setColorAt(idx, colorTmp);
+      instanced.setColorAt(idx, b.baseColor);
     });
     if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true;
+  }
 
-    const sel = layout.buildings.find((b) => b.file.path === selectedPath);
+  function updateHoverColor(prevIdx: number | null, nextIdx: number | null) {
+    if (prevIdx !== null) {
+      const prev = layout.buildings[prevIdx];
+      if (prev) instanced.setColorAt(prevIdx, prev.baseColor);
+    }
+    if (nextIdx !== null) {
+      const next = layout.buildings[nextIdx];
+      if (next) {
+        colorTmp.copy(next.baseColor).offsetHSL(0, 0, 0.08);
+        instanced.setColorAt(nextIdx, colorTmp);
+      }
+    }
+    if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true;
+  }
+
+  function updateSelection() {
+    const selIdx =
+      selectedPath !== null ? pathToIndex.get(selectedPath) : undefined;
+    const sel = selIdx !== undefined ? layout.buildings[selIdx] : undefined;
     if (sel) {
       selectionGroup.visible = true;
       selOutline.position.set(sel.x, 0.14 + sel.height / 2, sel.z);
@@ -107,23 +125,12 @@ export function mountCityScene(opts: MountOptions): CitySceneController | null {
       instanced.setMatrixAt(idx, dummy.matrix);
     });
     instanced.instanceMatrix.needsUpdate = true;
-
-    if (roofMesh) {
-      changedIndices.forEach((bIdx, rIdx) => {
-        const b = layout.buildings[bIdx];
-        if (!b) return;
-        dummy.position.set(b.x, 0.14 + b.height + 0.06, b.z);
-        dummy.scale.set(b.width + 0.04, 0.12, b.depth + 0.04);
-        dummy.updateMatrix();
-        roofMesh.setMatrixAt(rIdx, dummy.matrix);
-      });
-      roofMesh.instanceMatrix.needsUpdate = true;
-    }
     return animating;
   }
 
   let entranceActive = updateMatrices(startMs);
-  applyColors();
+  initColors();
+  updateSelection();
 
   function projectLabels() {
     const hovered =
@@ -201,11 +208,13 @@ export function mountCityScene(opts: MountOptions): CitySceneController | null {
     pointerDown.y = event.clientY;
   }
   function onPointerMove(event: PointerEvent) {
+    if (event.buttons !== 0) return;
     const idx = hitTest(event);
     if (idx !== hoveredIdx) {
+      const prevIdx = hoveredIdx;
       hoveredIdx = idx;
       renderer.domElement.style.cursor = idx !== null ? "pointer" : "grab";
-      applyColors();
+      updateHoverColor(prevIdx, idx);
       requestRender();
       opts.onHover(idx !== null ? (layout.buildings[idx] ?? null) : null);
     }
@@ -242,7 +251,7 @@ export function mountCityScene(opts: MountOptions): CitySceneController | null {
   return {
     setSelected(path) {
       selectedPath = path;
-      applyColors();
+      updateSelection();
       requestRender();
     },
     flyToDistrict(name) {

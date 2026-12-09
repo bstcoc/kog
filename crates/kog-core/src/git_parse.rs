@@ -9,6 +9,7 @@ pub(crate) fn collect_working_diff(
     root: &Path,
     prefix: &str,
     has_head: bool,
+    status_output: Option<&str>,
 ) -> HashMap<String, FileDiffStat> {
     let mut map = HashMap::new();
     let numstat_args: Vec<&str> = if has_head {
@@ -20,7 +21,16 @@ pub(crate) fn collect_working_diff(
         parse_numstat(&out, prefix, &mut map);
     }
 
-    if let Some(status_out) = git_stdout(root, &["status", "--porcelain=v1", "-uall"]) {
+    let owned_status;
+    let status_out = match status_output {
+        Some(existing) => Some(existing),
+        None => {
+            owned_status = git_stdout(root, &["status", "--porcelain=v1", "-uall"]);
+            owned_status.as_deref()
+        }
+    };
+
+    if let Some(status_out) = status_out {
         for line in status_out.lines() {
             if line.len() < 4 {
                 continue;
@@ -161,6 +171,14 @@ fn resolve_rename_path(raw: &str) -> String {
         }
     }
     raw.rsplit(" => ").next().unwrap_or(raw).to_string()
+}
+
+pub(crate) fn status_has_changes(out: &str, prefix: &str) -> bool {
+    out.lines().any(|line| {
+        parse_porcelain_path(line)
+            .and_then(|p| strip_repo_prefix(p, prefix))
+            .is_some()
+    })
 }
 
 pub(crate) fn parse_porcelain_path(line: &str) -> Option<&str> {

@@ -1,13 +1,15 @@
 use crate::config::load_config;
-use crate::discover::discover_files;
+use crate::discover::{discover_candidate_paths, is_likely_binary_bytes};
 use crate::git::{inspect_git, unified_diff};
 use crate::model::{
     DiffScope, DiffStatus, FileHealth, KogError, RiskSignals, ScopeRequest, Snapshot,
 };
 use crate::score::compute_score;
-use crate::signals::{find_paired_test, match_sensitive_zones, measure_text_metrics};
+use crate::signals::{
+    measure_text_metrics, FileTextMetrics, SensitiveZoneMatcher, TestPairingIndex,
+};
 use rayon::prelude::*;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::Path;
 
@@ -17,19 +19,42 @@ pub fn scan_repo(root: &Path, scope_req: ScopeRequest) -> Result<Snapshot, KogEr
     }
 
     let config = load_config(root)?;
-    let discovered = discover_files(root, &config.ignore_paths)?;
-    let git_ctx = inspect_git(root, scope_req, config.churn_days);
+    let (discovered_res, git_ctx) = rayon::join(
+        || discover_candidate_paths(root, &config.ignore_paths),
+        || inspect_git(root, scope_req, config.churn_days),
+    );
+    let candidates = discovered_res?;
 
-    let mut all_paths: Vec<String> = discovered;
-    let existing_set: HashSet<String> = all_paths.iter().cloned().collect();
+    let measured: Vec<(String, FileTextMetrics)> = candidates
+        .into_par_iter()
+        .filter_map(|rel_path| {
+            let bytes = fs::read(root.join(&rel_path)).ok()?;
+            if is_likely_binary_bytes(&bytes) {
+                return None;
+            }
+            let metrics = String::from_utf8(bytes)
+                .map(|content| measure_text_metrics(&content))
+                .unwrap_or_default();
+            Some((rel_path, metrics))
+        })
+        .collect();
+
+    let mut metrics_map: HashMap<String, FileTextMetrics> = HashMap::with_capacity(measured.len());
+    let mut all_paths: Vec<String> = Vec::with_capacity(measured.len() + git_ctx.diff_files.len());
+    for (path, metrics) in measured {
+        all_paths.push(path.clone());
+        metrics_map.insert(path, metrics);
+    }
+
     for (diff_path, stat) in &git_ctx.diff_files {
-        if stat.status == DiffStatus::Deleted && !existing_set.contains(diff_path) {
+        if stat.status == DiffStatus::Deleted && !metrics_map.contains_key(diff_path) {
             all_paths.push(diff_path.clone());
         }
     }
     all_paths.sort();
 
-    let path_refs: HashSet<&str> = all_paths.iter().map(String::as_str).collect();
+    let pairing_index = TestPairingIndex::build(&all_paths);
+    let sensitive_matcher = SensitiveZoneMatcher::new(&config.sensitive_zones);
     let changed_paths: HashSet<&str> = git_ctx.diff_files.keys().map(String::as_str).collect();
 
     let mut files: Vec<FileHealth> = all_paths
@@ -43,18 +68,16 @@ pub fn scan_repo(root: &Path, scope_req: ScopeRequest) -> Result<Snapshot, KogEr
             let metrics = if diff_status == DiffStatus::Deleted {
                 Default::default()
             } else {
-                fs::read_to_string(root.join(rel_path))
-                    .map(|content| measure_text_metrics(&content))
-                    .unwrap_or_default()
+                metrics_map.get(rel_path).copied().unwrap_or_default()
             };
 
-            let paired_test = find_paired_test(rel_path, &path_refs);
+            let paired_test = pairing_index.find(rel_path);
             let has_paired_test = paired_test.is_some();
             let test_touched_in_diff = paired_test
                 .as_deref()
                 .is_some_and(|test_path| changed_paths.contains(test_path));
 
-            let sensitive_zones = match_sensitive_zones(rel_path, &config.sensitive_zones);
+            let sensitive_zones = sensitive_matcher.matches(rel_path);
             let churn_90d = git_ctx.churn.get(rel_path).copied().unwrap_or(0);
 
             let signals = RiskSignals {

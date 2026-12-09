@@ -1,4 +1,4 @@
-import { riskRampColor } from "@kog/ui/city";
+import { riskRampCss } from "@kog/ui";
 import type { CSSProperties } from "react";
 import { CITY } from "./city-model";
 
@@ -10,7 +10,7 @@ const CELL = 1.2;
 const BLOCK = 1;
 const CALM_SCORE = 30;
 
-const BY_HEAT = [...CITY.buildings].sort((a, b) => b.color.g - a.color.g || a.height - b.height);
+const BY_HEAT = [...CITY.buildings].sort((a, b) => a.score - b.score || a.height - b.height);
 const TALLEST = Math.max(...CITY.buildings.map((building) => building.height));
 
 function scoreOf(building: Building): number {
@@ -60,7 +60,7 @@ export function CitySkyline() {
                 height={BLOCK}
                 rx={0.2}
                 className={building.inDiff && row === blocks - 1 ? "fill-primary" : calm ? "fill-foreground/10" : undefined}
-                fill={calm ? undefined : riskRampColor(score).getStyle()}
+                fill={calm ? undefined : riskRampCss(score)}
               />
             ))}
           </g>

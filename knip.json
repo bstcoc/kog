@@ -18,6 +18,11 @@
         "src/**/*.{ts,tsx}"
       ]
     },
+    "packages/demo": {
+      "project": [
+        "src/**/*.{ts,tsx}"
+      ]
+    },
     "apps/promo": {
       "entry": [
         "src/index.ts",

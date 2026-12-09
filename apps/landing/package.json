@@ -10,7 +10,7 @@
     "typecheck": "tsgo --noEmit"
   },
   "dependencies": {
-    "@kog/promo": "workspace:*",
+    "@kog/demo": "workspace:*",
     "@kog/ui": "workspace:*",
     "lucide-react": "^1.89.0",
     "react": "^19.0.0",

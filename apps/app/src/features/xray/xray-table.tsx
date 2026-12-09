@@ -1,8 +1,7 @@
 import { DiffStatusBadge, RiskBadge, ScoreBar } from "@kog/ui";
-import { useState } from "react";
-import { testPairingLabel } from "../../lib/file-labels";
+import { useMemo, useState } from "react";
+import { districtOf, testPairingLabel } from "../../lib/file-labels";
 import type { FileHealth } from "../../lib/types";
-import { districtOf } from "./city-layout";
 import { SortHeader } from "./xray-sort-header";
 
 type SortKey = "risk_score" | "churn_90d" | "loc" | "path";
@@ -26,19 +25,23 @@ export function XrayTable({ files, selectedPath, onSelect }: XrayTableProps) {
     }
   }
 
-  const sorted = [...files].sort((a, b) => {
-    const dir = asc ? 1 : -1;
-    switch (sortKey) {
-      case "path":
-        return a.path.localeCompare(b.path) * dir;
-      case "churn_90d":
-        return (a.signals.churn_90d - b.signals.churn_90d) * dir;
-      case "loc":
-        return (a.signals.loc - b.signals.loc) * dir;
-      default:
-        return (a.risk_score - b.risk_score) * dir;
-    }
-  });
+  const sorted = useMemo(
+    () =>
+      [...files].sort((a, b) => {
+        const dir = asc ? 1 : -1;
+        switch (sortKey) {
+          case "path":
+            return a.path.localeCompare(b.path) * dir;
+          case "churn_90d":
+            return (a.signals.churn_90d - b.signals.churn_90d) * dir;
+          case "loc":
+            return (a.signals.loc - b.signals.loc) * dir;
+          default:
+            return (a.risk_score - b.risk_score) * dir;
+        }
+      }),
+    [files, sortKey, asc],
+  );
 
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card">

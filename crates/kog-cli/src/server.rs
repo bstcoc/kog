@@ -57,9 +57,17 @@ pub fn serve(root: &Path, requested_port: u16, open_browser: bool) -> Result<()>
         };
         let header = tiny_http::Header::from_bytes(&b"Content-Type"[..], decision.content_type)
             .expect("content-type values are valid ASCII");
-        let response = tiny_http::Response::from_data(decision.body)
+        let mut response = tiny_http::Response::from_data(decision.body)
             .with_status_code(decision.status)
             .with_header(header);
+        if raw_url.starts_with("/assets/") && decision.status == 200 {
+            let cache = tiny_http::Header::from_bytes(
+                &b"Cache-Control"[..],
+                "public, max-age=31536000, immutable",
+            )
+            .expect("cache-control values are valid ASCII");
+            response = response.with_header(cache);
+        }
         if let Err(e) = request.respond(response) {
             eprintln!("warning: failed to respond: {e}");
         }
@@ -177,6 +185,8 @@ fn content_type_for(path: &str) -> &'static str {
         "json" => "application/json",
         "png" => "image/png",
         "ico" => "image/x-icon",
+        "woff2" => "font/woff2",
+        "woff" => "font/woff",
         _ => "application/octet-stream",
     }
 }
