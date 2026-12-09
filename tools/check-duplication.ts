@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 
-const SCOPES = ["apps/app/src", "packages/ui/src", "apps/promo/src"];
+const SCOPES = ["apps/app/src", "packages/ui/src", "apps/promo/src", "apps/landing/src"];
 const WINDOW = 4;
 const MIN_LINE_LENGTH = 12;
 const MIN_WINDOW_LENGTH = 140;

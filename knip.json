@@ -26,6 +26,11 @@
       "project": [
         "src/**/*.{ts,tsx}"
       ]
+    },
+    "apps/landing": {
+      "project": [
+        "src/**/*.{ts,tsx}"
+      ]
     }
   },
   "ignoreDependencies": [
