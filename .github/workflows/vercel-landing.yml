@@ -10,6 +10,9 @@ on:
       - package.json
       - bun.lock
       - turbo.json
+      - tsconfig.base.json
+      - .node-version
+      - .bun-version
       - vercel.json
       - .github/workflows/vercel-landing.yml
   pull_request:
@@ -21,6 +24,9 @@ on:
       - package.json
       - bun.lock
       - turbo.json
+      - tsconfig.base.json
+      - .node-version
+      - .bun-version
       - vercel.json
       - .github/workflows/vercel-landing.yml
   workflow_dispatch:
@@ -31,18 +37,21 @@ concurrency:
 
 permissions:
   contents: read
-  deployments: write
-  pull-requests: write
 
 env:
+  VERCEL_CLI_VERSION: "68.9.0"
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
 jobs:
   preview:
     name: vercel · preview
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     environment:
       name: Preview
       url: ${{ steps.deploy.outputs.url }}
@@ -61,26 +70,34 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Install Vercel CLI
-        run: npm install --global vercel@latest
+        run: npm install --global "vercel@${VERCEL_CLI_VERSION}"
 
       - name: Pull Vercel environment
-        run: vercel pull --yes --environment=preview --token="${{ secrets.VERCEL_TOKEN }}"
+        run: vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
 
       - name: Build landing page
-        run: vercel build --token="${{ secrets.VERCEL_TOKEN }}"
+        run: vercel build --token="$VERCEL_TOKEN"
 
       - name: Deploy preview to Vercel
         id: deploy
         run: |
-          url=$(vercel deploy --prebuilt --token="${{ secrets.VERCEL_TOKEN }}")
+          output=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN")
+          url=$(printf '%s\n' "$output" | grep -Eo 'https://[^[:space:]]+' | tail -n 1 || true)
+          if [[ ! "$url" =~ ^https:// ]]; then
+            echo "Failed to extract Vercel preview URL" >&2
+            printf '%s\n' "$output" >&2
+            exit 1
+          fi
           echo "url=${url}" >> "$GITHUB_OUTPUT"
 
       - name: Publish preview URL on PR
         uses: actions/github-script@v7
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
         with:
           script: |
             const marker = "<!-- vercel-landing-preview -->";
-            const url = "${{ steps.deploy.outputs.url }}";
+            const url = process.env.PREVIEW_URL;
             const sha = context.payload.pull_request.head.sha.slice(0, 7);
             const body = [
               marker,
@@ -135,16 +152,22 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Install Vercel CLI
-        run: npm install --global vercel@latest
+        run: npm install --global "vercel@${VERCEL_CLI_VERSION}"
 
       - name: Pull Vercel environment
-        run: vercel pull --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
 
       - name: Build landing page
-        run: vercel build --prod --token="${{ secrets.VERCEL_TOKEN }}"
+        run: vercel build --prod --token="$VERCEL_TOKEN"
 
       - name: Deploy production to Vercel
         id: deploy
         run: |
-          url=$(vercel deploy --prebuilt --prod --token="${{ secrets.VERCEL_TOKEN }}")
+          output=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          url=$(printf '%s\n' "$output" | grep -Eo 'https://[^[:space:]]+' | tail -n 1 || true)
+          if [[ ! "$url" =~ ^https:// ]]; then
+            echo "Failed to extract Vercel production URL" >&2
+            printf '%s\n' "$output" >&2
+            exit 1
+          fi
           echo "url=${url}" >> "$GITHUB_OUTPUT"
