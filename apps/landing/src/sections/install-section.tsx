@@ -6,7 +6,7 @@ import { INSTALL_STEPS } from "../lib/landing-data";
 export function InstallSection() {
   const { install } = useLandingMessages();
   return (
-    <section id="install">
+    <section id="install" className="scroll-mt-14">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
         <SectionHeading eyebrow={install.eyebrow} title={install.title}>
           {install.lead}

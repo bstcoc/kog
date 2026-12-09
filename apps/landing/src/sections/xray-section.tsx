@@ -11,7 +11,7 @@ const CityCanvas = lazy(() =>
 export function XraySection() {
   const { xray } = useLandingMessages();
   return (
-    <section id="xray">
+    <section id="xray" className="scroll-mt-14">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
       <SectionHeading eyebrow="Codebase X-Ray" title={xray.title}>
         {xray.lead}

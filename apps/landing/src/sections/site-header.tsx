@@ -20,7 +20,7 @@ export function SiteHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-xl">
       <div className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto] items-center gap-4 px-5 sm:px-8 lg:grid-cols-[1fr_auto_1fr]">
         <AppLink to="/" className="flex items-center gap-2 text-foreground no-underline" aria-label={header.home}>
           <KogLogo className="h-5 w-5" />
@@ -46,10 +46,10 @@ export function SiteHeader() {
           <AppLink
             to="/docs"
             aria-current={isDocs ? "page" : undefined}
-            className={`kog-btn inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-[13px] font-medium no-underline lg:hidden ${
+            className={`kog-btn inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium no-underline lg:hidden ${
               isDocs
                 ? "bg-muted text-foreground"
-                : "bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
             <BookOpen aria-hidden="true" className="h-3.5 w-3.5" />

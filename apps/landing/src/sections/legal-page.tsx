@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { AppLink } from "../components/app-link";
+import { EyebrowBadge } from "../components/eyebrow-badge";
 import { useLandingMessages } from "../i18n/use-landing-messages";
 import type { LegalPageKind } from "../lib/router";
 
@@ -14,7 +15,7 @@ export function LegalPage({ page }: LegalPageProps) {
   const content = legalPages[page];
 
   return (
-    <div id="top" className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
+    <div id="top" className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-20">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <AppLink
           to="/"
@@ -43,18 +44,18 @@ export function LegalPage({ page }: LegalPageProps) {
         </nav>
       </div>
 
-      <article className="mt-10">
-        <div className="text-[12px] font-semibold tracking-[0.08em] text-primary uppercase">{content.eyebrow}</div>
-        <h1 className="mt-2 text-[clamp(2rem,4vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-foreground">
+      <article className="mt-16 flex flex-col">
+        <EyebrowBadge>{content.eyebrow}</EyebrowBadge>
+        <h1 className="m-0 mt-5 text-[32px] leading-[1.05] font-semibold tracking-[-0.04em] text-foreground sm:text-[44px]">
           {content.title}
         </h1>
-        <p className="mt-3 text-[16px] leading-[1.6] text-muted-foreground">{content.lead}</p>
+        <p className="m-0 mt-4 text-[16px] leading-relaxed text-muted-foreground sm:text-[17px]">{content.lead}</p>
 
-        <div className="mt-10 space-y-8 border-t border-border pt-8">
+        <div className="mt-14 space-y-10">
           {content.sections.map((section) => (
-            <section key={section.heading} className="space-y-2.5">
-              <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-foreground">{section.heading}</h2>
-              <p className="text-[15px] leading-[1.7] text-muted-foreground">{section.body}</p>
+            <section key={section.heading} className="space-y-3">
+              <h2 className="m-0 text-[20px] font-semibold tracking-[-0.03em] text-foreground">{section.heading}</h2>
+              <p className="m-0 text-[15px] leading-[1.7] text-muted-foreground">{section.body}</p>
             </section>
           ))}
         </div>

@@ -15,7 +15,7 @@ export function DocsSidebar({ activeSlug }: DocsSidebarProps) {
   const docs = useDocsMessages();
 
   return (
-    <aside className="lg:sticky lg:top-20 lg:self-start">
+    <aside className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
       <nav aria-label={docs.navLabel}>
         <div className="flex gap-1.5 overflow-x-auto pb-3 lg:hidden">
           {DOCS_NAV.map((item) => {
@@ -28,7 +28,7 @@ export function DocsSidebar({ activeSlug }: DocsSidebarProps) {
                 className={`landing-link shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-medium no-underline ${
                   active
                     ? "bg-foreground text-background"
-                    : "border border-border bg-card text-muted-foreground hover:text-foreground"
+                    : "bg-muted text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {docs.titles[item.slug]}
@@ -40,7 +40,7 @@ export function DocsSidebar({ activeSlug }: DocsSidebarProps) {
         <div className="hidden space-y-6 lg:block">
         {GROUPS.map((group) => (
           <div key={group}>
-            <div className="mb-2 px-2.5 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+            <div className="mb-2 px-2.5 text-[13px] font-medium text-foreground">
               {docs.groups[group]}
             </div>
             <ul className="space-y-0.5">
@@ -54,7 +54,7 @@ export function DocsSidebar({ activeSlug }: DocsSidebarProps) {
                       className={`landing-link block rounded-lg px-2.5 py-1.5 text-[13.5px] no-underline ${
                         active
                           ? "bg-muted font-semibold text-foreground"
-                          : "font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                          : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                       }`}
                     >
                       {docs.titles[item.slug]}
@@ -66,7 +66,7 @@ export function DocsSidebar({ activeSlug }: DocsSidebarProps) {
           </div>
         ))}
 
-        <div className="border-t border-border pt-4">
+        <div className="pt-2">
           <ul className="space-y-1 text-[13px]">
             <li>
               <a
