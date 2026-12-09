@@ -64,7 +64,16 @@ MCP client configuration:
 
 ## Install & CLI
 
-Requires Bun and Rust (`stable`). Dual-licensed MIT or Apache-2.0.
+Prebuilt binaries for macOS (Apple Silicon, Intel) and Linux (x86_64, arm64), verified against the release `checksums.txt`. Dual-licensed MIT or Apache-2.0.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/bstcoc/kog/main/install.sh | sh
+kog
+```
+
+Installs to `~/.local/bin` by default (override with `KOG_INSTALL_DIR`).
+
+Build from source (requires Bun and Rust `stable`):
 
 ```bash
 git clone https://github.com/bstcoc/kog

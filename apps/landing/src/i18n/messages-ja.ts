@@ -61,8 +61,8 @@ export const ja: LandingMessages = {
   install: {
     eyebrow: "インストール",
     title: "ローカル。決定論的。単一バイナリ。",
-    lead: "アカウントもクラウドも LLM も不要。Bun と Rust でソースからビルドします。",
-    copySteps: "インストール手順をコピー",
+    lead: "アカウントもクラウドも LLM も不要。macOS・Linux 向けのビルド済みバイナリを SHA-256 で検証して導入できます。",
+    copySteps: "インストールコマンドをコピー",
     copyRun: "実行コマンドをコピー",
     runHint: "任意の git リポジトリで実行できます。",
     copied: "コピーしました",

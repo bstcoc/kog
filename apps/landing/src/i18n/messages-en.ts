@@ -59,8 +59,8 @@ export const en = {
   install: {
     eyebrow: "Install",
     title: "Local. Deterministic. One binary.",
-    lead: "No account, no cloud, no LLM. Builds from source with Bun and Rust.",
-    copySteps: "Copy install steps",
+    lead: "No account, no cloud, no LLM. Prebuilt binaries for macOS and Linux, verified with SHA-256.",
+    copySteps: "Copy install command",
     copyRun: "Copy run command",
     runHint: "Run it in any git repo.",
     copied: "Copied",

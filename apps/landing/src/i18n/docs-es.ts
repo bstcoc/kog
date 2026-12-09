@@ -20,7 +20,7 @@ export const docsEs: DocsMessages = {
     configuration: "Configuración",
   },
   leads: {
-    "quick-start": "Compila KOG desde el código fuente con Bun y Rust e inspecciona cualquier repositorio git local en segundos.",
+    "quick-start": "Instala KOG con un solo comando e inspecciona cualquier repositorio git local en segundos.",
     "review-radar": "Ordena cada archivo del Diff Scope activo por Risk Score para revisar primero los cambios más arriesgados.",
     "codebase-xray": "Explora la salud global del repositorio en 3D Code City o la lista clasificada de Hotspots.",
     "risk-signals": "Cinco señales deterministas independientes del lenguaje sumadas en un Risk Score de 0 a 100 con razones auditables.",
@@ -51,6 +51,7 @@ export const docsEs: DocsMessages = {
     "Escanea un repositorio e imprime la URL local loopback sin abrir el navegador.",
     "Vincula la interfaz web integrada a un puerto loopback concreto en 127.0.0.1.",
     "Inicia el servidor MCP JSON-RPC por stdio para agentes de programación IA.",
+    "Descarga la última GitHub Release para tu plataforma, verifica su SHA-256 y reemplaza el binario en su sitio.",
   ],
   shortcutDescriptions: [
     "Avanza al siguiente archivo ordenado en Review Radar.",
@@ -79,9 +80,14 @@ export const docsEs: DocsMessages = {
     "quick-start": [
       {
         id: "install",
-        heading: "Instalar desde el código fuente",
-        body: "KOG se distribuye como un único binario en Rust con la interfaz web integrada. Solo necesitas Bun y Rust (stable).",
+        heading: "Instalación",
+        body: "Instala el binario único precompilado para macOS (Apple Silicon, Intel) o Linux (x86_64, arm64), verificado contra el checksums.txt de la release. Por defecto se instala en ~/.local/bin (personalizable con KOG_INSTALL_DIR) y se actualiza con kog update.",
         note: "El escaneo funciona 100 % en local: no se envía código ni metadatos del repositorio, sin LLM y sin escribir archivos en el repositorio escaneado. La única llamada saliente es una comprobación opcional de actualizaciones en GitHub Releases (KOG_NO_UPDATE_CHECK=1 la desactiva).",
+      },
+      {
+        id: "build-from-source",
+        heading: "Compilar desde el código fuente",
+        body: "¿Prefieres compilar en local? KOG se distribuye como un único binario en Rust con la interfaz web integrada. Solo necesitas Bun y Rust (stable).",
       },
       {
         id: "cli",

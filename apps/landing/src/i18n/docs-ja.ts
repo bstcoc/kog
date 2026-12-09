@@ -20,7 +20,7 @@ export const docsJa: DocsMessages = {
     configuration: "設定",
   },
   leads: {
-    "quick-start": "Bun と Rust で KOG をソースからビルドし、任意のローカル git リポジトリを数秒で診断します。",
+    "quick-start": "1 コマンドで KOG をインストールし、任意のローカル git リポジトリを数秒で診断します。",
     "review-radar": "アクティブな Diff Scope 内の変更ファイルを Risk Score 順に並べ、最もリスクの高い変更から確認します。",
     "codebase-xray": "3D Code City とランク付けされた Hotspots 一覧でリポジトリ全体の健全性を把握します。",
     "risk-signals": "言語非依存の 5 つの決定論的シグナルを合算し、検証可能な理由付きの 0–100 Risk Score を算出します。",
@@ -51,6 +51,7 @@ export const docsJa: DocsMessages = {
     "ブラウザを開かずにリポジトリをスキャンし、ローカルのループバック URL を表示します。",
     "組み込み Web UI を 127.0.0.1 上の指定ポートにバインドします。",
     "AI コーディングエージェント向けに stdio 上で JSON-RPC MCP サーバーを起動します。",
+    "お使いのプラットフォーム向けの最新 GitHub Release を取得し、SHA-256 を検証してバイナリをその場で更新します。",
   ],
   shortcutDescriptions: [
     "Review Radar で次のランク順ファイルへ移動します。",
@@ -79,9 +80,14 @@ export const docsJa: DocsMessages = {
     "quick-start": [
       {
         id: "install",
-        heading: "ソースからインストール",
-        body: "KOG は Web UI を内蔵した単一の Rust バイナリとしてビルドされます。必要なのは Bun と stable 版 Rust のみです。",
+        heading: "インストール",
+        body: "macOS（Apple Silicon / Intel）および Linux（x86_64 / arm64）向けのビルド済み単一バイナリを、リリースの checksums.txt で検証して導入します。既定のインストール先は ~/.local/bin（KOG_INSTALL_DIR で変更可能）で、kog update で自己更新できます。",
         note: "スキャンは 100% ローカルで動作し、コードやリポジトリのメタデータの送信、LLM 呼び出し、対象リポジトリへの書き込みを一切行いません。唯一の外部通信は GitHub Releases への任意の更新チェックです（KOG_NO_UPDATE_CHECK=1 で無効化）。",
+      },
+      {
+        id: "build-from-source",
+        heading: "ソースからビルド",
+        body: "ローカルでビルドする場合は、Web UI を内蔵した単一の Rust バイナリとしてコンパイルできます。必要なのは Bun と stable 版 Rust のみです。",
       },
       {
         id: "cli",
