@@ -7,7 +7,7 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "lint": "oxlint --config .oxlintrc.json packages tools",
+    "lint": "oxlint --config .oxlintrc.json apps packages tools",
     "knip": "knip",
     "check:size": "bun run tools/check-file-size.ts",
     "check:slop": "bun run tools/check-anti-slop.ts",

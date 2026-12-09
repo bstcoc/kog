@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "@kog/ui/styles.css";
+@import "@kog/ui/motion.css";
+@source "../../../packages/ui/src";
