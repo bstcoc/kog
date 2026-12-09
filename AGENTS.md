@@ -22,7 +22,14 @@
 Every change is done only when all applicable checks are green before committing:
 
 ```bash
-bun run check && bun run build
+bun run check && bun run build && bun run test
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 cargo build --bin kog && bun run test:e2e   # required for UI, API, or CLI changes
 ```
+
+## Pull Request & Review Workflow
+
+- **Protected `main`**: never push directly to `main`; work on a focused branch and open a PR once the Done Gate passes.
+- **Mandatory review before merge**: every PR must be reviewed against `AGENTS.md`, `GLOSSARY.md`, `docs/design/v2-design.md`, correctness, security, and accessibility before merging.
+- **Post findings on GitHub**: leave a direct, severity-tagged review comment on the PR (`high` / `medium` / `low`, citing exact `path:line` and concrete fixes) whenever issues exist, and resolve them before merging.
+- **Wait for required CI**: merge only after all required status checks pass on the latest head SHA, then fast-forward local `main`.
