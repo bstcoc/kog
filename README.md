@@ -91,6 +91,17 @@ Works with **Claude Code**, **Cursor**, **ChatGPT**, and **Antigravity** (with o
 
 ## Install
 
+Prebuilt binaries for macOS (Apple Silicon, Intel) and Linux (x86_64, arm64), verified against the release `checksums.txt`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/bstcoc/kog/main/install.sh | sh   # installs to ~/.local/bin (override with KOG_INSTALL_DIR)
+kog update                                                                    # self-update to the latest release
+```
+
+When a newer release exists, the UI header shows an **Update** button that downloads, verifies, and installs it. Set `KOG_NO_UPDATE_CHECK=1` to disable the release check.
+
+### Build from source
+
 Requires [Bun](https://bun.sh) and [Rust](https://rustup.rs) (`stable`).
 
 ```bash

@@ -53,6 +53,7 @@ High-craft frontend built with React 19, Vite, Tailwind CSS v4, `shadcn/ui` (Rad
 
 ## Phase 4 — Distribution & Beyond
 
-- [ ] Prebuilt binaries via `cargo-dist` & `release-plz` (macOS, Linux, Windows) + shell installer
+- [x] Prebuilt binaries via GitHub Releases (macOS, Linux) + checksum-verified shell installer + `kog update` / in-app update
+- [ ] Windows binaries
 - [ ] Optional public website / docs (`apps/web` in Next.js sharing `packages/ui`)
 - [ ] Multi-repo workspace overview & historical health trends

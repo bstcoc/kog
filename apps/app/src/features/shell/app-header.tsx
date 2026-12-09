@@ -2,6 +2,8 @@ import { Button, KogLogo, Select } from "@kog/ui";
 import { RefreshCw } from "lucide-react";
 import { SCOPE_LABELS } from "../../lib/file-labels";
 import type { DiffScope, ScopeRequest } from "../../lib/types";
+import { useUpdateState } from "../../lib/use-update-state";
+import { UpdateButton } from "./update-button";
 
 type AppHeaderProps = {
   immersive: boolean;
@@ -24,6 +26,7 @@ export function AppHeader({
   onChangeScope,
   onRescan,
 }: AppHeaderProps) {
+  const { update, install } = useUpdateState();
   return (
     <header
       className={`z-20 flex h-13 shrink-0 items-center justify-between gap-4 px-5 ${
@@ -64,6 +67,7 @@ export function AppHeader({
       </div>
 
       <div className="pointer-events-auto flex items-center gap-2">
+        <UpdateButton update={update} onInstall={install} />
         <Button
           variant="outline"
           size="sm"

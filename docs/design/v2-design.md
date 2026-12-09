@@ -94,6 +94,7 @@ kog/
   2. `kog_xray` — top repository Hotspots (filterable by directory or signal).
   3. `kog_file_health(path)` — full signal breakdown for one file.
   4. `kog_review_notes` — reads Review Notes left in the UI (and allows clearing/acknowledging once addressed).
+- **`kog update`**: downloads the latest GitHub Release asset for the current target (`kog-<target>.tar.gz`), verifies its SHA-256 against `checksums.txt`, and atomically replaces the running executable.
 - **No Docker required**: KOG is a local single-binary tool that reads the filesystem and `.git` directly.
 
 ### 3.3 HTTP API (Localhost Only)
@@ -104,6 +105,8 @@ kog/
 | `GET /api/diff?path=...&scope=...` | Unified diff for a single changed file |
 | `POST /api/review/state` | Toggle `reviewed` state for a file |
 | `GET /api/review/notes` / `POST /api/review/notes` / `DELETE /api/review/notes/:id` | Manage Review Notes shared with MCP |
+| `GET /api/update` | Cached, non-blocking check of `bstcoc/kog` latest release (6 h TTL, 5 s timeout; `KOG_NO_UPDATE_CHECK=1` disables it) |
+| `POST /api/update/install` | Installs the official release asset for the current target after SHA-256 verification; requires the local UI `Origin` |
 
 ---
 

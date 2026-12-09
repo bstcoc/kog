@@ -1,4 +1,10 @@
-import type { ReviewNote, ReviewState, ScopeRequest, Snapshot } from "./types";
+import type {
+  ReviewNote,
+  ReviewState,
+  ScopeRequest,
+  Snapshot,
+  UpdateState,
+} from "./types";
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -66,4 +72,15 @@ export function deleteReviewNote(id: string): Promise<{ deleted: boolean }> {
     `/api/review/notes/${encodeURIComponent(id)}`,
     { method: "DELETE" },
   );
+}
+
+export function fetchUpdateState(): Promise<UpdateState> {
+  return requestJson<UpdateState>("/api/update");
+}
+
+export async function postUpdateInstall(): Promise<UpdateState> {
+  const res = await fetch("/api/update/install", { method: "POST" });
+  const body = (await res.json().catch(() => null)) as UpdateState | null;
+  if (!body) throw new Error(`HTTP ${res.status}: update install failed`);
+  return body;
 }
