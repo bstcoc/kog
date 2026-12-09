@@ -1,0 +1,28 @@
+# KOG — Agent Contract
+
+## Context Pointers
+
+- **Domain vocabulary** ([`GLOSSARY.md`](GLOSSARY.md)): read before naming types, UI copy, or MCP tools.
+- **Architecture & API contract** ([`docs/design/v2-design.md`](docs/design/v2-design.md)): read before adding modules, endpoints, or Risk Signals.
+- **Roadmap** ([`ROADMAP.md`](ROADMAP.md)): read when scoping a phase or marking deliverables done.
+
+## Conventions
+
+- **Small, decomposed modules**: keep every source file ≤ 300 lines; split by responsibility early. Place reusable UI primitives in `packages/ui` (`shadcn/ui` + Tailwind CSS v4, light mode) and compose feature screens in `apps/app/src/features/` from focused sub-components.
+- **One component per file, reuse before writing**: every React component lives in its own file (`react/no-multi-comp`); functions stay ≤ 150 lines in `.tsx` and ≤ 250 in `.ts` (`max-lines-per-function`). Before writing UI, search `packages/ui` and the feature folders for an existing component, hook, or helper; a pattern used twice becomes a shared one (`tools/check-duplication.ts` fails on copied blocks).
+- **Design tokens only**: no hard-coded shadows, hex/rgb colors, or arbitrary opacities in apps; use `@kog/ui` tokens and primitives (`FloatingPanel`, `SearchInput`, `shadow-floating|popover|raised|pill|hairline`, `border-hairline`, `bg-risk-ramp`, `RISK_RAMP`, `CITY_LIGHTING`). Add a missing token to `packages/ui` instead of inlining a value.
+- **Inter only**: every surface uses `Inter Variable` (`@fontsource-variable/inter`), code and paths included; never use a monospace font or `font-mono`.
+- **No native UI controls**: never render browser-native widgets (`<select>`, `<dialog>`, `<details>`, checkbox/radio/range/date inputs, `title` tooltips). Use the `packages/ui` primitives (Radix-based `shadcn/ui`) so every control matches the design system.
+- **Self-explanatory code, zero comments**: express intent through naming, types, and `clap` attributes (`#[arg(help = "...")]`). Source comments (`//`, `///`, `//!`, `/* */`) are forbidden in `apps/`, `packages/`, `crates/`, `tools/`, and `tests/`.
+- **Strict `kebab-case` filenames**: name all files in `apps/`, `packages/`, `tools/`, and `tests/` in `kebab-case` (`radar-view.tsx`, `use-kog-data.ts`). Keep `snake_case` in `crates/` for `rustc`.
+- **Strict typing, zero dead code**: write explicit types and keep every export/dependency live without lint or type suppressions (`check-anti-slop`, `oxlint`, `tsgo`, `knip`).
+
+## Done Gate
+
+Every change is done only when all applicable checks are green before committing:
+
+```bash
+bun run check && bun run build
+cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+cargo build --bin kog && bun run test:e2e   # required for UI, API, or CLI changes
+```

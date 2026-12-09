@@ -2,20 +2,16 @@
 
 <!-- What changes, and what problem it solves. Link the issue if there is one. -->
 
-## Checks
+## Done Gate
 
-- [ ] `cargo fmt --all --check` passes
-- [ ] `cargo clippy --all-targets --all-features` passes with no warnings
-- [ ] `cargo test --all-features` passes
+- [ ] `bun run check && bun run build` passes
+- [ ] `cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test` passes
+- [ ] `cargo build --bin kog && bun run test:e2e` passes (if UI, API, or CLI changed)
 
-## If this touches sensitive areas
+## Areas touched
 
 <!-- Delete the sections that don't apply. -->
 
-**Parser / extractor** — tests added for new TypeScript syntax or edge cases.
-
-**Import resolution** — report the effect on a test codebase: resolution accuracy before and after (false positives / false negatives).
-
-**Graph model** — document schema changes and their impact on queries.
-
-**Renderer** — include sample output format before and after.
+- **kog-core** — unit or git fixture tests added for Risk Signals, scoring, or git diffing.
+- **kog-cli / MCP** — HTTP API or MCP tool integration tests updated.
+- **Review Radar / Codebase X-Ray** — verified against a real `kog` binary and covered by `e2e`.

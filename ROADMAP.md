@@ -1,102 +1,58 @@
 # Roadmap
 
-KOG maps a codebase into a graph and publishes a resolution rate you can audit. The order
-below is deliberate: usefulness first, packaging last.
+KOG v2 is a local codebase risk & health scanner combining **Review Radar** (risk-ranked diff review + human-to-agent MCP loop) and **Codebase X-Ray** (3D Code City health map).
 
-Anything not listed here is not planned. If something matters to you, open an issue — the
-list is short on purpose.
+See [`docs/design/v2-design.md`](docs/design/v2-design.md) for the architecture and [`GLOSSARY.md`](GLOSSARY.md) for the domain language.
 
 ---
 
-## v0 — shipped
+## Phase 0 — Foundation & Clean Slate *(done)*
 
-TypeScript projects parsed into a file/import graph, with the resolution measured rather than
-asserted.
+Reset the repository onto a lean, agent-friendly monorepo with strict guardrails before writing application code.
 
-- tree-sitter extraction, four resolution rules applied in order: relative, tsconfig `paths`
-  alias (across `extends` chains, JSONC-tolerant), workspace package, external
-- every specifier that does not become an edge is named in `stats.diagnostics` with its file,
-  line and category — the number is auditable, not just published
-- `kog` in a project directory: scans, serves an embedded page, opens the browser. One binary,
-  no JS toolchain, no checkout
-- measured on two public repositories a reader can clone:
-  [`documenso/documenso`](https://github.com/documenso/documenso) (2,073 files, Turborepo) at
-  rate 0.9778, and [`TanStack/query`](https://github.com/TanStack/query) (1,027 files, Nx/pnpm
-  library monorepo) at rate 0.9946 — every remaining gap on both is categorised by hand
-
-Full evidence and reproduction commands: [`docs/measurements/`](docs/measurements/).
+- [x] Product design, [`GLOSSARY.md`](GLOSSARY.md), and foundational ADRs ([`docs/adr/`](docs/adr/))
+- [x] Monorepo scaffolding: Cargo workspace (`kog-core`, `kog-cli`) + Bun / Turborepo (`apps/app`, `packages/ui`, `tools/`)
+- [x] Version pins (`.node-version`, `.bun-version`, `.rust-version` / `rust-toolchain.toml`)
+- [x] Quality & anti-slop toolchain: TypeScript 7 (`tsgo`), `oxlint`, `knip`, ≤ 300 LOC/file check, pre-commit hooks, CI
 
 ---
 
-## v0.1 — honesty and packaging
+## Phase 1 — `kog-core` Risk & Health Engine *(done)*
 
-Closing the gaps the v0 review found, and making the thing installable.
+Fast, parallel, language-agnostic Rust engine with zero AST bloat.
 
-- **Record *why* each specifier was excluded.** Today `graph.json` says a specifier was
-  excluded but not whether that was a gitignored target, a non-source extension, or a skipped
-  directory. The categorisation table in the measurement document had to be produced by hand
-  with filesystem inspection. Until this lands, "reproducible" is only half true.
-- Confine `main`/`exports` and tsconfig alias targets to the scan root
-- Colour the graph by the second path segment — on a monorepo every `apps/*` currently shares
-  one colour, which wastes the only visual channel that carries structure
-- `release-plz` and `cargo-dist`: versioned releases, generated changelog, prebuilt binaries
-  for macOS, Linux and Windows, and a shell installer
+- [x] `.gitignore`-aware discovery + LOC & indentation depth metrics
+- [x] Git integration: 90-day churn per file, automatic Diff Scope (`working` vs `branch`), per-file unified diff
+- [x] Test Pairing detection & Sensitive Zone matching (with optional `.kog.toml` overrides)
+- [x] Transparent Risk Score (`0..=100`), Risk Tier (`low` / `medium` / `high`), and exact reason strings
+- [x] In-memory Review State & Review Notes store + unit tests on synthetic git fixtures
 
 ---
 
-## v0.2 — Go
+## Phase 2 — `kog-cli` HTTP Server & MCP Server *(done)*
 
-A second language, chosen to test the architecture rather than to pad a count.
+One binary, two surfaces, zero disk writes.
 
-Go's imports resolve to **packages**, not files, so the node stops being a file. If adding it
-means one new file implementing `Extractor`, the abstraction holds. If it means a refactor, it
-does not, and better to learn that at 62 files than at six languages.
-
-A language ships when it passes its own resolution gate, not when its grammar compiles. Every
-supported language publishes its own rate.
+- [x] `kog [ROOT]`: local `127.0.0.1:0` server serving embedded UI + JSON API (`/api/snapshot`, `/api/diff`, `/api/review/*`)
+- [x] `kog mcp [ROOT]`: stdio MCP server exposing `kog_diff_radar`, `kog_xray`, `kog_file_health`, and `kog_review_notes`
+- [x] Shared state bridge so Review Notes written in the UI are readable by MCP clients
 
 ---
 
-## v0.3 — MCP server
+## Phase 3 — UI/UX: Review Radar & 3D Code City *(done)*
 
-The point at which KOG becomes useful to an agent rather than only to a person.
+High-craft frontend built with React 19, Vite, Tailwind CSS v4, `shadcn/ui` (Radix), and `Three.js` (`InstancedMesh`).
 
-An agent asking *"what depends on this file?"* today greps, and grep answers with text matches.
-On [`documenso/documenso`](https://github.com/documenso/documenso), `packages/prisma/index.ts`
-is the most-depended-upon file in the graph — **484** real dependents, resolved through the
-`@documenso/prisma` workspace-package alias. Grepping the repository for that file's own path,
-`packages/prisma/index.ts`, finds **0** matches: every one of those 484 imports goes through
-the alias, and grep cannot connect an alias to the file it names. The agent concludes the file
-is unused, and is wrong by all 484.
-
-The graph already knows. It just has no way to be asked. Planned queries:
-
-- what depends on `X`
-- what does `X` depend on
-- blast radius of changing `X`
-- which files touch package `Y`
-
-Structure, not file contents — so an answer costs tens of tokens where reading the files would
-cost hundreds of thousands, and fit in no context window at all.
+- [x] Design system setup in `packages/ui` (`shadcn/ui` + Radix + custom KOG tokens, Inter only)
+- [x] **Review Radar**: risk-ranked file list, Diff Scope switcher, syntax-highlighted diff viewer, "Reviewed" toggle, inline/file Review Notes
+- [x] **Codebase X-Ray**: interactive 3D Code City (`InstancedMesh`: footprint = LOC, height = churn, colour = risk + diff glow), district navigation, hover/click inspector, sortable table view
+- [x] Command palette (`Cmd+K`) & keyboard-first review flow
+- [x] Visual & UX polish pass, new KOG brand identity / logo / assets, and real-binary `e2e` test suite
 
 ---
 
-## v0.4 — Tauri shell
+## Phase 4 — Distribution & Beyond
 
-Packaging, deliberately after usefulness. The desktop application wraps a core that already
-works and is already useful from the terminal and from an agent.
-
----
-
-## Beyond
-
-Not scheduled, listed so the direction is legible:
-
-- Leiden clustering, so communities are separated by colour rather than by luck of the layout
-- Multiple projects in one map — the reason this exists
-- Overlays: what an AI wrote and you never reviewed, dead code, where a project stopped, what
-  changed this week
-- Piloting agents from the map
-- Session graph, linking your AI conversations to the code they touched
-- Symbol-level granularity, which is also what unblocks Swift — a language whose files import
-  no other files, so a file-level graph of it is 34 nodes and zero edges
+- [ ] Prebuilt binaries via `cargo-dist` & `release-plz` (macOS, Linux, Windows) + shell installer
+- [ ] Optional public website / docs (`apps/web` in Next.js sharing `packages/ui`)
+- [ ] Multi-repo workspace overview & historical health trends
