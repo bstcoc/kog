@@ -12,17 +12,17 @@ export function SiteHeader() {
   ];
   return (
     <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto] items-center gap-4 px-5 sm:px-8 md:grid-cols-[1fr_auto_1fr]">
+      <div className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto] items-center gap-4 px-5 sm:px-8 lg:grid-cols-[1fr_auto_1fr]">
         <a href="#top" className="flex items-center gap-2 text-foreground no-underline" aria-label={header.home}>
           <KogLogo className="h-5 w-5" />
           <span className="text-[15px] font-semibold tracking-[-0.03em]">KOG</span>
         </a>
-        <nav className="hidden items-center gap-1 rounded-full bg-muted p-1 md:flex" aria-label={header.sections}>
+        <nav className="hidden items-center gap-1 rounded-full bg-muted p-1 lg:flex" aria-label={header.sections}>
           {nav.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="landing-link rounded-full px-3.5 py-1 text-[13px] font-medium text-muted-foreground no-underline hover:bg-background hover:text-foreground"
+              className="landing-link rounded-full whitespace-nowrap px-3.5 py-1 text-[13px] font-medium text-muted-foreground no-underline hover:bg-background hover:text-foreground"
             >
               {item.label}
             </a>
@@ -36,7 +36,7 @@ export function SiteHeader() {
             className="kog-btn inline-flex h-8 items-center gap-2 rounded-md border border-border bg-background px-3 text-[13px] font-medium text-foreground no-underline hover:bg-muted"
           >
             <GithubMark />
-            <span className="hidden sm:inline">GitHub</span>
+            <span className="hidden lg:inline">GitHub</span>
           </a>
         </div>
       </div>

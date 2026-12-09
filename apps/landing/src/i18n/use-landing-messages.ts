@@ -5,7 +5,7 @@ import { es } from "./messages-es";
 import { fr } from "./messages-fr";
 import { ja } from "./messages-ja";
 
-const LANDING_MESSAGES: Record<Locale, LandingMessages> = { en, fr, es, de, ja };
+export const LANDING_MESSAGES: Record<Locale, LandingMessages> = { en, fr, es, de, ja };
 
 export function useLandingMessages(): LandingMessages {
   return useMessages(LANDING_MESSAGES);

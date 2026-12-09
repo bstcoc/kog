@@ -1,5 +1,5 @@
-import { describe, expect, test } from "bun:test";
-import { readLocale, writeLocale } from "./locale-store";
+import { beforeAll, describe, expect, test } from "bun:test";
+import { browserLanguages, getLocale, readLocale, setLocale, subscribe, writeLocale } from "./locale-store";
 import { LOCALE_STORAGE_KEY, resolveLocale } from "./locales";
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -58,5 +58,58 @@ describe("locale persistence", () => {
     expect(writeLocale(brokenStorage, "de")).toBe(false);
     expect(readLocale(null, ["es"])).toBe("es");
     expect(writeLocale(null, "es")).toBe(false);
+  });
+});
+
+describe("browser locale store", () => {
+  const storage = memoryStorage();
+  const storageListeners = new Set<(event: StorageEvent) => void>();
+  const html = { lang: "" };
+
+  beforeAll(() => {
+    Object.assign(globalThis, {
+      window: {
+        localStorage: storage,
+        addEventListener: (_type: string, listener: (event: StorageEvent) => void) => storageListeners.add(listener),
+        removeEventListener: (_type: string, listener: (event: StorageEvent) => void) =>
+          storageListeners.delete(listener),
+      },
+      document: { documentElement: html },
+    });
+    Object.defineProperty(globalThis, "navigator", {
+      configurable: true,
+      value: { languages: [], language: "de-CH" },
+    });
+  });
+
+  test("browserLanguages falls back to navigator.language when languages is empty", () => {
+    expect(browserLanguages()).toEqual(["de-CH"]);
+    expect(getLocale()).toBe("de");
+  });
+
+  test("setLocale persists, updates the document lang, and notifies subscribers", () => {
+    const seen: string[] = [];
+    const unsubscribe = subscribe(() => seen.push(getLocale()));
+    setLocale("ja");
+    expect(storage.values.get(LOCALE_STORAGE_KEY)).toBe("ja");
+    expect(html.lang).toBe("ja");
+    expect(seen).toEqual(["ja"]);
+    unsubscribe();
+    setLocale("fr");
+    expect(seen).toEqual(["ja"]);
+  });
+
+  test("syncs a locale changed in another tab and detaches with the last subscriber", () => {
+    const seen: string[] = [];
+    const unsubscribe = subscribe(() => seen.push(getLocale()));
+    expect(storageListeners.size).toBe(1);
+    for (const listener of storageListeners) {
+      listener({ key: "unrelated", newValue: "es" } as StorageEvent);
+      listener({ key: LOCALE_STORAGE_KEY, newValue: "es" } as StorageEvent);
+    }
+    expect(seen).toEqual(["es"]);
+    expect(html.lang).toBe("es");
+    unsubscribe();
+    expect(storageListeners.size).toBe(0);
   });
 });

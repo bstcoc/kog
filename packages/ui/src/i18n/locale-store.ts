@@ -14,6 +14,12 @@ function browserStorage(): LocaleStorage | null {
   }
 }
 
+export function browserLanguages(): readonly string[] {
+  if (typeof navigator === "undefined") return [];
+  if (navigator.languages?.length) return navigator.languages;
+  return navigator.language ? [navigator.language] : [];
+}
+
 export function readLocale(storage: LocaleStorage | null, preferredLanguages: readonly string[]): Locale {
   try {
     return resolveLocale(storage?.getItem(LOCALE_STORAGE_KEY) ?? null, preferredLanguages);
@@ -31,20 +37,34 @@ export function writeLocale(storage: LocaleStorage | null, locale: Locale): bool
   }
 }
 
-function getLocale(): Locale {
-  current ??= readLocale(browserStorage(), navigator.languages);
+export function getLocale(): Locale {
+  current ??= readLocale(browserStorage(), browserLanguages());
   return current;
 }
 
-function setLocale(locale: Locale): void {
+function applyLocale(locale: Locale): void {
   current = locale;
-  writeLocale(browserStorage(), locale);
+  if (typeof document !== "undefined") document.documentElement.lang = locale;
   for (const listener of listeners) listener();
 }
 
-function subscribe(listener: () => void): () => void {
+export function setLocale(locale: Locale): void {
+  writeLocale(browserStorage(), locale);
+  applyLocale(locale);
+}
+
+function onStorage(event: StorageEvent): void {
+  if (event.key !== LOCALE_STORAGE_KEY) return;
+  applyLocale(resolveLocale(event.newValue, browserLanguages()));
+}
+
+export function subscribe(listener: () => void): () => void {
+  if (listeners.size === 0) window.addEventListener("storage", onStorage);
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) window.removeEventListener("storage", onStorage);
+  };
 }
 
 export function useLocale(): [Locale, (locale: Locale) => void] {
