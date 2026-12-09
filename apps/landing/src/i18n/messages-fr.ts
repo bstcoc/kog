@@ -108,11 +108,11 @@ export const fr: LandingMessages = {
     privacy: {
       eyebrow: "Confidentialité",
       title: "Politique de confidentialité",
-      lead: "KOG est conçu pour rester strictement sur votre machine. Zéro télémétrie, zéro traceur.",
+      lead: "Votre code et les métadonnées de votre dépôt restent strictement sur votre machine. Zéro télémétrie, zéro traceur.",
       sections: [
         {
           heading: "CLI KOG & interface locale",
-          body: "Le binaire kog s’exécute 100 % en local sur votre système de fichiers et votre historique .git. Il n’effectue aucun appel réseau sortant, n’envoie aucune télémétrie, n’appelle aucun LLM et n’écrit jamais dans le dépôt scanné.",
+          body: "Le scan et l’analyse s’exécutent 100 % en local sur votre système de fichiers et votre historique .git : aucun code source ni aucune métadonnée de dépôt ne quitte votre machine, zéro télémétrie ni analytique, zéro appel à un LLM et aucune écriture dans le dépôt scanné. La seule requête sortante est une vérification HTTPS optionnelle auprès de GitHub Releases (github.com/bstcoc/kog) pour détecter une nouvelle version de kog ; elle n’envoie rien sur votre code et KOG_NO_UPDATE_CHECK=1 la désactive.",
         },
         {
           heading: "Site web & documentation",

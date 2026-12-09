@@ -68,6 +68,7 @@ if (!existsSync(kogBin)) {
 const fixtureRoot = createFixtureRepo();
 const child = spawn(kogBin, ["--no-open", "--port", port, fixtureRoot], {
   stdio: "inherit",
+  env: { ...process.env, KOG_NO_UPDATE_CHECK: "1" },
 });
 
 function shutdown(signal: NodeJS.Signals) {

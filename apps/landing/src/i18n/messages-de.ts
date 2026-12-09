@@ -108,11 +108,11 @@ export const de: LandingMessages = {
     privacy: {
       eyebrow: "Datenschutz",
       title: "Datenschutzerklärung",
-      lead: "KOG bleibt strikt lokal auf deinem Rechner. Keine Telemetrie, keine Tracker.",
+      lead: "Dein Code und die Metadaten deines Repositorys bleiben strikt auf deinem Rechner. Keine Telemetrie, keine Tracker.",
       sections: [
         {
           heading: "KOG CLI & lokale Web-UI",
-          body: "Das kog-Binary läuft 100 % lokal auf deinem Dateisystem und deiner .git-Historie. Es sendet keine ausgehenden Netzwerkanfragen, keine Telemetrie, ruft keine LLMs auf und schreibt niemals in das gescannte Repository.",
+          body: "Scan und Analyse laufen 100 % lokal auf deinem Dateisystem und deiner .git-Historie: Weder Quellcode noch Repository-Metadaten verlassen deinen Rechner, keine Telemetrie oder Analytics, keine LLM-Aufrufe und keine Schreibzugriffe im gescannten Repository. Die einzige ausgehende Anfrage ist eine optionale HTTPS-Prüfung gegen GitHub Releases (github.com/bstcoc/kog), um eine neuere kog-Version zu erkennen; sie sendet nichts über deinen Code und lässt sich mit KOG_NO_UPDATE_CHECK=1 abschalten.",
         },
         {
           heading: "Website & Dokumentation",

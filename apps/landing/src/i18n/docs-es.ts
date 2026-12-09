@@ -81,7 +81,7 @@ export const docsEs: DocsMessages = {
         id: "install",
         heading: "Instalar desde el código fuente",
         body: "KOG se distribuye como un único binario en Rust con la interfaz web integrada. Solo necesitas Bun y Rust (stable).",
-        note: "KOG funciona 100 % en local: sin llamadas a la nube, sin LLM y sin escribir archivos en el repositorio escaneado.",
+        note: "El escaneo funciona 100 % en local: no se envía código ni metadatos del repositorio, sin LLM y sin escribir archivos en el repositorio escaneado. La única llamada saliente es una comprobación opcional de actualizaciones en GitHub Releases (KOG_NO_UPDATE_CHECK=1 la desactiva).",
       },
       {
         id: "cli",

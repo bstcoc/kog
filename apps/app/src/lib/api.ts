@@ -1,4 +1,10 @@
-import type { ReviewNote, ReviewState, ScopeRequest, Snapshot } from "./types";
+import type {
+  ReviewNote,
+  ReviewState,
+  ScopeRequest,
+  Snapshot,
+  UpdateState,
+} from "./types";
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -66,4 +72,27 @@ export function deleteReviewNote(id: string): Promise<{ deleted: boolean }> {
     `/api/review/notes/${encodeURIComponent(id)}`,
     { method: "DELETE" },
   );
+}
+
+export function fetchUpdateState(): Promise<UpdateState> {
+  return requestJson<UpdateState>("/api/update");
+}
+
+function isUpdateState(value: unknown): value is UpdateState {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as { status?: unknown }).status === "string"
+  );
+}
+
+export async function postUpdateInstall(): Promise<UpdateState> {
+  const res = await fetch("/api/update/install", { method: "POST" });
+  const raw: unknown = await res.json().catch(() => null);
+  if (isUpdateState(raw)) return raw;
+  const reason =
+    typeof raw === "object" && raw !== null && "error" in raw
+      ? String((raw as { error: unknown }).error)
+      : "update install failed";
+  throw new Error(`HTTP ${res.status}: ${reason}`);
 }

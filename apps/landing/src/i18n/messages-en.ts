@@ -106,11 +106,11 @@ export const en = {
     privacy: {
       eyebrow: "Privacy",
       title: "Privacy policy",
-      lead: "KOG is built to stay strictly on your machine. Zero telemetry, zero trackers.",
+      lead: "Your code and repository metadata stay strictly on your machine. Zero telemetry, zero trackers.",
       sections: [
         {
           heading: "KOG CLI & local web UI",
-          body: "The kog binary runs 100% locally against your filesystem and .git history. It makes zero outbound network calls, sends zero telemetry or analytics, invokes zero LLMs, and never writes files into the scanned repository.",
+          body: "Scanning and analysis run 100% locally against your filesystem and .git history: no source code or repository metadata ever leaves your machine, with zero telemetry or analytics, zero LLM calls, and zero writes into the scanned repository. The only outbound request is an optional HTTPS check against GitHub Releases (github.com/bstcoc/kog) to detect a newer kog version; it sends nothing about your code, and setting KOG_NO_UPDATE_CHECK=1 disables it.",
         },
         {
           heading: "Landing & documentation website",

@@ -43,3 +43,21 @@ export type Snapshot = {
   git_available: boolean;
   files: FileHealth[];
 };
+
+export type UpdateStatus =
+  | "disabled"
+  | "checking"
+  | "up-to-date"
+  | "unavailable"
+  | "available"
+  | "installing"
+  | "installed"
+  | "error";
+
+export type UpdateState = {
+  status: UpdateStatus;
+  current_version: string;
+  latest_version: string | null;
+  release_url: string | null;
+  message: string | null;
+};

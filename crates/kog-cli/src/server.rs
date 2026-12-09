@@ -48,7 +48,11 @@ pub fn serve(root: &Path, requested_port: u16, open_browser: bool) -> Result<()>
         let host = find_header(request.headers(), "Host").map(str::to_string);
         let origin = find_header(request.headers(), "Origin").map(str::to_string);
 
-        let decision = match validate_headers(&method, host.as_deref(), origin.as_deref(), port) {
+        let headers = RequestHeaders {
+            host: host.as_deref(),
+            origin: origin.as_deref(),
+        };
+        let decision = match validate_headers(&method, &raw_url, headers, port) {
             Err(resp) => resp,
             Ok(()) => match read_bounded_body(request.as_reader()) {
                 Err(resp) => resp,
@@ -83,17 +87,29 @@ fn find_header<'a>(headers: &'a [tiny_http::Header], name: &'static str) -> Opti
         .map(|h| h.value.as_str())
 }
 
+#[derive(Debug, Clone, Copy)]
+pub struct RequestHeaders<'a> {
+    pub host: Option<&'a str>,
+    pub origin: Option<&'a str>,
+}
+
 pub fn validate_headers(
     method: &str,
-    host: Option<&str>,
-    origin: Option<&str>,
+    raw_url: &str,
+    headers: RequestHeaders<'_>,
     port: u16,
 ) -> Result<(), RouteResponse> {
-    if !is_valid_host(host, port) {
+    if !is_valid_host(headers.host, port) {
         return Err(json_error_response(403, "forbidden host header"));
     }
-    if matches!(method, "POST" | "DELETE") && !is_valid_origin(origin, port) {
+    if matches!(method, "POST" | "DELETE") && !is_valid_origin(headers.origin, port) {
         return Err(json_error_response(403, "forbidden origin header"));
+    }
+    if raw_url.starts_with("/api/update/install") && headers.origin.is_none() {
+        return Err(json_error_response(
+            403,
+            "update install requires the local UI origin",
+        ));
     }
     Ok(())
 }

@@ -81,7 +81,7 @@ export const docsFr: DocsMessages = {
         id: "install",
         heading: "Installer depuis les sources",
         body: "KOG est distribué sous la forme d’un unique binaire Rust embarquant son interface web. Vous avez uniquement besoin de Bun et de Rust (stable).",
-        note: "KOG tourne 100 % en local : zéro appel réseau, zéro LLM et aucune écriture dans le dépôt scanné.",
+        note: "Le scan tourne 100 % en local : aucun code ni métadonnée de dépôt envoyé, zéro LLM et aucune écriture dans le dépôt scanné. Seul appel sortant : une vérification optionnelle des mises à jour sur GitHub Releases (KOG_NO_UPDATE_CHECK=1 la désactive).",
       },
       {
         id: "cli",
