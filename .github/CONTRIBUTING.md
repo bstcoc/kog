@@ -7,7 +7,7 @@ Read [`AGENTS.md`](../AGENTS.md), [`GLOSSARY.md`](../GLOSSARY.md), and [`docs/de
 - Keep every source file **≤ 300 lines** (`bun run check:size`).
 - Follow **strict `kebab-case`** filenames in `apps/`, `packages/`, `tools/`, and `tests/` (`snake_case` in `crates/` for `rustc`).
 - **No comments** in source files; express intent through clear naming, types, and `clap` attributes.
-- Place reusable UI primitives in `packages/ui` (`@astryxdesign/core` + Tailwind CSS v4) and compose feature views in `apps/app/src/features/` from focused sub-components.
+- Place reusable UI primitives in `packages/ui` (`shadcn/ui` (Radix) + Tailwind CSS v4) and compose feature views in `apps/app/src/features/` from focused sub-components.
 - Changes to `kog-core` Risk Signals or Git integration require unit/fixture tests in `crates/kog-core/tests/`.
 - Changes to `kog-cli` HTTP endpoints or MCP tools require integration tests in `crates/kog-cli/tests/`.
 - Changes to the UI, API, or CLI require passing E2E tests (`cargo build --bin kog && bun run test:e2e`).

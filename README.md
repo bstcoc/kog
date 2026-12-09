@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/kog-hq/kog">
+  <a href="https://github.com/bstcoc/kog">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="./assets/logo-dark.svg" />
       <source media="(prefers-color-scheme: light)" srcset="./assets/logo.svg" />
@@ -59,7 +59,7 @@ Works out of the box on TypeScript, Rust, Go, Python, Swift, and mixed monorepos
 Requires [Bun](https://bun.sh) and [Rust](https://rustup.rs) (`stable`).
 
 ```bash
-git clone https://github.com/kog-hq/kog
+git clone https://github.com/bstcoc/kog
 cd kog
 bun install
 bun run build

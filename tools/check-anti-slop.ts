@@ -40,6 +40,31 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+function matchRustCharLiteral(content: string, start: number): number {
+  if (content[start] !== "'") return 0;
+  const first = content[start + 1];
+  if (first === undefined || first === "\n" || first === "'") return 0;
+  if (first === "\\") {
+    const esc = content[start + 2];
+    if (esc === "u" && content[start + 3] === "{") {
+      for (let j = start + 4; j < content.length && j < start + 16; j += 1) {
+        if (content[j] === "}") {
+          return content[j + 1] === "'" ? j + 2 - start : 0;
+        }
+        if (content[j] === "\n") return 0;
+      }
+      return 0;
+    }
+    if (esc === "x") {
+      return content[start + 5] === "'" ? 6 : 0;
+    }
+    return content[start + 3] === "'" ? 4 : 0;
+  }
+  const cp = content.codePointAt(start + 1);
+  const len = cp !== undefined && cp > 0xffff ? 2 : 1;
+  return content[start + 1 + len] === "'" ? 2 + len : 0;
+}
+
 function findCommentLines(content: string, isRust: boolean): number[] {
   const hitLines: number[] = [];
   let line = 1;
@@ -122,6 +147,22 @@ function findCommentLines(content: string, isRust: boolean): number[] {
       if (content[i + 1 + h] === '"') {
         rawHashes = h;
         i += 2 + h;
+        continue;
+      }
+    }
+
+    if (isRust && ch === "b" && next === "'") {
+      const charLen = matchRustCharLiteral(content, i + 1);
+      if (charLen > 0) {
+        i += 1 + charLen;
+        continue;
+      }
+    }
+
+    if (isRust && ch === "'") {
+      const charLen = matchRustCharLiteral(content, i);
+      if (charLen > 0) {
+        i += charLen;
         continue;
       }
     }
