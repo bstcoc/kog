@@ -51,9 +51,9 @@ export function LegalPage({ page }: LegalPageProps) {
         </h1>
         <p className="m-0 mt-4 text-[16px] leading-relaxed text-muted-foreground sm:text-[17px]">{content.lead}</p>
 
-        <div className="mt-14 space-y-10">
+        <div className="mt-14 flex flex-col gap-10">
           {content.sections.map((section) => (
-            <section key={section.heading} className="space-y-3">
+            <section key={section.heading} className="flex flex-col gap-3">
               <h2 className="m-0 text-[20px] font-semibold tracking-[-0.03em] text-foreground">{section.heading}</h2>
               <p className="m-0 text-[15px] leading-[1.7] text-muted-foreground">{section.body}</p>
             </section>

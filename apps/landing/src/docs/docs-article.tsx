@@ -41,9 +41,9 @@ export function DocsArticle({ slug }: DocsArticleProps) {
         </nav>
       )}
 
-      <div className="mt-14 space-y-14">
+      <div className="mt-14 flex flex-col gap-12">
         {sections.map((section) => (
-          <section key={section.id} id={section.id} className="scroll-mt-24 space-y-4">
+          <section key={section.id} id={section.id} className="flex scroll-mt-24 flex-col gap-4">
             <h2 className="m-0 text-[22px] font-semibold tracking-[-0.03em] text-foreground">{section.heading}</h2>
             <p className="m-0 text-[15px] leading-[1.7] text-muted-foreground">{section.body}</p>
             <DocsSectionExtras slug={slug} sectionId={section.id} />
