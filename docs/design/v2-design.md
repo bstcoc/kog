@@ -95,6 +95,7 @@ kog/
   3. `kog_file_health(path)` — full signal breakdown for one file.
   4. `kog_review_notes` — reads Review Notes left in the UI (and allows clearing/acknowledging once addressed).
 - **`kog update`**: downloads the latest GitHub Release asset for the current target (`kog-<target>.tar.gz`), verifies its SHA-256 against `checksums.txt`, and atomically replaces the running executable.
+- **Network boundary**: scanning, scoring, Review Notes, and MCP never leave the machine (no code or repository metadata sent, no telemetry, no LLM calls). The only outbound request is the optional HTTPS update check against GitHub Releases (`bstcoc/kog`), disabled with `KOG_NO_UPDATE_CHECK=1`.
 - **No Docker required**: KOG is a local single-binary tool that reads the filesystem and `.git` directly.
 
 ### 3.3 HTTP API (Localhost Only)

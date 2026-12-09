@@ -1,5 +1,5 @@
 use crate::server::RouteResponse;
-use crate::update_status::{install_available_update, update_state, UpdateStatus};
+use crate::update_status::{install_available_update, update_state};
 use kog_core::{file_diff, scan_repo, ReviewStore, ScopeRequest};
 use serde::Deserialize;
 use serde_json::json;
@@ -45,8 +45,7 @@ pub fn handle_api(
         ("GET", "/api/diff") => handle_diff(root, &params),
         ("GET", "/api/update") => json_response(200, &update_state()),
         ("POST", "/api/update/install") => match install_available_update() {
-            Ok(state) => json_response(200, &state),
-            Err(state) if state.status == UpdateStatus::Error => json_response(502, &state),
+            Ok(state) => json_response(202, &state),
             Err(state) => json_response(409, &state),
         },
         ("GET", "/api/review/state") => json_response(200, &store.list_states()),

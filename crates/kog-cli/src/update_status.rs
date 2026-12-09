@@ -92,25 +92,26 @@ fn run_check() {
 }
 
 pub fn install_available_update() -> Result<UpdateState, UpdateState> {
-    let release = {
-        let mut t = tracker();
-        let ready = matches!(
-            t.status,
-            Some(UpdateStatus::Available | UpdateStatus::Error)
-        );
-        match t
-            .release
-            .clone()
-            .filter(|r| ready && is_newer(&r.version, &current_version()))
-        {
-            Some(release) => {
-                t.status = Some(UpdateStatus::Installing);
-                release
-            }
-            None => return Err(snapshot(&t)),
-        }
+    let mut t = tracker();
+    let ready = matches!(
+        t.status,
+        Some(UpdateStatus::Available | UpdateStatus::Error)
+    );
+    let Some(release) = t
+        .release
+        .clone()
+        .filter(|r| ready && is_newer(&r.version, &current_version()))
+    else {
+        return Err(snapshot(&t));
     };
-    let outcome = install_release(&release);
+    t.status = Some(UpdateStatus::Installing);
+    t.message = None;
+    std::thread::spawn(move || run_install(&release));
+    Ok(snapshot(&t))
+}
+
+fn run_install(release: &Release) {
+    let outcome = install_release(release);
     let mut t = tracker();
     match outcome {
         Ok(path) => {
@@ -120,12 +121,10 @@ pub fn install_available_update() -> Result<UpdateState, UpdateState> {
                 path.display(),
                 release.tag
             ));
-            Ok(snapshot(&t))
         }
         Err(err) => {
             t.status = Some(UpdateStatus::Error);
             t.message = Some(format!("{err:#}"));
-            Err(snapshot(&t))
         }
     }
 }

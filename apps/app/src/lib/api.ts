@@ -78,9 +78,21 @@ export function fetchUpdateState(): Promise<UpdateState> {
   return requestJson<UpdateState>("/api/update");
 }
 
+function isUpdateState(value: unknown): value is UpdateState {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as { status?: unknown }).status === "string"
+  );
+}
+
 export async function postUpdateInstall(): Promise<UpdateState> {
   const res = await fetch("/api/update/install", { method: "POST" });
-  const body = (await res.json().catch(() => null)) as UpdateState | null;
-  if (!body) throw new Error(`HTTP ${res.status}: update install failed`);
-  return body;
+  const raw: unknown = await res.json().catch(() => null);
+  if (isUpdateState(raw)) return raw;
+  const reason =
+    typeof raw === "object" && raw !== null && "error" in raw
+      ? String((raw as { error: unknown }).error)
+      : "update install failed";
+  throw new Error(`HTTP ${res.status}: ${reason}`);
 }

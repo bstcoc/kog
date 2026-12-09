@@ -81,7 +81,7 @@ export const docsJa: DocsMessages = {
         id: "install",
         heading: "ソースからインストール",
         body: "KOG は Web UI を内蔵した単一の Rust バイナリとしてビルドされます。必要なのは Bun と stable 版 Rust のみです。",
-        note: "KOG は 100% ローカルで動作し、クラウド通信・LLM 呼び出し・対象リポジトリへの書き込みを一切行いません。",
+        note: "スキャンは 100% ローカルで動作し、コードやリポジトリのメタデータの送信、LLM 呼び出し、対象リポジトリへの書き込みを一切行いません。唯一の外部通信は GitHub Releases への任意の更新チェックです（KOG_NO_UPDATE_CHECK=1 で無効化）。",
       },
       {
         id: "cli",

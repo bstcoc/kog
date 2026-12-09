@@ -1,6 +1,6 @@
 # KOG
 
-> Local, deterministic codebase risk and health scanner packaged as a single Rust binary with an embedded web UI and a built-in MCP stdio server. Scans any git repository in milliseconds with zero LLM calls, zero cloud dependencies, and zero writes to the repository.
+> Local, deterministic codebase risk and health scanner packaged as a single Rust binary with an embedded web UI and a built-in MCP stdio server. Scans any git repository in milliseconds with zero LLM calls, zero cloud dependencies, zero telemetry, and zero writes to the repository. Code and repository metadata never leave the machine; the only outbound request is an optional GitHub Releases update check (`KOG_NO_UPDATE_CHECK=1` disables it).
 
 ## Core Model
 
@@ -79,6 +79,7 @@ Commands:
 - `kog <path> --no-open` — scan `<path>` and print loopback URL without opening browser.
 - `kog <path> --port <u16>` — bind a specific loopback port.
 - `kog mcp [path]` — start the MCP `stdio` server for `[path]` (default `.`).
+- `kog update` — download the latest GitHub Release for this platform, verify its SHA-256, and replace the binary in place.
 
 ## Configuration (.kog.toml)
 

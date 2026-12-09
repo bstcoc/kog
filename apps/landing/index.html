@@ -98,7 +98,7 @@
                 "name": "Does KOG send source code to an LLM or the cloud?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. KOG runs 100% locally in one Rust binary with zero LLM calls, zero cloud backend, and zero writes to your repository."
+                  "text": "No. KOG scans and analyzes your code 100% locally in one Rust binary with zero LLM calls, zero cloud backend, zero telemetry, and zero writes to your repository. Its only outbound request is an optional HTTPS check against GitHub Releases for a newer kog version, which sends nothing about your code and is disabled with KOG_NO_UPDATE_CHECK=1."
                 }
               },
               {

@@ -21,15 +21,24 @@ archive="kog-$target.tar.gz"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-curl -fsSL "$base/$archive" -o "$tmp/$archive"
-curl -fsSL "$base/checksums.txt" -o "$tmp/checksums.txt"
+fetch() {
+  curl --proto '=https' --tlsv1.2 -fsSL "$1" -o "$2"
+}
+
+if command -v sha256sum >/dev/null 2>&1; then
+  hasher="sha256sum"
+elif command -v shasum >/dev/null 2>&1; then
+  hasher="shasum -a 256"
+else
+  echo "kog: sha256sum or shasum is required to verify the download" >&2
+  exit 1
+fi
+
+fetch "$base/$archive" "$tmp/$archive"
+fetch "$base/checksums.txt" "$tmp/checksums.txt"
 
 expected="$(awk -v name="$archive" '$2 == name { print $1 }' "$tmp/checksums.txt")"
-if command -v sha256sum >/dev/null 2>&1; then
-  actual="$(sha256sum "$tmp/$archive" | awk '{ print $1 }')"
-else
-  actual="$(shasum -a 256 "$tmp/$archive" | awk '{ print $1 }')"
-fi
+actual="$($hasher "$tmp/$archive" | awk '{ print $1 }')"
 if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
   echo "kog: checksum mismatch for $archive" >&2
   exit 1

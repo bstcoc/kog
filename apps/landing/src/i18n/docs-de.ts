@@ -81,7 +81,7 @@ export const docsDe: DocsMessages = {
         id: "install",
         heading: "Aus dem Quellcode installieren",
         body: "KOG wird als einzelnes Rust-Binary mit eingebetteter Web-UI gebaut. Du benötigst lediglich Bun und eine aktuelle Rust-Toolchain.",
-        note: "KOG läuft 100 % lokal: keine Cloud-Aufrufe, keine LLMs und keine Schreibzugriffe im gescannten Repository.",
+        note: "Der Scan läuft 100 % lokal: kein Code und keine Repository-Metadaten werden versendet, keine LLMs und keine Schreibzugriffe im gescannten Repository. Einziger ausgehender Aufruf ist eine optionale Update-Prüfung gegen GitHub Releases (KOG_NO_UPDATE_CHECK=1 schaltet sie ab).",
       },
       {
         id: "cli",

@@ -12,6 +12,10 @@
   transform: scale(0.97);
 }
 
+.kog-btn[aria-disabled="true"]:active {
+  transform: none;
+}
+
 .kog-progress-fill {
   transform-origin: left center;
   transition: transform 220ms var(--ease-out);

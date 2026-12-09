@@ -16,12 +16,12 @@ type UpdateView = {
 };
 
 function describe(update: UpdateState): UpdateView | null {
-  const target = `v${update.latest_version ?? ""}`;
+  const target = update.latest_version ? `v${update.latest_version}` : "latest";
   switch (update.status) {
     case "available":
       return {
         icon: (
-          <span className="relative inline-flex">
+          <span aria-hidden="true" className="relative inline-flex">
             <Download className="h-3.5 w-3.5" />
             <span className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-primary ring-2 ring-background" />
           </span>
@@ -32,21 +32,21 @@ function describe(update: UpdateState): UpdateView | null {
       };
     case "installing":
       return {
-        icon: <LoaderCircle className="h-3.5 w-3.5 animate-spin" />,
+        icon: <LoaderCircle aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />,
         label: "Updating…",
         hint: `Downloading and verifying KOG ${target}…`,
         actionable: false,
       };
     case "installed":
       return {
-        icon: <CircleCheck className="h-3.5 w-3.5 text-primary" />,
+        icon: <CircleCheck aria-hidden="true" className="h-3.5 w-3.5 text-primary" />,
         label: "Restart kog",
         hint: update.message ?? `Updated to ${target}. Restart kog to use it.`,
         actionable: false,
       };
     case "error":
       return {
-        icon: <Download className="h-3.5 w-3.5 text-destructive" />,
+        icon: <Download aria-hidden="true" className="h-3.5 w-3.5 text-destructive" />,
         label: "Retry update",
         hint: `Update to ${target} failed: ${update.message ?? "unknown error"}. Click to retry.`,
         actionable: true,
@@ -58,20 +58,26 @@ function describe(update: UpdateState): UpdateView | null {
 
 export function UpdateButton({ update, onInstall }: UpdateButtonProps) {
   const view = update ? describe(update) : null;
-  if (!view) return null;
   return (
-    <Tooltip content={<span className="block max-w-72">{view.hint}</span>} side="bottom">
-      <Button
-        variant="outline"
-        size="sm"
-        aria-label={view.hint}
-        aria-disabled={!view.actionable}
-        onClick={view.actionable ? onInstall : undefined}
-        className={`kog-floating rounded-xl ${view.actionable ? "" : "cursor-default"}`}
-      >
-        {view.icon}
-        <span>{view.label}</span>
-      </Button>
-    </Tooltip>
+    <>
+      <span role="status" aria-live="polite" className="sr-only">
+        {view ? view.hint : ""}
+      </span>
+      {view ? (
+        <Tooltip content={<span className="block max-w-72">{view.hint}</span>} side="bottom">
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={view.hint}
+            aria-disabled={!view.actionable}
+            onClick={view.actionable ? onInstall : undefined}
+            className="kog-floating rounded-xl aria-disabled:cursor-default aria-disabled:hover:bg-background"
+          >
+            {view.icon}
+            <span>{view.label}</span>
+          </Button>
+        </Tooltip>
+      ) : null}
+    </>
   );
 }

@@ -74,6 +74,10 @@ fn reads_checksums_and_rejects_mismatches() {
 fn extracts_only_the_kog_binary() {
     let archive = tar_gz(&[("README.md", b"readme"), ("kog", b"new-binary")]);
     assert_eq!(extract_binary(&archive).expect("binary"), b"new-binary");
+    let dotted = tar_gz(&[("./kog", b"dotted-binary")]);
+    assert_eq!(extract_binary(&dotted).expect("binary"), b"dotted-binary");
+    let nested = tar_gz(&[("bin/kog", b"nested")]);
+    assert!(extract_binary(&nested).is_err());
     let without = tar_gz(&[("README.md", b"readme"), ("kog-helper", b"x")]);
     assert!(extract_binary(&without).is_err());
     assert!(extract_binary(b"garbage").is_err());

@@ -7,8 +7,10 @@ use flate2::read::GzDecoder;
 use std::fs::{self, File};
 use std::io::{ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
+use tempfile::NamedTempFile;
 
 const BINARY_NAME: &str = "kog";
+const MAX_BINARY_BYTES: u64 = 128 * 1024 * 1024;
 
 pub fn install_release(release: &Release) -> Result<PathBuf> {
     let target = target_triple().ok_or_else(|| {
@@ -34,43 +36,42 @@ pub fn install_release(release: &Release) -> Result<PathBuf> {
 pub fn extract_binary(archive: &[u8]) -> Result<Vec<u8>> {
     let mut entries = tar::Archive::new(GzDecoder::new(archive));
     for entry in entries.entries().context("invalid release archive")? {
-        let mut entry = entry.context("invalid release archive entry")?;
+        let entry = entry.context("invalid release archive entry")?;
         let is_binary = entry.header().entry_type().is_file()
-            && entry
-                .path()
-                .ok()
-                .is_some_and(|p| p.file_name().is_some_and(|n| n == BINARY_NAME));
+            && entry.path().ok().is_some_and(|p| {
+                p.as_ref() == Path::new(BINARY_NAME) || p.as_ref() == Path::new("./kog")
+            });
         if is_binary {
             let mut bytes = Vec::new();
             entry
+                .take(MAX_BINARY_BYTES + 1)
                 .read_to_end(&mut bytes)
                 .context("cannot read kog binary from archive")?;
+            if bytes.len() as u64 > MAX_BINARY_BYTES {
+                bail!("kog binary in release archive exceeds {MAX_BINARY_BYTES} bytes");
+            }
             return Ok(bytes);
         }
     }
-    bail!("release archive does not contain a {BINARY_NAME} binary")
+    bail!("release archive does not contain a root {BINARY_NAME} binary")
 }
 
 pub fn replace_executable(exe: &Path, binary: &[u8]) -> Result<()> {
     let dir = exe
         .parent()
         .ok_or_else(|| anyhow!("{} has no parent directory", exe.display()))?;
-    let staged = dir.join(format!(".{BINARY_NAME}-update-{}", std::process::id()));
-    let result = write_staged(&staged, binary).and_then(|()| {
-        fs::rename(&staged, exe).with_context(|| format!("cannot replace {}", exe.display()))
-    });
-    if result.is_err() {
-        let _ = fs::remove_file(&staged);
-    }
-    result.map_err(|err| explain_permission(err, dir))
+    stage_and_swap(dir, exe, binary).map_err(|err| explain_permission(err, dir))
 }
 
-fn write_staged(staged: &Path, binary: &[u8]) -> Result<()> {
-    let mut file =
-        File::create(staged).with_context(|| format!("cannot write {}", staged.display()))?;
-    file.write_all(binary)?;
-    file.sync_all()?;
-    set_executable(&file)?;
+fn stage_and_swap(dir: &Path, exe: &Path, binary: &[u8]) -> Result<()> {
+    let mut staged = NamedTempFile::new_in(dir)
+        .with_context(|| format!("cannot create a temporary file in {}", dir.display()))?;
+    staged.write_all(binary)?;
+    set_executable(staged.as_file())?;
+    staged.as_file().sync_all()?;
+    staged
+        .persist(exe)
+        .map_err(|err| anyhow!(err.error).context(format!("cannot replace {}", exe.display())))?;
     Ok(())
 }
 

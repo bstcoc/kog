@@ -81,7 +81,7 @@ export const docsEn: DocsMessages = {
         id: "install",
         heading: "Install from source",
         body: "KOG ships as a single Rust binary with the web UI embedded at build time. You need Bun and a stable Rust toolchain.",
-        note: "KOG runs 100% locally with zero cloud calls, zero LLM calls, and zero writes inside the scanned repository.",
+        note: "Scanning runs 100% locally: zero code or repository metadata sent anywhere, zero LLM calls, and zero writes inside the scanned repository. The only outbound call is an optional GitHub Releases update check (KOG_NO_UPDATE_CHECK=1 disables it).",
       },
       {
         id: "cli",
