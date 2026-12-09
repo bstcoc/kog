@@ -5,10 +5,14 @@
       "entry": [
         "tools/*.ts"
       ]
+    },
+    "packages/ui": {
+      "project": [
+        "src/**/*.{ts,tsx}"
+      ]
     }
   },
   "ignoreDependencies": [
-    "@e2e-dev/web",
-    "@typescript/native-preview"
+    "@e2e-dev/web"
   ]
 }

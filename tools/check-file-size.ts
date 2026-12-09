@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 
 const MAX_LINES = 300;
-const ROOTS = ["crates", "tools"];
+const ROOTS = ["packages", "crates", "tools"];
 const EXTENSIONS = new Set([".ts", ".tsx", ".rs", ".css"]);
 const SKIP_DIRS = new Set(["node_modules", "dist", "target", ".turbo"]);
 

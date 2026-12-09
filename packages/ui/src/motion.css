@@ -1,0 +1,207 @@
+.kog-btn {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kog-btn:active {
+  transform: scale(0.97);
+}
+
+.kog-progress-fill {
+  transform-origin: left center;
+  transition: transform 220ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kog-table-row:hover {
+    background-color: var(--muted);
+  }
+}
+
+.kog-dock-indicator {
+  transition:
+    transform 260ms var(--ease-out),
+    width 260ms var(--ease-out),
+    opacity 150ms ease;
+}
+
+.kog-reveal {
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    filter 200ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+    filter: blur(2px);
+  }
+}
+
+.kog-popover {
+  transform-origin: var(--radix-select-content-transform-origin);
+}
+
+.kog-popover[data-state="open"] {
+  animation: kog-pop-in 150ms var(--ease-out);
+}
+
+.kog-popover[data-state="closed"] {
+  animation: kog-pop-out 100ms ease-out forwards;
+}
+
+@keyframes kog-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes kog-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+.kog-tooltip {
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+}
+
+.kog-tooltip[data-state="delayed-open"] {
+  animation: kog-pop-in 125ms var(--ease-out);
+}
+
+.kog-tooltip[data-state="closed"] {
+  animation: kog-pop-out 90ms ease-out forwards;
+}
+
+.kog-swap {
+  transition:
+    opacity 200ms var(--ease-out),
+    filter 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+
+.kog-swap-out {
+  opacity: 0;
+  filter: blur(2px);
+  transform: scale(0.97);
+}
+
+.kog-agent-logo {
+  transition: transform 320ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 25ms);
+  animation: kog-logo-in 420ms var(--ease-out) backwards;
+  animation-delay: calc(260ms + var(--i, 0) * 70ms);
+}
+
+@keyframes kog-logo-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px) scale(0.85);
+  }
+}
+
+.kog-agent-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    oklch(1 0 0 / 0.75) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+  animation: kog-shine 1200ms var(--ease-in-out) 900ms 1;
+}
+
+@keyframes kog-shine {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kog-agent-pill:hover .kog-agent-logo {
+    transform: translateX(calc((var(--i, 0) - 3) * 5px)) translateY(-1px);
+  }
+}
+
+.kog-pulse {
+  animation: kog-pulse 1100ms ease-in-out infinite alternate;
+}
+
+@keyframes kog-pulse {
+  from {
+    opacity: 0.35;
+  }
+}
+
+.kog-enter {
+  animation: kog-enter 420ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+@keyframes kog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kog-btn,
+  .kog-progress-fill,
+  .kog-dock-indicator {
+    transition-duration: 0.01ms;
+  }
+  .kog-btn:active {
+    transform: none;
+  }
+  .kog-reveal {
+    transition-property: opacity;
+    @starting-style {
+      transform: none;
+      filter: none;
+    }
+  }
+  .kog-popover[data-state="open"],
+  .kog-popover[data-state="closed"],
+  .kog-tooltip[data-state="delayed-open"],
+  .kog-tooltip[data-state="closed"],
+  .kog-agent-logo,
+  .kog-agent-pill::after,
+  .kog-pulse {
+    animation: none;
+  }
+  .kog-agent-logo {
+    transition: none;
+  }
+  .kog-agent-pill:hover .kog-agent-logo {
+    transform: none;
+  }
+  .kog-swap {
+    transition-property: opacity;
+  }
+  .kog-swap-out {
+    filter: none;
+    transform: none;
+  }
+  .kog-enter {
+    animation-name: kog-fade;
+  }
+}
+
+@keyframes kog-fade {
+  from {
+    opacity: 0;
+  }
+}
