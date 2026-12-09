@@ -6,7 +6,7 @@ members = ["crates/kog-core", "crates/kog-cli"]
 version = "0.2.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/kog-hq/kog"
+repository = "https://github.com/bstcoc/kog"
 
 [workspace.dependencies]
 anyhow = "1"
@@ -14,7 +14,7 @@ clap = { version = "4", features = ["derive"] }
 ignore = "0.4"
 open = "5.4"
 rayon = "1.10"
-rust-embed = { version = "8.12", features = ["debug-embed"] }
+rust-embed = { version = "8.12", features = ["debug-embed", "include-exclude"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"

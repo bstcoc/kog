@@ -56,6 +56,35 @@ fn detects_sibling_and_mirror_test_pairing() {
 }
 
 #[test]
+fn detects_uppercase_tests_and_spec_suffixes_deterministically() {
+    assert!(is_test_file("Sources/FooTests.swift"));
+    assert!(is_test_file("src/FooSpec.ts"));
+    assert!(is_test_file("src/FooTest.java"));
+    assert!(!is_test_file("src/Tests.swift"));
+    assert!(!is_test_file("src/Spec.ts"));
+
+    let paths = HashSet::from([
+        "Sources/Foo.swift",
+        "Tests/Zebra/FooTests.swift",
+        "Tests/Alpha/FooTests.swift",
+        "src/Bar.ts",
+        "spec/z/BarSpec.ts",
+        "spec/a/BarSpec.ts",
+    ]);
+
+    for _ in 0..8 {
+        assert_eq!(
+            find_paired_test("Sources/Foo.swift", &paths).as_deref(),
+            Some("Tests/Alpha/FooTests.swift")
+        );
+        assert_eq!(
+            find_paired_test("src/Bar.ts", &paths).as_deref(),
+            Some("spec/a/BarSpec.ts")
+        );
+    }
+}
+
+#[test]
 fn loads_kog_toml_and_matches_sensitive_zones() {
     let dir = tempdir().expect("tempdir");
     fs::write(

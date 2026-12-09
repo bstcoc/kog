@@ -169,6 +169,60 @@ fn detects_branch_diff_when_working_tree_is_clean() {
 #[test]
 fn rejects_path_traversal_in_file_diff() {
     let dir = tempdir().expect("tempdir");
-    let err = file_diff(dir.path(), ScopeRequest::Auto, "../etc/passwd").unwrap_err();
+    for bad in [
+        "",
+        ".",
+        "../etc/passwd",
+        "/etc/passwd",
+        "./src/a.ts",
+        "src/../a.ts",
+    ] {
+        let err = file_diff(dir.path(), ScopeRequest::Auto, bad).unwrap_err();
+        assert!(
+            matches!(err, KogError::InvalidPath(_)),
+            "expected InvalidPath for {bad}"
+        );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn rejects_untracked_symlink_in_file_diff() {
+    use std::os::unix::fs::symlink;
+
+    let outside = tempdir().expect("outside tempdir");
+    let secret = outside.path().join("secret.txt");
+    fs::write(&secret, "top-secret\n").expect("write secret");
+
+    let dir = tempdir().expect("repo tempdir");
+    let root = dir.path();
+    init_repo(root);
+    fs::write(root.join("index.ts"), "export const a = 1;\n").expect("index");
+    commit_all(root, "init");
+
+    symlink(&secret, root.join("leak.ts")).expect("create symlink");
+    let err = file_diff(root, ScopeRequest::Working, "leak.ts").unwrap_err();
     assert!(matches!(err, KogError::InvalidPath(_)));
+}
+
+#[test]
+fn treats_pathspecs_literally_in_file_diff() {
+    let dir = tempdir().expect("tempdir");
+    let root = dir.path();
+    init_repo(root);
+    fs::create_dir_all(root.join("src")).expect("src dir");
+    fs::write(root.join("src/app.ts"), "export const a = 1;\n").expect("app");
+    commit_all(root, "init");
+
+    fs::write(root.join("src/app.ts"), "export const a = 2;\n").expect("modify app");
+
+    let glob_diff = file_diff(root, ScopeRequest::Working, "*.ts").expect("literal glob diff");
+    assert!(glob_diff.is_empty());
+
+    let magic_diff =
+        file_diff(root, ScopeRequest::Working, ":(glob)**/*.ts").expect("literal magic diff");
+    assert!(magic_diff.is_empty());
+
+    let real_diff = file_diff(root, ScopeRequest::Working, "src/app.ts").expect("real diff");
+    assert!(real_diff.contains("+export const a = 2;"));
 }

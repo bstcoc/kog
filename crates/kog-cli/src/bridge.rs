@@ -1,4 +1,5 @@
 use kog_core::{ReviewNote, ReviewState, ReviewStore};
+use serde::{Deserialize, Serialize};
 use std::collections::hash_map::DefaultHasher;
 use std::fs;
 use std::hash::{Hash, Hasher};
@@ -7,23 +8,38 @@ use std::net::{SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+#[derive(Debug, Serialize, Deserialize)]
+struct SessionRecord {
+    pid: u32,
+    port: u16,
+}
+
 pub struct SessionRegistration {
     file_path: PathBuf,
+    pid: u32,
 }
 
 impl SessionRegistration {
     pub fn register(root: &Path, port: u16) -> Option<Self> {
         let file_path = session_file_path(root);
         let parent = file_path.parent()?;
-        fs::create_dir_all(parent).ok()?;
-        fs::write(&file_path, port.to_string()).ok()?;
-        Some(Self { file_path })
+        ensure_sessions_dir(parent).ok()?;
+        let pid = std::process::id();
+        let payload = serde_json::to_string(&SessionRecord { pid, port }).ok()?;
+        fs::write(&file_path, payload).ok()?;
+        Some(Self { file_path, pid })
     }
 }
 
 impl Drop for SessionRegistration {
     fn drop(&mut self) {
-        let _ = fs::remove_file(&self.file_path);
+        if let Ok(raw) = fs::read_to_string(&self.file_path) {
+            if let Ok(record) = serde_json::from_str::<SessionRecord>(&raw) {
+                if record.pid == self.pid {
+                    let _ = fs::remove_file(&self.file_path);
+                }
+            }
+        }
     }
 }
 
@@ -90,7 +106,15 @@ pub fn clear_notes_bridged(root: &Path, local: &ReviewStore, path_filter: Option
 
 fn active_session_port(root: &Path) -> Option<u16> {
     let raw = fs::read_to_string(session_file_path(root)).ok()?;
-    raw.trim().parse::<u16>().ok()
+    parse_session_port(&raw)
+}
+
+fn parse_session_port(raw: &str) -> Option<u16> {
+    let trimmed = raw.trim();
+    if let Ok(record) = serde_json::from_str::<SessionRecord>(trimmed) {
+        return Some(record.port);
+    }
+    trimmed.parse::<u16>().ok()
 }
 
 fn session_file_path(root: &Path) -> PathBuf {
@@ -98,7 +122,40 @@ fn session_file_path(root: &Path) -> PathBuf {
     let mut hasher = DefaultHasher::new();
     canonical.to_string_lossy().hash(&mut hasher);
     let key = format!("{:016x}.port", hasher.finish());
-    std::env::temp_dir().join("kog-sessions").join(key)
+    sessions_dir().join(key)
+}
+
+fn sessions_dir() -> PathBuf {
+    let user = std::env::var("USER")
+        .or_else(|_| std::env::var("USERNAME"))
+        .unwrap_or_else(|_| "user".to_string());
+    let safe_user: String = user
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    std::env::temp_dir().join(format!("kog-sessions-{safe_user}"))
+}
+
+fn ensure_sessions_dir(dir: &Path) -> std::io::Result<()> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+        let mut builder = fs::DirBuilder::new();
+        builder.recursive(true).mode(0o700);
+        builder.create(dir)?;
+        fs::set_permissions(dir, fs::Permissions::from_mode(0o700))?;
+        Ok(())
+    }
+    #[cfg(not(unix))]
+    {
+        fs::create_dir_all(dir)
+    }
 }
 
 fn http_request(port: u16, method: &str, target: &str) -> Option<String> {

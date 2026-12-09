@@ -3,13 +3,18 @@ use crate::bridge::SessionRegistration;
 use anyhow::{bail, Result};
 use kog_core::ReviewStore;
 use rust_embed::RustEmbed;
+use std::io::Read;
 use std::path::Path;
 use std::sync::Arc;
 
+const MAX_BODY_BYTES: u64 = 1024 * 1024;
+
 #[derive(RustEmbed)]
 #[folder = "../../apps/app/dist"]
+#[exclude = ".gitkeep"]
 struct Asset;
 
+#[derive(Debug)]
 pub struct RouteResponse {
     pub status: u16,
     pub content_type: &'static str,
@@ -40,10 +45,16 @@ pub fn serve(root: &Path, requested_port: u16, open_browser: bool) -> Result<()>
     for mut request in server.incoming_requests() {
         let method = request.method().as_str().to_string();
         let raw_url = request.url().to_string();
-        let mut body = String::new();
-        let _ = request.as_reader().read_to_string(&mut body);
+        let host = find_header(request.headers(), "Host").map(str::to_string);
+        let origin = find_header(request.headers(), "Origin").map(str::to_string);
 
-        let decision = route(root, &store, &method, &raw_url, &body);
+        let decision = match validate_headers(&method, host.as_deref(), origin.as_deref(), port) {
+            Err(resp) => resp,
+            Ok(()) => match read_bounded_body(request.as_reader()) {
+                Err(resp) => resp,
+                Ok(body) => route(root, &store, &method, &raw_url, &body),
+            },
+        };
         let header = tiny_http::Header::from_bytes(&b"Content-Type"[..], decision.content_type)
             .expect("content-type values are valid ASCII");
         let response = tiny_http::Response::from_data(decision.body)
@@ -55,6 +66,74 @@ pub fn serve(root: &Path, requested_port: u16, open_browser: bool) -> Result<()>
     }
 
     Ok(())
+}
+
+fn find_header<'a>(headers: &'a [tiny_http::Header], name: &'static str) -> Option<&'a str> {
+    headers
+        .iter()
+        .find(|h| h.field.equiv(name))
+        .map(|h| h.value.as_str())
+}
+
+pub fn validate_headers(
+    method: &str,
+    host: Option<&str>,
+    origin: Option<&str>,
+    port: u16,
+) -> Result<(), RouteResponse> {
+    if !is_valid_host(host, port) {
+        return Err(json_error_response(403, "forbidden host header"));
+    }
+    if matches!(method, "POST" | "DELETE") && !is_valid_origin(origin, port) {
+        return Err(json_error_response(403, "forbidden origin header"));
+    }
+    Ok(())
+}
+
+fn is_valid_host(host: Option<&str>, port: u16) -> bool {
+    let Some(raw) = host else {
+        return false;
+    };
+    let lower = raw.trim().to_ascii_lowercase();
+    lower == format!("127.0.0.1:{port}")
+        || lower == format!("localhost:{port}")
+        || lower == "127.0.0.1"
+        || lower == "localhost"
+}
+
+fn is_valid_origin(origin: Option<&str>, port: u16) -> bool {
+    let Some(raw) = origin else {
+        return true;
+    };
+    let lower = raw.trim().to_ascii_lowercase();
+    lower == format!("http://127.0.0.1:{port}")
+        || lower == format!("http://localhost:{port}")
+        || (port == 80 && (lower == "http://127.0.0.1" || lower == "http://localhost"))
+}
+
+pub fn read_bounded_body(reader: &mut dyn Read) -> Result<String, RouteResponse> {
+    let mut buf = Vec::new();
+    if reader
+        .take(MAX_BODY_BYTES + 1)
+        .read_to_end(&mut buf)
+        .is_err()
+    {
+        return Err(json_error_response(400, "failed to read request body"));
+    }
+    if buf.len() as u64 > MAX_BODY_BYTES {
+        return Err(json_error_response(413, "request body too large"));
+    }
+    String::from_utf8(buf).map_err(|_| json_error_response(400, "request body must be valid UTF-8"))
+}
+
+fn json_error_response(status: u16, message: &str) -> RouteResponse {
+    RouteResponse {
+        status,
+        content_type: "application/json; charset=utf-8",
+        body: serde_json::json!({ "error": message })
+            .to_string()
+            .into_bytes(),
+    }
 }
 
 pub fn route(

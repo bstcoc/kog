@@ -4,7 +4,7 @@ use crate::git_parse::{
 };
 use crate::model::{DiffScope, DiffStatus, KogError, ScopeRequest};
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Component, Path};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FileDiffStat {
@@ -83,28 +83,60 @@ pub fn unified_diff(
         DiffScope::Working => {
             let untracked = git_stdout(
                 root,
-                &["ls-files", "--others", "--exclude-standard", "--", rel_path],
+                &[
+                    "--literal-pathspecs",
+                    "ls-files",
+                    "--others",
+                    "--exclude-standard",
+                    "--",
+                    rel_path,
+                ],
             )
             .unwrap_or_default();
             if !untracked.trim().is_empty() {
                 return synthesize_added_diff(root, rel_path);
             }
             let args: Vec<&str> = if has_head {
-                vec!["diff", "--no-color", "HEAD", "--", rel_path]
+                vec![
+                    "--literal-pathspecs",
+                    "diff",
+                    "--no-color",
+                    "HEAD",
+                    "--",
+                    rel_path,
+                ]
             } else {
-                vec!["diff", "--no-color", "--cached", "--", rel_path]
+                vec![
+                    "--literal-pathspecs",
+                    "diff",
+                    "--no-color",
+                    "--cached",
+                    "--",
+                    rel_path,
+                ]
             };
             Ok(git_stdout(root, &args).unwrap_or_default())
         }
         DiffScope::Branch => {
-            let Some(base) = ctx.default_branch else {
+            let Some(default_branch) = ctx.default_branch else {
+                return Ok(String::new());
+            };
+            let Some(base) = resolve_branch_base(root, &default_branch, has_head) else {
                 return Ok(String::new());
             };
             let range = format!("{base}...HEAD");
-            Ok(
-                git_stdout(root, &["diff", "--no-color", &range, "--", rel_path])
-                    .unwrap_or_default(),
+            Ok(git_stdout(
+                root,
+                &[
+                    "--literal-pathspecs",
+                    "diff",
+                    "--no-color",
+                    &range,
+                    "--",
+                    rel_path,
+                ],
             )
+            .unwrap_or_default())
         }
     }
 }
@@ -132,7 +164,14 @@ fn resolve_scope(scope_req: ScopeRequest, working_dirty: bool, has_branch_diff: 
 }
 
 fn validate_rel_path(rel_path: &str) -> Result<(), KogError> {
-    if rel_path.is_empty() || rel_path.starts_with('/') || rel_path.contains("..") {
+    let mut has_component = false;
+    for component in Path::new(rel_path).components() {
+        if !matches!(component, Component::Normal(_)) {
+            return Err(KogError::InvalidPath(rel_path.to_string()));
+        }
+        has_component = true;
+    }
+    if !has_component {
         return Err(KogError::InvalidPath(rel_path.to_string()));
     }
     Ok(())
@@ -175,10 +214,13 @@ fn resolve_branch_base(root: &Path, default_branch: &str, has_head: bool) -> Opt
         return None;
     }
     if git_ok(root, &["merge-base", default_branch, "HEAD"]) {
-        Some(default_branch.to_string())
-    } else {
-        None
+        return Some(default_branch.to_string());
     }
+    let remote_ref = format!("origin/{default_branch}");
+    if git_ok(root, &["merge-base", &remote_ref, "HEAD"]) {
+        return Some(remote_ref);
+    }
+    None
 }
 
 fn collect_churn(root: &Path, prefix: &str, churn_days: u32) -> HashMap<String, usize> {

@@ -94,11 +94,24 @@ pub(crate) fn collect_branch_diff(
 }
 
 pub(crate) fn synthesize_added_diff(root: &Path, rel_path: &str) -> Result<String, KogError> {
-    let abs = root.join(rel_path);
-    if !abs.is_file() {
+    let full = root.join(rel_path);
+    let meta = match fs::symlink_metadata(&full) {
+        Ok(meta) => meta,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(String::new()),
+        Err(err) => return Err(KogError::Io(err)),
+    };
+    if meta.file_type().is_symlink() {
+        return Err(KogError::InvalidPath(rel_path.to_string()));
+    }
+    if !meta.is_file() {
         return Ok(String::new());
     }
-    let content = fs::read_to_string(&abs)?;
+    let canonical_root = root.canonicalize()?;
+    let canonical = full.canonicalize()?;
+    if !canonical.starts_with(&canonical_root) {
+        return Err(KogError::InvalidPath(rel_path.to_string()));
+    }
+    let content = fs::read_to_string(&canonical)?;
     let lines: Vec<&str> = content.lines().collect();
     let mut out = format!(
         "--- /dev/null\n+++ b/{rel_path}\n@@ -0,0 +1,{} @@\n",

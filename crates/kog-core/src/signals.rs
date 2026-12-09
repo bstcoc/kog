@@ -86,13 +86,15 @@ pub fn is_test_file(rel_path: &str) -> bool {
         || stem.ends_with("_test")
         || stem.ends_with("_spec")
         || stem.starts_with("test_")
-        || stem.ends_with("test") && stem.len() > 4 && has_uppercase_test_suffix(rel_path)
+        || has_uppercase_test_suffix(rel_path)
 }
 
 fn has_uppercase_test_suffix(rel_path: &str) -> bool {
     let file_name = rel_path.rsplit('/').next().unwrap_or(rel_path);
     let stem = file_name.split('.').next().unwrap_or(file_name);
-    stem.ends_with("Test") || stem.ends_with("Tests") || stem.ends_with("Spec")
+    (stem.ends_with("Test") && stem.len() > 4)
+        || (stem.ends_with("Tests") && stem.len() > 5)
+        || (stem.ends_with("Spec") && stem.len() > 4)
 }
 
 pub fn find_paired_test(rel_path: &str, all_paths: &HashSet<&str>) -> Option<String> {
@@ -126,11 +128,15 @@ pub fn find_paired_test(rel_path: &str, all_paths: &HashSet<&str>) -> Option<Str
         format!("{stem_lower}_spec"),
         format!("test_{stem_lower}"),
         format!("{stem_lower}test"),
+        format!("{stem_lower}tests"),
         format!("{stem_lower}spec"),
     ];
 
-    all_paths
-        .iter()
+    let mut sorted_paths: Vec<&str> = all_paths.iter().copied().collect();
+    sorted_paths.sort_unstable();
+
+    sorted_paths
+        .into_iter()
         .filter(|candidate| is_test_file(candidate))
         .find(|candidate| {
             let file_name = candidate
@@ -143,7 +149,7 @@ pub fn find_paired_test(rel_path: &str, all_paths: &HashSet<&str>) -> Option<Str
                 .map_or(file_name.as_str(), |(base, _)| base);
             expected_stems.iter().any(|target| target == without_ext)
         })
-        .map(|found| (*found).to_string())
+        .map(ToString::to_string)
 }
 
 fn join_rel(dir: &str, file: &str) -> String {
