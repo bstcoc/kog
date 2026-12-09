@@ -173,33 +173,29 @@
       filter: none;
     }
   }
-  .kog-popover {
-  transform-origin: var(--radix-select-content-transform-origin);
-}
-
-.kog-popover[data-state="open"] {
-  animation: kog-pop-in 150ms var(--ease-out);
-}
-
-.kog-popover[data-state="closed"] {
-  animation: kog-pop-out 100ms ease-out forwards;
-}
-
-@keyframes kog-pop-in {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
+  .kog-popover[data-state="open"],
+  .kog-popover[data-state="closed"],
+  .kog-tooltip[data-state="delayed-open"],
+  .kog-tooltip[data-state="closed"],
+  .kog-agent-logo,
+  .kog-agent-pill::after,
+  .kog-pulse {
+    animation: none;
   }
-}
-
-@keyframes kog-pop-out {
-  to {
-    opacity: 0;
-    transform: scale(0.98);
+  .kog-agent-logo {
+    transition: none;
   }
-}
-
-.kog-enter {
+  .kog-agent-pill:hover .kog-agent-logo {
+    transform: none;
+  }
+  .kog-swap {
+    transition-property: opacity;
+  }
+  .kog-swap-out {
+    filter: none;
+    transform: none;
+  }
+  .kog-enter {
     animation-name: kog-fade;
   }
 }

@@ -43,7 +43,7 @@ export function Select({
           position="popper"
           sideOffset={6}
           align="start"
-          className="kog-popover z-50 max-h-[min(22rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-black/[0.08] bg-popover p-1 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.18),0_2px_6px_rgba(0,0,0,0.04)]"
+          className="kog-popover z-50 max-h-[min(22rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-hairline bg-popover p-1 shadow-popover"
         >
           <SelectPrimitive.Viewport>
             {options.map((opt) => (
