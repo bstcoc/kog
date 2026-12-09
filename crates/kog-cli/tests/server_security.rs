@@ -60,3 +60,19 @@ fn update_install_requires_the_local_ui_origin() {
     );
     assert!(check("POST", url, "127.0.0.1:4173", Some("http://127.0.0.1:4173")).is_ok());
 }
+
+#[test]
+fn update_restart_requires_the_local_ui_origin() {
+    let url = "/api/update/restart";
+    assert_eq!(check("POST", url, "127.0.0.1:4173", None), Err(403));
+    assert_eq!(
+        check("POST", url, "127.0.0.1:4173", Some("https://evil.example")),
+        Err(403)
+    );
+    assert_eq!(
+        check("POST", url, "127.0.0.1:4173", Some("http://127.0.0.1:9999")),
+        Err(403)
+    );
+    assert!(check("POST", url, "127.0.0.1:4173", Some("http://127.0.0.1:4173")).is_ok());
+    assert!(check("POST", url, "localhost:4173", Some("http://localhost:4173")).is_ok());
+}

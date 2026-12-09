@@ -1,18 +1,21 @@
 import { Button, Tooltip } from "@kog/ui";
-import { CircleCheck, Download, LoaderCircle } from "lucide-react";
+import { Check, Download, LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import type { UpdateState } from "../../lib/types";
 
 type UpdateButtonProps = {
   update: UpdateState | null;
   onInstall: () => void;
+  onRestart: () => void;
 };
+
+type UpdateAction = "install" | "restart" | null;
 
 type UpdateView = {
   icon: ReactNode;
   label: string;
   hint: string;
-  actionable: boolean;
+  action: UpdateAction;
 };
 
 function describe(update: UpdateState): UpdateView | null {
@@ -28,36 +31,56 @@ function describe(update: UpdateState): UpdateView | null {
         ),
         label: "Update",
         hint: `KOG ${target} is available (you have v${update.current_version}). Click to download and install.`,
-        actionable: true,
+        action: "install",
       };
     case "installing":
       return {
         icon: <LoaderCircle aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />,
         label: "Updating…",
         hint: `Downloading and verifying KOG ${target}…`,
-        actionable: false,
+        action: null,
       };
     case "installed":
       return {
-        icon: <CircleCheck aria-hidden="true" className="h-3.5 w-3.5 text-primary" />,
-        label: "Restart kog",
-        hint: update.message ?? `Updated to ${target}. Restart kog to use it.`,
-        actionable: false,
+        icon: (
+          <span
+            aria-hidden="true"
+            className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary text-primary-foreground"
+          >
+            <Check className="h-2.5 w-2.5" strokeWidth={3} />
+          </span>
+        ),
+        label: "Restart KOG",
+        hint: update.message ?? `Updated to ${target} — click to restart KOG`,
+        action: "restart",
+      };
+    case "restarting":
+      return {
+        icon: <LoaderCircle aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />,
+        label: "Restarting…",
+        hint: update.message ?? "Restarting KOG…",
+        action: null,
       };
     case "error":
       return {
         icon: <Download aria-hidden="true" className="h-3.5 w-3.5 text-destructive" />,
         label: "Retry update",
         hint: `Update to ${target} failed: ${update.message ?? "unknown error"}. Click to retry.`,
-        actionable: true,
+        action: "install",
       };
     default:
       return null;
   }
 }
 
-export function UpdateButton({ update, onInstall }: UpdateButtonProps) {
+export function UpdateButton({ update, onInstall, onRestart }: UpdateButtonProps) {
   const view = update ? describe(update) : null;
+  const handleClick =
+    view?.action === "install"
+      ? onInstall
+      : view?.action === "restart"
+        ? onRestart
+        : undefined;
   return (
     <>
       <span role="status" aria-live="polite" className="sr-only">
@@ -69,8 +92,8 @@ export function UpdateButton({ update, onInstall }: UpdateButtonProps) {
             variant="outline"
             size="sm"
             aria-label={view.hint}
-            aria-disabled={!view.actionable}
-            onClick={view.actionable ? onInstall : undefined}
+            aria-disabled={view.action === null}
+            onClick={handleClick}
             className="kog-floating rounded-xl aria-disabled:cursor-default aria-disabled:hover:bg-background"
           >
             {view.icon}

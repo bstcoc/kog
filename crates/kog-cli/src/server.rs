@@ -29,9 +29,10 @@ pub fn serve(root: &Path, requested_port: u16, open_browser: bool) -> Result<()>
         Some(addr) => addr.port(),
         None => bail!("local server did not bind to an IP address"),
     };
-    let _registration = SessionRegistration::register(root, port);
+    let registration = SessionRegistration::register(root, port);
     let store = Arc::new(ReviewStore::new());
     let url = format!("http://127.0.0.1:{port}");
+    let mut restart_requested = false;
 
     println!("kog v2 serving {}", root.display());
     println!("{url}");
@@ -59,11 +60,19 @@ pub fn serve(root: &Path, requested_port: u16, open_browser: bool) -> Result<()>
                 Ok(body) => route(root, &store, &method, &raw_url, &body),
             },
         };
+        let is_restart = method == "POST"
+            && raw_url.split('?').next() == Some("/api/update/restart")
+            && decision.status == 202;
         let header = tiny_http::Header::from_bytes(&b"Content-Type"[..], decision.content_type)
             .expect("content-type values are valid ASCII");
         let mut response = tiny_http::Response::from_data(decision.body)
             .with_status_code(decision.status)
             .with_header(header);
+        if is_restart {
+            let close = tiny_http::Header::from_bytes(&b"Connection"[..], "close")
+                .expect("connection values are valid ASCII");
+            response = response.with_header(close);
+        }
         if raw_url.starts_with("/assets/") && decision.status == 200 {
             let cache = tiny_http::Header::from_bytes(
                 &b"Cache-Control"[..],
@@ -75,9 +84,48 @@ pub fn serve(root: &Path, requested_port: u16, open_browser: bool) -> Result<()>
         if let Err(e) = request.respond(response) {
             eprintln!("warning: failed to respond: {e}");
         }
+        if is_restart {
+            restart_requested = true;
+            break;
+        }
+    }
+
+    if restart_requested {
+        drop(server);
+        drop(registration);
+        return restart_process(root, port);
     }
 
     Ok(())
+}
+
+fn restart_process(root: &Path, port: u16) -> Result<()> {
+    let exe = crate::update_status::installed_executable_path()
+        .or_else(|| std::env::current_exe().ok())
+        .ok_or_else(|| anyhow::anyhow!("cannot locate the kog executable to restart"))?;
+    let mut command = std::process::Command::new(&exe);
+    command
+        .arg("--port")
+        .arg(port.to_string())
+        .arg("--no-open")
+        .arg("--")
+        .arg(root);
+    exec_or_spawn(&mut command)
+}
+
+#[cfg(unix)]
+fn exec_or_spawn(command: &mut std::process::Command) -> Result<()> {
+    use std::os::unix::process::CommandExt;
+    let err = command.exec();
+    Err(anyhow::anyhow!("failed to restart kog: {err}"))
+}
+
+#[cfg(not(unix))]
+fn exec_or_spawn(command: &mut std::process::Command) -> Result<()> {
+    command
+        .spawn()
+        .map_err(|err| anyhow::anyhow!("failed to restart kog: {err}"))?;
+    std::process::exit(0);
 }
 
 fn find_header<'a>(headers: &'a [tiny_http::Header], name: &'static str) -> Option<&'a str> {
@@ -105,10 +153,12 @@ pub fn validate_headers(
     if matches!(method, "POST" | "DELETE") && !is_valid_origin(headers.origin, port) {
         return Err(json_error_response(403, "forbidden origin header"));
     }
-    if raw_url.starts_with("/api/update/install") && headers.origin.is_none() {
+    let requires_local_origin =
+        raw_url.starts_with("/api/update/install") || raw_url.starts_with("/api/update/restart");
+    if requires_local_origin && headers.origin.is_none() {
         return Err(json_error_response(
             403,
-            "update install requires the local UI origin",
+            "update action requires the local UI origin",
         ));
     }
     Ok(())

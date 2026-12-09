@@ -108,3 +108,12 @@ fn update_endpoint_reports_disabled_when_opted_out() {
     assert_eq!(json["status"], "disabled");
     assert_eq!(json["current_version"], env!("CARGO_PKG_VERSION"));
 }
+
+#[test]
+fn update_restart_returns_conflict_when_not_installed() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let store = kog_core::ReviewStore::new();
+    let response = kog_cli::server::route(dir.path(), &store, "POST", "/api/update/restart", "");
+    assert_eq!(response.status, 409);
+    assert!(kog_cli::update_status::request_restart().is_err());
+}
