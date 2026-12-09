@@ -4,8 +4,11 @@ import { defineConfig, type Plugin } from "vite";
 
 function llmTxtAliasPlugin(): Plugin {
   const rewrite: (req: { url?: string }, res: unknown, next: () => void) => void = (req, _res, next) => {
-    if (req.url === "/llm.txt") {
-      req.url = "/llms.txt";
+    const rawUrl = req.url ?? "";
+    const queryIndex = rawUrl.indexOf("?");
+    const pathname = queryIndex === -1 ? rawUrl : rawUrl.slice(0, queryIndex);
+    if (pathname === "/llm.txt") {
+      req.url = queryIndex === -1 ? "/llms.txt" : `/llms.txt${rawUrl.slice(queryIndex)}`;
     }
     next();
   };

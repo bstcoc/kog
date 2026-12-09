@@ -17,7 +17,7 @@
 Language-agnostic (no AST parser required); works across TypeScript, Rust, Go, Python, Swift, and mixed monorepos.
 
 1. **Git Churn** (up to 25 pts): Commits touching the file over the last 90 days (configurable via `.kog.toml`).
-2. **Size & Indentation** (up to 20 pts): Non-empty LOC plus max and average indentation depth.
+2. **Size & Indentation** (up to 20 pts): Non-empty LOC and max indentation depth (with average indentation depth also reported).
 3. **Diff Magnitude** (up to 25 pts): Lines added and deleted in the active Diff Scope, plus rewrite ratio (`>= 60%` of file changed).
 4. **Test Pairing** (up to 15 pts): Presence of a sibling or mirror test file and whether the active diff updated it.
 5. **Sensitive Zones** (up to 20 pts): Configurable path patterns (`auth`, `security`, `migration`, `schema`, `payment`, `billing`, `.github/workflows`, `cargo.toml`, `package.json`, `dockerfile`, `docker-compose`, `.env`, `crypto`, `secret`, `rbac`, `iam`).

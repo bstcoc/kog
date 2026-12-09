@@ -54,14 +54,17 @@
             "inLanguage": ["en", "fr", "es", "de", "ja"]
           },
           {
-            "@type": "SoftwareApplication",
+            "@type": ["SoftwareApplication", "SoftwareSourceCode"],
             "@id": "https://kog.vercel.app/#software",
             "name": "KOG",
             "url": "https://kog.vercel.app/",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "macOS, Linux, Windows",
             "softwareVersion": "0.2.0",
-            "license": "https://opensource.org/licenses/MIT",
+            "license": [
+              "https://opensource.org/licenses/MIT",
+              "https://www.apache.org/licenses/LICENSE-2.0"
+            ],
             "isAccessibleForFree": true,
             "codeRepository": "https://github.com/bstcoc/kog",
             "description": "Local, deterministic codebase risk and health scanner that ranks git diffs by Risk Score in Review Radar, visualizes repositories as a 3D Code City in Codebase X-Ray, and exposes four deterministic tools over MCP stdio.",

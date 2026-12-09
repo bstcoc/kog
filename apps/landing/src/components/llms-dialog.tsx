@@ -11,6 +11,32 @@ type LlmsDialogProps = {
   onClose: () => void;
 };
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function trapFocus(container: HTMLElement, event: KeyboardEvent): void {
+  const focusables = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+  if (focusables.length === 0) {
+    event.preventDefault();
+    container.focus();
+    return;
+  }
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const active = document.activeElement;
+  if (event.shiftKey) {
+    if (active === first || active === container || !container.contains(active)) {
+      event.preventDefault();
+      last?.focus();
+    }
+    return;
+  }
+  if (active === last || !container.contains(active)) {
+    event.preventDefault();
+    first?.focus();
+  }
+}
+
 export function LlmsDialog({ open, onClose }: LlmsDialogProps) {
   const { llms } = useLandingMessages();
   const { content, loading, error } = useLlmsTxt(open);
@@ -20,18 +46,40 @@ export function LlmsDialog({ open, onClose }: LlmsDialogProps) {
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const appRoot = document.getElementById("root");
+    const previousInert = appRoot?.inert ?? false;
+    const previousAriaHidden = appRoot?.getAttribute("aria-hidden") ?? null;
+    if (appRoot) {
+      appRoot.inert = true;
+      appRoot.setAttribute("aria-hidden", "true");
+    }
+
     dialogRef.current?.focus();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key === "Tab" && dialogRef.current) {
+        trapFocus(dialogRef.current, event);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
+      if (appRoot) {
+        appRoot.inert = previousInert;
+        if (previousAriaHidden === null) {
+          appRoot.removeAttribute("aria-hidden");
+        } else {
+          appRoot.setAttribute("aria-hidden", previousAriaHidden);
+        }
+      }
       previous?.focus();
     };
   }, [open, onClose]);
@@ -53,7 +101,7 @@ export function LlmsDialog({ open, onClose }: LlmsDialogProps) {
         aria-labelledby={titleId}
         className="flex max-h-[82vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-hairline bg-background shadow-popover outline-none"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-5 py-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <Sparkles aria-hidden="true" className="h-4 w-4 text-primary" />

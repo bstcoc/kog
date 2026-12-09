@@ -62,11 +62,23 @@ describe("landing SEO, GEO, and llms.txt assets", () => {
 
     const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     expect(match).not.toBeNull();
-    const parsed = JSON.parse(match?.[1] ?? "{}") as { "@graph"?: { "@type"?: string }[] };
-    const types = (parsed["@graph"] ?? []).map((node) => node["@type"]);
+    const parsed = JSON.parse(match?.[1] ?? "{}") as {
+      "@graph"?: { "@type"?: string | string[]; license?: string | string[] }[];
+    };
+    const types = (parsed["@graph"] ?? []).flatMap((node) =>
+      Array.isArray(node["@type"]) ? node["@type"] : node["@type"] ? [node["@type"]] : [],
+    );
     expect(types).toContain("WebSite");
     expect(types).toContain("SoftwareApplication");
+    expect(types).toContain("SoftwareSourceCode");
     expect(types).toContain("FAQPage");
+    const softwareNode = (parsed["@graph"] ?? []).find(
+      (node) => Array.isArray(node["@type"]) && node["@type"].includes("SoftwareApplication"),
+    );
+    expect(softwareNode?.license).toEqual([
+      "https://opensource.org/licenses/MIT",
+      "https://www.apache.org/licenses/LICENSE-2.0",
+    ]);
   });
 
   test("vercel.json serves /llms.txt and /llm.txt as text/plain without SPA interception", () => {
