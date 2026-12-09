@@ -1,4 +1,5 @@
 import { KogLogo, LanguageSwitcher } from "@kog/ui";
+import { LlmsTrigger } from "../components/llms-trigger";
 import { useLandingMessages } from "../i18n/use-landing-messages";
 import { GITHUB_URL } from "../lib/landing-data";
 import { GithubMark } from "./github-mark";
@@ -29,6 +30,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2 justify-self-end">
+          <LlmsTrigger />
           <LanguageSwitcher ariaLabel={header.language} className="h-8" />
           <a
             href={GITHUB_URL}

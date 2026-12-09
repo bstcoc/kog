@@ -68,6 +68,17 @@ export const en = {
     license: "MIT or Apache 2.0",
     top: "Top",
   },
+  llms: {
+    tooltip: "llms.txt — Agent-ready context",
+    triggerLabel: "View llms.txt for AI agents",
+    title: "llms.txt",
+    subtitle: "Compact, verifiable KOG reference written for AI agents.",
+    copy: "Copy llms.txt",
+    openRaw: "Open raw",
+    close: "Close",
+    loading: "Loading llms.txt…",
+    error: "Unable to load llms.txt.",
+  },
 };
 
 export type LandingMessages = typeof en;

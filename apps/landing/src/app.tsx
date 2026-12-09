@@ -1,3 +1,4 @@
+import { KogThemeProvider } from "@kog/ui";
 import { AgentsSection } from "./sections/agents-section";
 import { HeroSection } from "./sections/hero-section";
 import { InstallSection } from "./sections/install-section";
@@ -16,7 +17,7 @@ export function App() {
     document.title = title;
   }, [title]);
   return (
-    <>
+    <KogThemeProvider>
       <SiteHeader />
       <main>
         <HeroSection />
@@ -26,6 +27,6 @@ export function App() {
         <InstallSection />
       </main>
       <SiteFooter />
-    </>
+    </KogThemeProvider>
   );
 }
