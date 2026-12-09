@@ -11,11 +11,22 @@ const CLICK_HEADER_UPDATE_TWICE = `(() => {
   return Boolean(button);
 })()`;
 
-type MockStatus = "available" | "installing" | "installed" | "error";
+const CLICK_HEADER_RESTART_TWICE = `(() => {
+  const button = [...document.querySelectorAll("header button")].find((b) =>
+    (b.getAttribute("aria-label") ?? "").includes("restart KOG") ||
+    (b.getAttribute("aria-label") ?? "").includes("Restarting KOG"),
+  );
+  button?.click();
+  button?.click();
+  return Boolean(button);
+})()`;
+
+type MockStatus = "available" | "installing" | "installed" | "restarting" | "error";
 
 type UpdateMock = {
   status: MockStatus;
   installRequests: number;
+  restartRequests: number;
   installOutcome: "installed" | "error";
 };
 
@@ -29,8 +40,10 @@ function updateBody(status: MockStatus) {
       status === "error"
         ? "checksum mismatch"
         : status === "installed"
-          ? "Updated to v9.9.9. Restart kog to use it."
-          : null,
+          ? "Updated to v9.9.9 — click to restart KOG"
+          : status === "restarting"
+            ? "Restarting KOG…"
+            : null,
   };
 }
 
@@ -43,6 +56,11 @@ async function mockUpdateApi(browser: Browser, mock: UpdateMock): Promise<void> 
     mock.status = "installing";
     return route.fulfill({ status: 202, json: updateBody("installing") });
   });
+  await browser.route({ method: "POST", url: /\/api\/update\/restart$/ }, (route) => {
+    mock.restartRequests += 1;
+    mock.status = "restarting";
+    return route.fulfill({ status: 202, json: updateBody("restarting") });
+  });
 }
 
 test("Update button stays hidden when KOG_NO_UPDATE_CHECK opts out of release checks", async ({
@@ -53,15 +71,20 @@ test("Update button stays hidden when KOG_NO_UPDATE_CHECK opts out of release ch
 
   await expect(screen.getByRole("button", { name: "Rescan repository" })).toBeVisible();
   await expect(screen.getByRole("banner")).not.toContainText("Update");
-  await expect(screen.getByRole("banner")).not.toContainText("Restart kog");
+  await expect(screen.getByRole("banner")).not.toContainText("Restart KOG");
 });
 
-test("Update button walks available, installing, and installed, ignoring repeated clicks", async ({
+test("Update button walks available, installing, installed, and restarting, ignoring repeated clicks", async ({
   app,
   browser,
   screen,
 }) => {
-  const mock: UpdateMock = { status: "available", installRequests: 0, installOutcome: "installed" };
+  const mock: UpdateMock = {
+    status: "available",
+    installRequests: 0,
+    restartRequests: 0,
+    installOutcome: "installed",
+  };
   await mockUpdateApi(browser, mock);
   await app.open("/");
 
@@ -75,12 +98,28 @@ test("Update button walks available, installing, and installed, ignoring repeate
   expect(mock.installRequests).toBe(1);
 
   mock.status = mock.installOutcome;
-  await expect(screen.getByRole("banner")).toContainText("Restart kog");
+  const restart = screen.getByRole("button", { name: /click to restart KOG/ });
+  await expect(restart).toBeVisible();
+  await expect(restart).toHaveAttribute("aria-disabled", "false");
+  await expect(screen.getByRole("banner")).toContainText("Restart KOG");
   expect(mock.installRequests).toBe(1);
+
+  await browser.evaluate(CLICK_HEADER_RESTART_TWICE);
+  const restarting = screen.getByRole("button", { name: /Restarting KOG/ });
+  await expect(restarting).toBeVisible();
+  await expect(restarting).toHaveAttribute("aria-disabled", "true");
+  await expect(screen.getByRole("banner")).toContainText("Restarting…");
+  await browser.evaluate(CLICK_HEADER_RESTART_TWICE);
+  expect(mock.restartRequests).toBe(1);
 });
 
 test("Update button offers a retry after a failed install", async ({ app, browser, screen }) => {
-  const mock: UpdateMock = { status: "error", installRequests: 0, installOutcome: "installed" };
+  const mock: UpdateMock = {
+    status: "error",
+    installRequests: 0,
+    restartRequests: 0,
+    installOutcome: "installed",
+  };
   await mockUpdateApi(browser, mock);
   await app.open("/");
 
@@ -91,6 +130,6 @@ test("Update button offers a retry after a failed install", async ({ app, browse
   await expect(screen.getByRole("banner")).toContainText("Updating…");
 
   mock.status = mock.installOutcome;
-  await expect(screen.getByRole("banner")).toContainText("Restart kog");
+  await expect(screen.getByRole("banner")).toContainText("Restart KOG");
   expect(mock.installRequests).toBe(1);
 });

@@ -4,6 +4,7 @@ use crate::update::{
 };
 use crate::update_install::install_release;
 use serde::Serialize;
+use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -20,6 +21,7 @@ pub enum UpdateStatus {
     Available,
     Installing,
     Installed,
+    Restarting,
     Error,
 }
 
@@ -37,6 +39,7 @@ struct Tracker {
     release: Option<Release>,
     status: Option<UpdateStatus>,
     message: Option<String>,
+    installed_path: Option<PathBuf>,
     next_check: Option<Instant>,
 }
 
@@ -59,7 +62,12 @@ pub fn update_state() -> UpdateState {
     let due = t.next_check.is_none_or(|at| Instant::now() >= at);
     let busy = matches!(
         t.status,
-        Some(UpdateStatus::Checking | UpdateStatus::Installing | UpdateStatus::Installed)
+        Some(
+            UpdateStatus::Checking
+                | UpdateStatus::Installing
+                | UpdateStatus::Installed
+                | UpdateStatus::Restarting
+        )
     );
     if due && !busy {
         t.status = Some(UpdateStatus::Checking);
@@ -116,17 +124,28 @@ fn run_install(release: &Release) {
     match outcome {
         Ok(path) => {
             t.status = Some(UpdateStatus::Installed);
-            t.message = Some(format!(
-                "Updated {} to {}. Restart kog to use it.",
-                path.display(),
-                release.tag
-            ));
+            t.installed_path = Some(path);
+            t.message = Some(format!("Updated to {} — click to restart KOG", release.tag));
         }
         Err(err) => {
             t.status = Some(UpdateStatus::Error);
             t.message = Some(format!("{err:#}"));
         }
     }
+}
+
+pub fn request_restart() -> Result<UpdateState, UpdateState> {
+    let mut t = tracker();
+    if t.status != Some(UpdateStatus::Installed) {
+        return Err(snapshot(&t));
+    }
+    t.status = Some(UpdateStatus::Restarting);
+    t.message = Some("Restarting KOG…".to_string());
+    Ok(snapshot(&t))
+}
+
+pub fn installed_executable_path() -> Option<PathBuf> {
+    tracker().installed_path.clone()
 }
 
 fn snapshot(t: &Tracker) -> UpdateState {

@@ -86,13 +86,24 @@ function isUpdateState(value: unknown): value is UpdateState {
   );
 }
 
-export async function postUpdateInstall(): Promise<UpdateState> {
-  const res = await fetch("/api/update/install", { method: "POST" });
+async function postUpdateAction(
+  url: string,
+  fallbackError: string,
+): Promise<UpdateState> {
+  const res = await fetch(url, { method: "POST" });
   const raw: unknown = await res.json().catch(() => null);
   if (isUpdateState(raw)) return raw;
   const reason =
     typeof raw === "object" && raw !== null && "error" in raw
       ? String((raw as { error: unknown }).error)
-      : "update install failed";
+      : fallbackError;
   throw new Error(`HTTP ${res.status}: ${reason}`);
+}
+
+export function postUpdateInstall(): Promise<UpdateState> {
+  return postUpdateAction("/api/update/install", "update install failed");
+}
+
+export function postUpdateRestart(): Promise<UpdateState> {
+  return postUpdateAction("/api/update/restart", "restart failed");
 }

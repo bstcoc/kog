@@ -52,6 +52,7 @@ export type UpdateStatus =
   | "available"
   | "installing"
   | "installed"
+  | "restarting"
   | "error";
 
 export type UpdateState = {

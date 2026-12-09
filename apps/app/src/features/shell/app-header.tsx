@@ -26,7 +26,7 @@ export function AppHeader({
   onChangeScope,
   onRescan,
 }: AppHeaderProps) {
-  const { update, install } = useUpdateState();
+  const { update, install, restart } = useUpdateState();
   return (
     <header
       className={`z-20 flex h-13 shrink-0 items-center justify-between gap-4 px-5 ${
@@ -67,7 +67,7 @@ export function AppHeader({
       </div>
 
       <div className="pointer-events-auto flex items-center gap-2">
-        <UpdateButton update={update} onInstall={install} />
+        <UpdateButton update={update} onInstall={install} onRestart={restart} />
         <Button
           variant="outline"
           size="sm"
