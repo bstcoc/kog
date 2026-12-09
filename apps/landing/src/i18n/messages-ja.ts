@@ -70,4 +70,15 @@ export const ja: LandingMessages = {
     license: "MIT または Apache 2.0",
     top: "トップへ",
   },
+  llms: {
+    tooltip: "llms.txt — AI エージェント向けコンテキスト",
+    triggerLabel: "AI エージェント向け llms.txt を表示",
+    title: "llms.txt",
+    subtitle: "AI エージェント向けに簡潔かつ検証可能にまとめた KOG リファレンス。",
+    copy: "llms.txt をコピー",
+    openRaw: "生ファイルを開く",
+    close: "閉じる",
+    loading: "llms.txt を読み込み中…",
+    error: "llms.txt を読み込めませんでした。",
+  },
 };

@@ -70,4 +70,15 @@ export const de: LandingMessages = {
     license: "MIT oder Apache 2.0",
     top: "Nach oben",
   },
+  llms: {
+    tooltip: "llms.txt — Kontext für KI-Agenten",
+    triggerLabel: "llms.txt für KI-Agenten anzeigen",
+    title: "llms.txt",
+    subtitle: "Kompakte, überprüfbare KOG-Referenz für KI-Agenten.",
+    copy: "llms.txt kopieren",
+    openRaw: "Rohdatei öffnen",
+    close: "Schließen",
+    loading: "llms.txt wird geladen…",
+    error: "llms.txt konnte nicht geladen werden.",
+  },
 };

@@ -1,0 +1,108 @@
+# KOG
+
+> Local, deterministic codebase risk and health scanner packaged as a single Rust binary with an embedded web UI and a built-in MCP stdio server. Scans any git repository in milliseconds with zero LLM calls, zero cloud dependencies, and zero writes to the repository.
+
+## Core Model
+
+- **Risk Score**: Deterministic `0..=100` composite score per file derived from five Risk Signals, paired with exact human-readable reasons.
+- **Risk Tier**: Severity bucket for triage — `high` (`>= 60`), `medium` (`30..=59`), `low` (`< 30`).
+- **Diff Scope**: Active git comparison target — `working` (staged + unstaged changes when dirty) or `branch` (current branch vs default branch).
+- **Hotspot**: File with both high 90-day git churn and high size or indentation depth.
+- **District**: Directory grouping (up to two path segments, e.g. `crates/kog-core`) rendered as a city block in 3D Code City.
+- **Review State**: Per-file reviewed toggle tracked in Review Radar.
+- **Review Note**: File-level or line-level comment left by a human reviewer in Review Radar, bridged live to connected AI agents via MCP.
+
+## Five Risk Signals
+
+Language-agnostic (no AST parser required); works across TypeScript, Rust, Go, Python, Swift, and mixed monorepos.
+
+1. **Git Churn** (up to 25 pts): Commits touching the file over the last 90 days (configurable via `.kog.toml`).
+2. **Size & Indentation** (up to 20 pts): Non-empty LOC plus max and average indentation depth.
+3. **Diff Magnitude** (up to 25 pts): Lines added and deleted in the active Diff Scope, plus rewrite ratio (`>= 60%` of file changed).
+4. **Test Pairing** (up to 15 pts): Presence of a sibling or mirror test file and whether the active diff updated it.
+5. **Sensitive Zones** (up to 20 pts): Configurable path patterns (`auth`, `security`, `migration`, `schema`, `payment`, `billing`, `.github/workflows`, `cargo.toml`, `package.json`, `dockerfile`, `docker-compose`, `.env`, `crypto`, `secret`, `rbac`, `iam`).
+
+## Review Radar
+
+Diff-focused view that ranks every file in the active Diff Scope by Risk Score so reviewers inspect the highest-risk edits first.
+
+- Auto-selects `working` Diff Scope when the working tree is dirty, otherwise `branch` against the default branch.
+- Master-detail layout with syntax-highlighted unified diffs and exact Risk Signal reasons.
+- Keyboard workflow: `J` / `K` to move across ranked files, `R` to toggle Review State.
+- Inline and file-level Review Notes pulled live by MCP-connected agents.
+
+## Codebase X-Ray
+
+Repository-wide health view mapping every file into an interactive 3D Code City (`Three.js` `InstancedMesh`), paired with Home, sortable Table, Hotspots list, and Command Palette (`Cmd+K`).
+
+- **Districts**: Directories (up to two path segments).
+- **Footprint**: File size (non-empty LOC).
+- **Height**: 90-day git churn.
+- **Color**: Risk Tier (`low` -> `medium` -> `high`) with active diff roof highlight.
+
+## MCP Server
+
+`kog mcp [root]` exposes four deterministic tools over MCP `stdio` and bridges live Review Notes and Review State from any running local `kog` server. Supported clients: Claude Code, Cursor, ChatGPT, Antigravity.
+
+- `kog_diff_radar`: Active Diff Scope ranked by Risk Score, Risk Tier, reasons, signals, and Review State. Params: `scope` (`"auto" | "working" | "branch"`), `limit` (`1..=200`).
+- `kog_xray`: Top repository Hotspots ranked by Risk Score. Params: `dir` (directory prefix), `signal` (`"churn" | "size" | "indent" | "sensitive" | "untested"`), `limit` (`1..=200`).
+- `kog_file_health`: Full Risk Signal breakdown, Risk Score, Risk Tier, Review State, Review Notes, and unified diff for one file. Params: `path` (required, repo-relative), `scope` (`"auto" | "working" | "branch"`).
+- `kog_review_notes`: Read, delete, or clear human Review Notes left in Review Radar. Params: `action` (`"list" | "delete" | "clear"`, default `"list"`), `path` (optional filter), `id` (required for `"delete"`).
+
+MCP client configuration:
+
+```json
+{
+  "mcpServers": {
+    "kog": {
+      "command": "kog",
+      "args": ["mcp", "/path/to/your-project"]
+    }
+  }
+}
+```
+
+## Install & CLI
+
+Requires Bun and Rust (`stable`). Dual-licensed MIT or Apache-2.0.
+
+```bash
+git clone https://github.com/bstcoc/kog
+cd kog
+bun install && bun run build
+cargo install --path crates/kog-cli
+```
+
+Commands:
+
+- `kog` — scan `.`, bind `127.0.0.1:0`, open browser.
+- `kog <path> --no-open` — scan `<path>` and print loopback URL without opening browser.
+- `kog <path> --port <u16>` — bind a specific loopback port.
+- `kog mcp [path]` — start the MCP `stdio` server for `[path]` (default `.`).
+
+## Configuration (.kog.toml)
+
+Optional TOML file at the repository root:
+
+```toml
+[scan]
+churn_days = 90
+ignore = ["vendor", "generated"]
+
+[sensitive_zones]
+patterns = ["checkout", "ledger"]
+replace = false
+```
+
+- `scan.churn_days`: Lookback window in days (default `90`, minimum `1`).
+- `scan.ignore`: Additional path prefixes to skip.
+- `sensitive_zones.patterns`: Extra path substrings flagged as Sensitive Zones.
+- `sensitive_zones.replace`: When `true`, replaces default patterns instead of appending (default `false`).
+
+## Reference
+
+- [Repository](https://github.com/bstcoc/kog): Source code, README, issues, and releases.
+- [Architecture & API Design](https://github.com/bstcoc/kog/blob/main/docs/design/v2-design.md): Read before adding Risk Signals, HTTP endpoints, or MCP tools.
+- [Glossary](https://github.com/bstcoc/kog/blob/main/GLOSSARY.md): Authoritative domain vocabulary and terms to avoid.
+- [ADRs](https://github.com/bstcoc/kog/tree/main/docs/adr): Architectural Decision Records for deterministic signals, single-binary packaging, and 3D Code City.
+- [Roadmap](https://github.com/bstcoc/kog/blob/main/ROADMAP.md): Delivery phases and completed milestones.

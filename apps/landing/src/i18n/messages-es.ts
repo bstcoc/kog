@@ -70,4 +70,15 @@ export const es: LandingMessages = {
     license: "MIT o Apache 2.0",
     top: "Arriba",
   },
+  llms: {
+    tooltip: "llms.txt — Contexto para agentes IA",
+    triggerLabel: "Ver llms.txt para agentes IA",
+    title: "llms.txt",
+    subtitle: "Referencia compacta y verificable de KOG escrita para agentes IA.",
+    copy: "Copiar llms.txt",
+    openRaw: "Abrir sin formato",
+    close: "Cerrar",
+    loading: "Cargando llms.txt…",
+    error: "No se pudo cargar llms.txt.",
+  },
 };

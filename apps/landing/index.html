@@ -4,12 +4,121 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ffffff" />
+    <title>KOG — Know what's risky before you merge</title>
     <meta
       name="description"
       content="KOG ranks the files you or your AI agents just changed by Risk Score and maps your whole repo as a 3D Code City. Local, deterministic, one Rust binary."
     />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta
+      name="keywords"
+      content="KOG, code review, Review Radar, Codebase X-Ray, 3D Code City, Risk Score, Risk Signals, MCP server, AI coding agents, Rust CLI, deterministic code analysis"
+    />
+    <link rel="canonical" href="https://kog.vercel.app/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>KOG — Know what's risky before you merge</title>
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KOG" />
+    <meta property="og:title" content="KOG — Know what's risky before you merge" />
+    <meta
+      property="og:description"
+      content="KOG ranks every change by Risk Score and maps your whole repository as a 3D Code City. Local, deterministic, one Rust binary with a built-in MCP server."
+    />
+    <meta property="og:url" content="https://kog.vercel.app/" />
+    <meta property="og:image" content="https://kog.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="KOG — Review Radar and 3D Code City codebase risk scanner" />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="KOG — Know what's risky before you merge" />
+    <meta
+      name="twitter:description"
+      content="Rank changed files by Risk Score and explore your repository as a 3D Code City. Local, deterministic, one Rust binary with a built-in MCP server."
+    />
+    <meta name="twitter:image" content="https://kog.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="KOG — Review Radar and 3D Code City codebase risk scanner" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://kog.vercel.app/#website",
+            "name": "KOG",
+            "url": "https://kog.vercel.app/",
+            "description": "Local, deterministic codebase risk and health scanner packaged as a single Rust binary.",
+            "inLanguage": ["en", "fr", "es", "de", "ja"]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://kog.vercel.app/#software",
+            "name": "KOG",
+            "url": "https://kog.vercel.app/",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "macOS, Linux, Windows",
+            "softwareVersion": "0.2.0",
+            "license": "https://opensource.org/licenses/MIT",
+            "isAccessibleForFree": true,
+            "codeRepository": "https://github.com/bstcoc/kog",
+            "description": "Local, deterministic codebase risk and health scanner that ranks git diffs by Risk Score in Review Radar, visualizes repositories as a 3D Code City in Codebase X-Ray, and exposes four deterministic tools over MCP stdio.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "featureList": [
+              "Review Radar: ranks changed files in the active Diff Scope by Risk Score (0-100) with exact reasons",
+              "Codebase X-Ray: interactive 3D Code City (Three.js InstancedMesh) mapping Districts, LOC, 90-day git churn, and Risk Tier",
+              "Five deterministic language-agnostic Risk Signals: Git Churn, Size & Indentation, Diff Magnitude, Test Pairing, Sensitive Zones",
+              "Built-in MCP stdio server (kog mcp) with kog_diff_radar, kog_xray, kog_file_health, and kog_review_notes",
+              "Optional .kog.toml configuration for churn window, ignored paths, and custom Sensitive Zones"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://kog.vercel.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is KOG?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "KOG is a local, deterministic codebase risk and health scanner packaged as a single Rust binary. It ranks files changed in your active git diff by Risk Score in Review Radar and maps your entire repository as a 3D Code City in Codebase X-Ray."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does KOG send source code to an LLM or the cloud?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. KOG runs 100% locally in one Rust binary with zero LLM calls, zero cloud backend, and zero writes to your repository."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does KOG compute a file's Risk Score?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "KOG combines five deterministic, language-agnostic Risk Signals into a 0-100 Risk Score: Git Churn (90-day commits), Size & Indentation (LOC and nesting depth), Diff Magnitude (added/deleted lines and rewrite ratio), Test Pairing (paired test presence and updates), and Sensitive Zones (high-stakes path patterns)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do AI coding agents integrate with KOG?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Running kog mcp starts a built-in MCP stdio server exposing kog_diff_radar, kog_xray, kog_file_health, and kog_review_notes, bridging live human Review Notes to Claude Code, Cursor, ChatGPT, and Antigravity."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
