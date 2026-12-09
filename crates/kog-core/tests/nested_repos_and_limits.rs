@@ -117,3 +117,34 @@ fn ignores_command_hooks_from_untrusted_nested_repo_config() {
         "untrusted git config must not run commands"
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn skips_nested_repo_whose_config_defines_filter_commands() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = tempdir().expect("tempdir");
+    let root = dir.path();
+    let repo = root.join("repo-a");
+    init_committed_repo(&repo, "src/main.ts", 2);
+
+    let marker = root.join("filter-ran");
+    let hook = root.join("filter.sh");
+    fs::write(
+        &hook,
+        format!("#!/bin/sh\ntouch '{}'\ncat\n", marker.display()),
+    )
+    .expect("hook");
+    fs::set_permissions(&hook, fs::Permissions::from_mode(0o755)).expect("chmod");
+    run_git(
+        &repo,
+        &["config", "filter.x.clean", &hook.display().to_string()],
+    );
+    fs::write(repo.join(".gitattributes"), "* filter=x\n").expect("attributes");
+    fs::write(repo.join("src/main.ts"), "export const v = 9;\n").expect("modify");
+
+    let snap = scan_repo(root, ScopeRequest::Auto).expect("scan");
+    file_diff(root, ScopeRequest::Working, "repo-a/src/main.ts").expect("diff");
+    assert!(!marker.exists(), "untrusted filter must not run");
+    assert!(!snap.git_available);
+}

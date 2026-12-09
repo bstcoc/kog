@@ -1,5 +1,6 @@
 use crate::discover::normalize_rel_path;
 use crate::git::{inspect_repo, is_git_repo, repo_unified_diff, validate_rel_path, GitContext};
+use crate::git_parse::git_ok;
 use crate::model::{DiffScope, KogError, ScopeRequest};
 use ignore::WalkBuilder;
 use rayon::prelude::*;
@@ -7,6 +8,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 const NESTED_REPO_MAX_DEPTH: usize = 4;
+const COMMAND_CONFIG_PATTERN: &str = r"^(filter|include|includeif)\.|^core\.(fsmonitor|sshcommand|hookspath)$|^diff\..*\.(command|textconv)$";
 
 pub fn inspect_git(root: &Path, scope_req: ScopeRequest, churn_days: u32) -> GitContext {
     if is_git_repo(root) {
@@ -67,6 +69,7 @@ pub(crate) fn find_nested_repos(root: &Path) -> Vec<String> {
         .build()
         .flatten()
         .filter(|entry| entry.depth() > 0 && entry.path().join(".git").exists())
+        .filter(|entry| !defines_command_config(entry.path()))
         .filter_map(|entry| {
             let rel = entry.path().strip_prefix(root).ok()?;
             Some(normalize_rel_path(rel))
@@ -74,6 +77,13 @@ pub(crate) fn find_nested_repos(root: &Path) -> Vec<String> {
         .collect();
     repos.sort();
     repos
+}
+
+fn defines_command_config(repo: &Path) -> bool {
+    git_ok(
+        repo,
+        &["config", "--local", "--get-regexp", COMMAND_CONFIG_PATTERN],
+    )
 }
 
 fn merge_nested_context(mut merged: GitContext, (rel, ctx): (String, GitContext)) -> GitContext {
