@@ -22,10 +22,9 @@ export function LlmsTrigger({ side = "bottom" }: LlmsTriggerProps) {
           onClick={() => setOpen(true)}
           aria-label={llms.triggerLabel}
           aria-haspopup="dialog"
-          className={`${HEADER_ACTION_CLASS} ${open ? "bg-muted text-foreground" : HEADER_ACTION_IDLE_CLASS}`}
+          className={`${HEADER_ACTION_CLASS} w-8 justify-center px-0 ${open ? "bg-muted text-foreground" : HEADER_ACTION_IDLE_CLASS}`}
         >
-          <Bot aria-hidden="true" className="h-4 w-4" />
-          <span className="hidden sm:inline">{llms.title}</span>
+          <Bot aria-hidden="true" className="h-[18px] w-[18px]" />
         </button>
       </Tooltip>
       <LlmsDialog open={open} onClose={close} />

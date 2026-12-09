@@ -1,5 +1,4 @@
 import { KogLogo, LanguageSwitcher } from "@kog/ui";
-import { BookOpen } from "lucide-react";
 import { AppLink } from "../components/app-link";
 import { HEADER_ACTION_CLASS, HEADER_ACTION_IDLE_CLASS } from "../components/header-action-class";
 import { LlmsTrigger } from "../components/llms-trigger";
@@ -21,8 +20,8 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-8 px-5 sm:px-8">
-        <AppLink to="/" className="flex shrink-0 items-center gap-2 text-foreground no-underline" aria-label={header.home}>
+      <div className="mx-auto grid h-14 max-w-7xl grid-cols-[1fr_auto] items-center gap-4 px-5 sm:px-8 lg:grid-cols-[1fr_auto_1fr]">
+        <AppLink to="/" className="flex items-center gap-2 justify-self-start text-foreground no-underline" aria-label={header.home}>
           <KogLogo className="h-5 w-5" />
           <span className="text-[15px] font-semibold tracking-[-0.03em]">KOG</span>
         </AppLink>
@@ -37,13 +36,12 @@ export function SiteHeader() {
             </AppLink>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="flex items-center gap-1 justify-self-end">
           <AppLink
             to="/docs"
             aria-current={isDocs ? "page" : undefined}
             className={`${HEADER_ACTION_CLASS} ${isDocs ? "bg-muted text-foreground" : HEADER_ACTION_IDLE_CLASS}`}
           >
-            <BookOpen aria-hidden="true" className="h-4 w-4" />
             <span>{header.docs}</span>
           </AppLink>
           <LlmsTrigger />
@@ -52,10 +50,9 @@ export function SiteHeader() {
           <a
             href={GITHUB_URL}
             aria-label="GitHub"
-            className="kog-btn ml-1 inline-flex h-8 items-center gap-2 rounded-md border border-border bg-background px-3 text-[13px] font-medium text-foreground no-underline hover:bg-muted"
+            className="kog-btn ml-1 inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background text-foreground no-underline hover:bg-muted"
           >
             <GithubMark />
-            <span className="hidden lg:inline">GitHub</span>
           </a>
         </div>
       </div>
