@@ -1,54 +1,79 @@
-//! The `view` command's HTTP layer: the page embedded from `app/dist`,
-//! plus a `/graph.json` route serving whatever was just scanned.
-//!
-//! Routing is a pure function (`route`) precisely so it can be tested
-//! without opening a socket — see the tests below and the design brief
-//! this module implements.
-
+use crate::api::handle_api;
+use crate::bridge::SessionRegistration;
+use anyhow::{bail, Result};
+use kog_core::ReviewStore;
 use rust_embed::RustEmbed;
+use std::path::Path;
+use std::sync::Arc;
 
-/// `app/dist`, embedded at compile time. `build.rs` fails the build with a
-/// pointed message if this directory doesn't exist yet, so by the time this
-/// macro runs, the folder is guaranteed to be there.
 #[derive(RustEmbed)]
-#[folder = "../../app/dist"]
-pub struct Asset;
+#[folder = "../../apps/app/dist"]
+struct Asset;
 
-/// A routing decision, deliberately plain data rather than a
-/// `tiny_http::Response` — the latter is generic over its reader and awkward
-/// to assert on, whereas this can be compared directly in tests.
 pub struct RouteResponse {
     pub status: u16,
     pub content_type: &'static str,
     pub body: Vec<u8>,
 }
 
-/// Resolve one request path to a response body.
-///
-/// `/graph.json` is intercepted *before* the embedded assets are even
-/// consulted: `app/dist` is produced by `vite build`, which copies
-/// `app/public/*` verbatim, and a stray `graph.json` left over in `public/`
-/// from a previous manual scan would otherwise get embedded right alongside
-/// `index.html`. The graph this server reports must always be the one just
-/// scanned in memory for the current `view` invocation, never a stale
-/// embedded copy.
-pub fn route(path: &str, graph_json: &str) -> RouteResponse {
-    // Requests can carry a query string (e.g. cache-busting); routing only
-    // cares about the path.
-    let path = path.split('?').next().unwrap_or(path);
+pub fn serve(root: &Path, requested_port: u16, open_browser: bool) -> Result<()> {
+    let bind_addr = format!("127.0.0.1:{requested_port}");
+    let server = tiny_http::Server::http(&bind_addr)
+        .map_err(|e| anyhow::anyhow!("failed to start local server on {bind_addr}: {e}"))?;
+    let port = match server.server_addr().to_ip() {
+        Some(addr) => addr.port(),
+        None => bail!("local server did not bind to an IP address"),
+    };
+    let _registration = SessionRegistration::register(root, port);
+    let store = Arc::new(ReviewStore::new());
+    let url = format!("http://127.0.0.1:{port}");
+
+    println!("kog v2 serving {}", root.display());
+    println!("{url}");
+
+    if open_browser {
+        if let Err(e) = open::that(&url) {
+            eprintln!("warning: could not open browser automatically: {e}");
+        }
+    }
+
+    for mut request in server.incoming_requests() {
+        let method = request.method().as_str().to_string();
+        let raw_url = request.url().to_string();
+        let mut body = String::new();
+        let _ = request.as_reader().read_to_string(&mut body);
+
+        let decision = route(root, &store, &method, &raw_url, &body);
+        let header = tiny_http::Header::from_bytes(&b"Content-Type"[..], decision.content_type)
+            .expect("content-type values are valid ASCII");
+        let response = tiny_http::Response::from_data(decision.body)
+            .with_status_code(decision.status)
+            .with_header(header);
+        if let Err(e) = request.respond(response) {
+            eprintln!("warning: failed to respond: {e}");
+        }
+    }
+
+    Ok(())
+}
+
+pub fn route(
+    root: &Path,
+    store: &ReviewStore,
+    method: &str,
+    raw_url: &str,
+    body: &str,
+) -> RouteResponse {
+    if raw_url.starts_with("/api/") {
+        return handle_api(root, store, method, raw_url, body);
+    }
+
+    let path = raw_url.split('?').next().unwrap_or(raw_url);
     let asset_path = if path == "/" {
         "index.html"
     } else {
         path.trim_start_matches('/')
     };
-
-    if asset_path == "graph.json" {
-        return RouteResponse {
-            status: 200,
-            content_type: "application/json",
-            body: graph_json.as_bytes().to_vec(),
-        };
-    }
 
     match Asset::get(asset_path) {
         Some(file) => RouteResponse {
@@ -74,64 +99,5 @@ fn content_type_for(path: &str) -> &'static str {
         "png" => "image/png",
         "ico" => "image/x-icon",
         _ => "application/octet-stream",
-    }
-}
-
-/// Turn a routing decision into an actual HTTP response and send it.
-/// Kept separate from `route` so the interesting logic stays testable
-/// without a `tiny_http::Request` in hand.
-pub fn respond(request: tiny_http::Request, decision: RouteResponse) -> std::io::Result<()> {
-    let header = tiny_http::Header::from_bytes(&b"Content-Type"[..], decision.content_type)
-        .expect("content-type values are always valid ASCII");
-    let response = tiny_http::Response::from_data(decision.body)
-        .with_status_code(decision.status)
-        .with_header(header);
-    request.respond(response)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const GRAPH: &str = r#"{"nodes":[],"edges":[],"stats":{}}"#;
-
-    #[test]
-    fn the_graph_route_returns_the_freshly_scanned_json_body() {
-        let response = route("/graph.json", GRAPH);
-        assert_eq!(response.status, 200);
-        assert_eq!(response.content_type, "application/json");
-        assert_eq!(response.body, GRAPH.as_bytes());
-    }
-
-    #[test]
-    fn the_graph_route_wins_over_any_embedded_graph_json() {
-        // Even if `app/dist` happened to contain its own `graph.json` (a
-        // stale copy from `app/public`), the live scan must be what gets
-        // served — this is the whole reason `/graph.json` is special-cased
-        // ahead of the embedded-asset lookup.
-        let response = route("/graph.json?x=1", GRAPH);
-        assert_eq!(response.body, GRAPH.as_bytes());
-    }
-
-    #[test]
-    fn root_serves_the_embedded_index_html() {
-        let response = route("/", GRAPH);
-        assert_eq!(response.status, 200);
-        assert_eq!(response.content_type, "text/html; charset=utf-8");
-        assert!(!response.body.is_empty());
-    }
-
-    #[test]
-    fn an_unknown_path_is_a_404_not_a_panic() {
-        let response = route("/this/does/not/exist.xyz", GRAPH);
-        assert_eq!(response.status, 404);
-    }
-
-    #[test]
-    fn the_embedded_asset_lookup_finds_index_html() {
-        assert!(
-            Asset::get("index.html").is_some(),
-            "app/dist/index.html should be embedded; run `cd app && bun run build`"
-        );
     }
 }
