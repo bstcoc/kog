@@ -16,7 +16,7 @@ export const es: LandingMessages = {
   },
   xray: {
     title: "Todo tu repo, como una ciudad.",
-    lead: "Los Districts son carpetas. La altura es el churn. El color es el riesgo. Cambia a la tabla ordenable o a la lista de Hotspots cuando quieras cifras.",
+    lead: "Los Districts son carpetas. La altura es el churn. El color es el riesgo. Cambia a la lista clasificada de Hotspots cuando quieras cifras.",
     cityLabel:
       "Code City en 3D: los Districts son carpetas, la altura es el churn de 90 días, el color es el riesgo, los tejados azules son archivos del diff actual",
     hotspotMeta: "24 commits en 90 días · 812 LOC · sin test asociado",

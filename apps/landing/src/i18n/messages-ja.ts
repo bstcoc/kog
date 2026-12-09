@@ -16,7 +16,7 @@ export const ja: LandingMessages = {
   },
   xray: {
     title: "リポジトリ全体を、ひとつの都市に。",
-    lead: "District はフォルダ、高さは churn、色はリスク。数値が欲しいときは、並べ替え可能なテーブルや Hotspot 一覧に切り替えられます。",
+    lead: "District はフォルダ、高さは churn、色はリスク。数値が欲しいときは、ランク付けされた Hotspot 一覧に切り替えられます。",
     cityLabel:
       "3D Code City：District はフォルダ、高さは 90 日間の churn、色はリスク、青い屋根は現在の diff に含まれるファイル",
     hotspotMeta: "90 日間で 24 コミット · 812 LOC · 対応するテストなし",

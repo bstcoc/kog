@@ -14,7 +14,7 @@ export const en = {
   },
   xray: {
     title: "Your whole repo, as a city.",
-    lead: "Districts are folders. Height is churn. Color is risk. Switch to the sortable Table or the Hotspots list when you want numbers.",
+    lead: "Districts are folders. Height is churn. Color is risk. Switch to the ranked Hotspots list when you want numbers.",
     cityLabel:
       "3D Code City: Districts are folders, height is 90-day churn, color is risk, blue roofs are files in the current diff",
     hotspotMeta: "24 commits in 90 days · 812 LOC · no paired test",

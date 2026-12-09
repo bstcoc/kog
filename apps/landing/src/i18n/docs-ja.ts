@@ -22,7 +22,7 @@ export const docsJa: DocsMessages = {
   leads: {
     "quick-start": "Bun と Rust で KOG をソースからビルドし、任意のローカル git リポジトリを数秒で診断します。",
     "review-radar": "アクティブな Diff Scope 内の変更ファイルを Risk Score 順に並べ、最もリスクの高い変更から確認します。",
-    "codebase-xray": "3D Code City、並べ替え可能なテーブル、Hotspots 一覧でリポジトリ全体の健全性を把握します。",
+    "codebase-xray": "3D Code City とランク付けされた Hotspots 一覧でリポジトリ全体の健全性を把握します。",
     "risk-signals": "言語非依存の 5 つの決定論的シグナルを合算し、検証可能な理由付きの 0–100 Risk Score を算出します。",
     "mcp-server": "MCP stdio 経由で AI コーディングエージェントに Risk Score、Hotspot、ライブ Review Notes を提供します。",
     configuration: "任意の .kog.toml で churn 期間、除外パス、Sensitive Zones をカスタマイズします。",
@@ -115,8 +115,8 @@ export const docsJa: DocsMessages = {
       },
       {
         id: "views",
-        heading: "テーブル、Hotspots、Command Palette",
-        body: "正確な数値を見たいときは並べ替え可能なテーブルや Hotspots 一覧へ切り替えられます。District での絞り込みや、Cmd+K で Command Palette から直接ジャンプできます。",
+        heading: "Hotspots と Command Palette",
+        body: "正確な数値を見たいときはランク付けされた Hotspots 一覧へ切り替えられます。District での絞り込みや、Cmd+K で Command Palette から直接ジャンプできます。",
       },
     ],
     "risk-signals": [

@@ -16,7 +16,7 @@ export const de: LandingMessages = {
   },
   xray: {
     title: "Dein ganzes Repo als Stadt.",
-    lead: "Districts sind Ordner. Höhe ist Churn. Farbe ist Risiko. Wechsle zur sortierbaren Tabelle oder zur Hotspot-Liste, wenn du Zahlen willst.",
+    lead: "Districts sind Ordner. Höhe ist Churn. Farbe ist Risiko. Wechsle zur priorisierten Hotspot-Liste, wenn du Zahlen willst.",
     cityLabel:
       "3D Code City: Districts sind Ordner, die Höhe ist der 90-Tage-Churn, die Farbe ist das Risiko, blaue Dächer sind Dateien im aktuellen Diff",
     hotspotMeta: "24 Commits in 90 Tagen · 812 LOC · kein gepaarter Test",

@@ -26,8 +26,3 @@ export function isHotspot(file: FileHealth): boolean {
     (file.signals.churn_90d >= 2 && file.signals.loc >= 120)
   );
 }
-
-export function pathWithinDistrict(path: string): string {
-  const prefix = `${districtOf(path)}/`;
-  return path.startsWith(prefix) ? path.slice(prefix.length) : path;
-}
