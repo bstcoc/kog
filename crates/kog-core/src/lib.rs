@@ -1,6 +1,7 @@
 pub mod config;
 pub mod discover;
 pub mod git;
+mod git_multi;
 mod git_parse;
 pub mod model;
 pub mod notes;

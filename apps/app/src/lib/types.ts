@@ -40,5 +40,6 @@ export type Snapshot = {
   root: string;
   diff_scope: DiffScope;
   default_branch: string | null;
+  git_available: boolean;
   files: FileHealth[];
 };

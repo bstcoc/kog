@@ -1,9 +1,4 @@
-import type {
-  ReviewNote,
-  ReviewState,
-  ScopeRequest,
-  Snapshot,
-} from "./types";
+import type { ReviewNote, ReviewState, ScopeRequest, Snapshot } from "./types";
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -17,9 +12,13 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
-export function fetchSnapshot(scope: ScopeRequest): Promise<Snapshot> {
+export function fetchSnapshot(
+  scope: ScopeRequest,
+  rescan: boolean,
+): Promise<Snapshot> {
+  const refresh = rescan ? "&refresh=1" : "";
   return requestJson<Snapshot>(
-    `/api/snapshot?scope=${encodeURIComponent(scope)}`,
+    `/api/snapshot?scope=${encodeURIComponent(scope)}${refresh}`,
   );
 }
 

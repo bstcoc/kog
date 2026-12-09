@@ -1,9 +1,10 @@
 use crate::model::KogError;
-use ignore::WalkBuilder;
+use ignore::{WalkBuilder, WalkState};
 use rayon::prelude::*;
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
+use std::sync::Mutex;
 
 pub(crate) const BINARY_PROBE_BYTES: usize = 8192;
 
@@ -62,27 +63,35 @@ pub(crate) fn discover_candidate_paths(
             !(entry.depth() > 0 && name == ".git")
         });
 
-    let mut paths = Vec::new();
-    for entry in builder.build().flatten() {
-        let Some(file_type) = entry.file_type() else {
-            continue;
-        };
-        if !file_type.is_file() {
-            continue;
-        }
+    let paths = Mutex::new(Vec::new());
+    builder.build_parallel().run(|| {
+        Box::new(|entry| {
+            if let Some(norm) = entry
+                .ok()
+                .and_then(|e| candidate_rel_path(&e, root, &matcher))
+            {
+                paths.lock().expect("candidate paths lock").push(norm);
+            }
+            WalkState::Continue
+        })
+    });
 
-        let abs = entry.path();
-        let Ok(rel) = abs.strip_prefix(root) else {
-            continue;
-        };
-        let norm = normalize_rel_path(rel);
-        if norm.is_empty() || matcher.matches(&norm) {
-            continue;
-        }
-        paths.push(norm);
+    Ok(paths.into_inner().expect("candidate paths lock"))
+}
+
+fn candidate_rel_path(
+    entry: &ignore::DirEntry,
+    root: &Path,
+    matcher: &IgnoreMatcher,
+) -> Option<String> {
+    if !entry.file_type()?.is_file() {
+        return None;
     }
-
-    Ok(paths)
+    let norm = normalize_rel_path(entry.path().strip_prefix(root).ok()?);
+    if norm.is_empty() || matcher.matches(&norm) {
+        return None;
+    }
+    Some(norm)
 }
 
 pub fn discover_files(root: &Path, extra_ignores: &[String]) -> Result<Vec<String>, KogError> {
@@ -95,7 +104,7 @@ pub fn discover_files(root: &Path, extra_ignores: &[String]) -> Result<Vec<Strin
     Ok(paths)
 }
 
-fn normalize_rel_path(rel: &Path) -> String {
+pub(crate) fn normalize_rel_path(rel: &Path) -> String {
     rel.components()
         .map(|c| c.as_os_str().to_string_lossy())
         .collect::<Vec<_>>()

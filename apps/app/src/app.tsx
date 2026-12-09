@@ -124,6 +124,7 @@ export function App() {
           ) : (
             <XrayView
               files={files}
+              gitAvailable={data.snapshot?.git_available ?? true}
               tab={xrayTab}
               districts={districts}
               selectedDistrict={selectedDistrict}

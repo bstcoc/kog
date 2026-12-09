@@ -1,9 +1,17 @@
 use crate::server::RouteResponse;
-use kog_core::{file_diff, scan_repo, ReviewStore, ScopeRequest};
+use kog_core::{file_diff, scan_repo, ReviewStore, ScopeRequest, Snapshot};
 use serde::Deserialize;
 use serde_json::json;
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock};
+
+type SnapshotCache = Mutex<HashMap<(PathBuf, ScopeRequest), Snapshot>>;
+
+fn snapshot_cache() -> &'static SnapshotCache {
+    static CACHE: OnceLock<SnapshotCache> = OnceLock::new();
+    CACHE.get_or_init(SnapshotCache::default)
+}
 
 #[derive(Debug, Deserialize)]
 struct SetReviewStateBody {
@@ -57,8 +65,23 @@ pub fn handle_api(
 
 fn handle_snapshot(root: &Path, params: &HashMap<String, String>) -> RouteResponse {
     let scope = parse_scope(params.get("scope").map(String::as_str));
+    let key = (root.to_path_buf(), scope);
+    let rescan = params.get("refresh").is_some_and(|v| v == "1");
+    if !rescan {
+        let cached = snapshot_cache().lock().expect("snapshot cache lock");
+        if let Some(snapshot) = cached.get(&key) {
+            return json_response(200, snapshot);
+        }
+    }
     match scan_repo(root, scope) {
-        Ok(snapshot) => json_response(200, &snapshot),
+        Ok(snapshot) => {
+            let response = json_response(200, &snapshot);
+            snapshot_cache()
+                .lock()
+                .expect("snapshot cache lock")
+                .insert(key, snapshot);
+            response
+        }
         Err(err) => json_error(500, &err.to_string()),
     }
 }

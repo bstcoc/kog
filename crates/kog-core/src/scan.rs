@@ -1,6 +1,6 @@
 use crate::config::load_config;
 use crate::discover::{discover_candidate_paths, BINARY_PROBE_BYTES};
-use crate::git::{inspect_git, unified_diff};
+use crate::git_multi::{inspect_git, unified_diff};
 use crate::model::{
     DiffScope, DiffStatus, FileHealth, KogError, RiskSignals, ScopeRequest, Snapshot,
 };
@@ -14,6 +14,8 @@ use std::fs::File;
 use std::io::Read;
 use std::path::Path;
 
+const MAX_TEXT_BYTES: u64 = 4 * 1024 * 1024;
+
 fn read_text_metrics_if_non_binary(path: &Path) -> Option<FileTextMetrics> {
     let mut file = File::open(path).ok()?;
     let mut probe = [0u8; BINARY_PROBE_BYTES];
@@ -25,11 +27,23 @@ fn read_text_metrics_if_non_binary(path: &Path) -> Option<FileTextMetrics> {
         return None;
     }
     let mut bytes = Vec::from(&probe[..read]);
-    file.read_to_end(&mut bytes).ok()?;
-    let metrics = String::from_utf8(bytes)
-        .map(|content| measure_text_metrics(&content))
+    file.take(MAX_TEXT_BYTES - read as u64)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    let metrics = decode_text_prefix(&bytes)
+        .map(measure_text_metrics)
         .unwrap_or_default();
     Some(metrics)
+}
+
+fn decode_text_prefix(bytes: &[u8]) -> Option<&str> {
+    match std::str::from_utf8(bytes) {
+        Ok(text) => Some(text),
+        Err(err) if err.error_len().is_none() => {
+            std::str::from_utf8(&bytes[..err.valid_up_to()]).ok()
+        }
+        Err(_) => None,
+    }
 }
 
 pub fn scan_repo(root: &Path, scope_req: ScopeRequest) -> Result<Snapshot, KogError> {
@@ -134,6 +148,7 @@ pub fn scan_repo(root: &Path, scope_req: ScopeRequest) -> Result<Snapshot, KogEr
         root: root.display().to_string(),
         diff_scope: git_ctx.diff_scope.unwrap_or(DiffScope::None),
         default_branch: git_ctx.default_branch,
+        git_available: git_ctx.git_available,
         files,
     })
 }
