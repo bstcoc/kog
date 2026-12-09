@@ -7,8 +7,8 @@ import { ReviewNotesView } from "./features/notes/review-notes-view";
 import { RadarView } from "./features/radar/radar-view";
 import { AppHeader } from "./features/shell/app-header";
 import { type AppSection, FloatingDock } from "./features/shell/floating-dock";
-import { districtOf } from "./features/xray/city-layout";
 import { type XrayTab, XrayView } from "./features/xray/xray-view";
+import { districtOf } from "./lib/file-labels";
 import type { FileHealth, ScopeRequest } from "./lib/types";
 import { useKogData } from "./lib/use-kog-data";
 
@@ -22,9 +22,10 @@ export function App() {
 
   const data = useKogData(scope);
   const files = useMemo(() => data.snapshot?.files ?? [], [data.snapshot]);
-  const changedCount = files.filter(
-    (f) => f.diff_status !== "unchanged",
-  ).length;
+  const changedCount = useMemo(
+    () => files.filter((f) => f.diff_status !== "unchanged").length,
+    [files],
+  );
   const repoName =
     data.snapshot?.root.split("/").filter(Boolean).pop() ?? "repository";
   const activeScope = data.snapshot?.diff_scope ?? "none";

@@ -10,8 +10,6 @@ type CityWorld = {
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
   instanced: THREE.InstancedMesh;
-  roofMesh: THREE.InstancedMesh | null;
-  changedIndices: number[];
   districtIndex: Map<string, number>;
   defaultCamPos: THREE.Vector3;
   defaultTarget: THREE.Vector3;
@@ -101,6 +99,7 @@ export function createCityWorld(
   floor.receiveShadow = true;
   scene.add(floor);
 
+  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
   const padMat = new THREE.MeshStandardMaterial({
     color: CITY_LIGHTING.surface,
     roughness: 0.85,
@@ -109,17 +108,24 @@ export function createCityWorld(
   const disposableGeos: THREE.BufferGeometry[] = [floorGeo];
   const districtIndex = new Map<string, number>();
 
-  layout.districts.forEach((d, idx) => {
-    districtIndex.set(d.name, idx);
-    const padGeo = new THREE.BoxGeometry(d.width, 0.14, d.depth);
-    disposableGeos.push(padGeo);
-    const padMesh = new THREE.Mesh(padGeo, padMat);
-    padMesh.position.set(d.x, 0.07, d.z);
+  const padMesh =
+    layout.districts.length > 0
+      ? new THREE.InstancedMesh(boxGeo, padMat, layout.districts.length)
+      : null;
+  if (padMesh) {
+    const padDummy = new THREE.Object3D();
+    layout.districts.forEach((d, idx) => {
+      districtIndex.set(d.name, idx);
+      padDummy.position.set(d.x, 0.07, d.z);
+      padDummy.scale.set(d.width, 0.14, d.depth);
+      padDummy.updateMatrix();
+      padMesh.setMatrixAt(idx, padDummy.matrix);
+    });
+    padMesh.instanceMatrix.needsUpdate = true;
     padMesh.receiveShadow = true;
     scene.add(padMesh);
-  });
+  }
 
-  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
   const buildingMat = new THREE.MeshStandardMaterial({
     roughness: 0.48,
     metalness: 0.02,
@@ -148,6 +154,16 @@ export function createCityWorld(
       ? new THREE.InstancedMesh(boxGeo, roofMat, changedIndices.length)
       : null;
   if (roofMesh) {
+    const roofDummy = new THREE.Object3D();
+    changedIndices.forEach((bIdx, rIdx) => {
+      const b = layout.buildings[bIdx];
+      if (!b) return;
+      roofDummy.position.set(b.x, 0.14 + b.height + 0.06, b.z);
+      roofDummy.scale.set(b.width + 0.04, 0.12, b.depth + 0.04);
+      roofDummy.updateMatrix();
+      roofMesh.setMatrixAt(rIdx, roofDummy.matrix);
+    });
+    roofMesh.instanceMatrix.needsUpdate = true;
     scene.add(roofMesh);
   }
 
@@ -179,8 +195,6 @@ export function createCityWorld(
     camera,
     controls,
     instanced,
-    roofMesh,
-    changedIndices,
     districtIndex,
     defaultCamPos,
     defaultTarget,
@@ -189,6 +203,7 @@ export function createCityWorld(
     selHalo,
     dispose() {
       controls.dispose();
+      padMesh?.dispose();
       instanced.dispose();
       roofMesh?.dispose();
       sun.dispose();

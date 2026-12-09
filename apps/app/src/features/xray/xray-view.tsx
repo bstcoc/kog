@@ -1,9 +1,9 @@
 import { EmptyState } from "@kog/ui";
 import { Box } from "lucide-react";
 import { useMemo, useState } from "react";
+import { districtOf } from "../../lib/file-labels";
 import type { FileHealth } from "../../lib/types";
 import { FileHealthRail } from "../shell/file-health-rail";
-import { districtOf } from "./city-layout";
 import { XrayCityStage } from "./xray-city-stage";
 import { XrayFilters } from "./xray-filters";
 import { XrayTable } from "./xray-table";

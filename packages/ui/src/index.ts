@@ -16,7 +16,7 @@ export { Select, type SelectOption } from "./components/select";
 export { SearchInput } from "./components/search-input";
 export { Tooltip } from "./components/tooltip";
 export { RiskBadge, type RiskTier } from "./components/risk-badge";
-export { CITY_LIGHTING, RISK_RAMP } from "./city-palette";
+export { CITY_LIGHTING, RISK_RAMP, riskRampCss } from "./city-palette";
 export { ScoreBar } from "./components/score-bar";
 export {
   SegmentedControl,

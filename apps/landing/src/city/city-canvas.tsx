@@ -23,10 +23,16 @@ export function CityCanvas() {
     let frame = 0;
     let startedAt: number | null = null;
     let elapsed = reduced ? RISE_TOTAL_MS : 0;
+    let buildingsSettled = false;
 
     function draw() {
       if (!canvas) return;
-      placeBuildings(world, elapsed);
+      if (!buildingsSettled) {
+        placeBuildings(world, elapsed);
+        if (elapsed >= RISE_TOTAL_MS) {
+          buildingsSettled = true;
+        }
+      }
       const orbit = reduced ? 0 : Math.max(0, elapsed - RISE_TOTAL_MS) * ORBIT_RADIANS_PER_MS;
       placeCamera(world.camera, START_ANGLE - orbit, canvas.clientWidth / Math.max(1, canvas.clientHeight));
       world.renderer.render(world.scene, world.camera);

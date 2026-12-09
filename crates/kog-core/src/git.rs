@@ -1,5 +1,5 @@
 use crate::git_parse::{
-    collect_branch_diff, collect_working_diff, git_ok, git_stdout, parse_porcelain_path,
+    collect_branch_diff, collect_working_diff, git_ok, git_stdout, status_has_changes,
     strip_repo_prefix, synthesize_added_diff,
 };
 use crate::model::{DiffScope, DiffStatus, KogError, ScopeRequest};
@@ -29,32 +29,49 @@ pub fn inspect_git(root: &Path, scope_req: ScopeRequest, churn_days: u32) -> Git
         };
     }
 
-    let prefix = git_stdout(root, &["rev-parse", "--show-prefix"])
-        .unwrap_or_default()
-        .trim()
-        .to_string();
-    let has_head = git_ok(root, &["rev-parse", "--verify", "HEAD"]);
-    let default_branch = detect_default_branch(root);
-    let churn = if has_head {
-        collect_churn(root, &prefix, churn_days)
-    } else {
-        HashMap::new()
-    };
+    let (prefix, has_head) = rayon::join(
+        || {
+            git_stdout(root, &["rev-parse", "--show-prefix"])
+                .unwrap_or_default()
+                .trim()
+                .to_string()
+        },
+        || git_ok(root, &["rev-parse", "--verify", "HEAD"]),
+    );
 
-    let working_dirty = has_working_changes(root, &prefix);
-    let branch_base = default_branch
-        .as_deref()
-        .and_then(|base| resolve_branch_base(root, base, has_head));
-
-    let scope = resolve_scope(scope_req, working_dirty, branch_base.is_some());
-    let diff_files = match scope {
-        DiffScope::Working => collect_working_diff(root, &prefix, has_head),
-        DiffScope::Branch => branch_base
-            .as_deref()
-            .map(|base| collect_branch_diff(root, &prefix, base))
-            .unwrap_or_default(),
-        DiffScope::None => HashMap::new(),
-    };
+    let (churn, (default_branch, scope, diff_files)) = rayon::join(
+        || {
+            if has_head {
+                collect_churn(root, &prefix, churn_days)
+            } else {
+                HashMap::new()
+            }
+        },
+        || {
+            let (default_branch, status_out) = rayon::join(
+                || detect_default_branch(root),
+                || git_stdout(root, &["status", "--porcelain=v1", "-uall"]),
+            );
+            let working_dirty = status_out
+                .as_deref()
+                .is_some_and(|out| status_has_changes(out, &prefix));
+            let branch_base = default_branch
+                .as_deref()
+                .and_then(|base| resolve_branch_base(root, base, has_head));
+            let scope = resolve_scope(scope_req, working_dirty, branch_base.is_some());
+            let diff_files = match scope {
+                DiffScope::Working => {
+                    collect_working_diff(root, &prefix, has_head, status_out.as_deref())
+                }
+                DiffScope::Branch => branch_base
+                    .as_deref()
+                    .map(|base| collect_branch_diff(root, &prefix, base))
+                    .unwrap_or_default(),
+                DiffScope::None => HashMap::new(),
+            };
+            (default_branch, scope, diff_files)
+        },
+    );
 
     GitContext {
         diff_scope: Some(scope),
@@ -74,9 +91,7 @@ pub fn unified_diff(
         return Ok(String::new());
     }
 
-    let ctx = inspect_git(root, scope_req, 1);
-    let scope = ctx.diff_scope.unwrap_or(DiffScope::None);
-    let has_head = git_ok(root, &["rev-parse", "--verify", "HEAD"]);
+    let (scope, has_head, branch_base) = resolve_diff_target(root, scope_req);
 
     match scope {
         DiffScope::None => Ok(String::new()),
@@ -118,10 +133,7 @@ pub fn unified_diff(
             Ok(git_stdout(root, &args).unwrap_or_default())
         }
         DiffScope::Branch => {
-            let Some(default_branch) = ctx.default_branch else {
-                return Ok(String::new());
-            };
-            let Some(base) = resolve_branch_base(root, &default_branch, has_head) else {
+            let Some(base) = branch_base else {
                 return Ok(String::new());
             };
             let range = format!("{base}...HEAD");
@@ -137,6 +149,50 @@ pub fn unified_diff(
                 ],
             )
             .unwrap_or_default())
+        }
+    }
+}
+
+fn resolve_diff_target(root: &Path, scope_req: ScopeRequest) -> (DiffScope, bool, Option<String>) {
+    let has_head = git_ok(root, &["rev-parse", "--verify", "HEAD"]);
+    match scope_req {
+        ScopeRequest::Working => (DiffScope::Working, has_head, None),
+        ScopeRequest::Branch => {
+            let branch_base = detect_default_branch(root)
+                .as_deref()
+                .and_then(|base| resolve_branch_base(root, base, has_head));
+            let scope = if branch_base.is_some() {
+                DiffScope::Branch
+            } else {
+                DiffScope::None
+            };
+            (scope, has_head, branch_base)
+        }
+        ScopeRequest::Auto => {
+            let (prefix, status_out) = rayon::join(
+                || {
+                    git_stdout(root, &["rev-parse", "--show-prefix"])
+                        .unwrap_or_default()
+                        .trim()
+                        .to_string()
+                },
+                || git_stdout(root, &["status", "--porcelain=v1", "-uall"]),
+            );
+            let working_dirty = status_out
+                .as_deref()
+                .is_some_and(|out| status_has_changes(out, &prefix));
+            if working_dirty {
+                return (DiffScope::Working, has_head, None);
+            }
+            let branch_base = detect_default_branch(root)
+                .as_deref()
+                .and_then(|base| resolve_branch_base(root, base, has_head));
+            let scope = if branch_base.is_some() {
+                DiffScope::Branch
+            } else {
+                DiffScope::None
+            };
+            (scope, has_head, branch_base)
         }
     }
 }
@@ -239,15 +295,4 @@ fn collect_churn(root: &Path, prefix: &str, churn_days: u32) -> HashMap<String, 
         }
     }
     counts
-}
-
-fn has_working_changes(root: &Path, prefix: &str) -> bool {
-    let Some(out) = git_stdout(root, &["status", "--porcelain=v1", "-uall"]) else {
-        return false;
-    };
-    out.lines().any(|line| {
-        parse_porcelain_path(line)
-            .and_then(|p| strip_repo_prefix(p, prefix))
-            .is_some()
-    })
 }

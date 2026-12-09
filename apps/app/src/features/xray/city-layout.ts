@@ -1,5 +1,6 @@
 import { riskRampColor } from "@kog/ui/city";
-import * as THREE from "three";
+import type * as THREE from "three";
+import { districtOf } from "../../lib/file-labels";
 import type { FileHealth } from "../../lib/types";
 
 export type BuildingNode = {
@@ -28,13 +29,6 @@ export type CityLayout = {
   districts: DistrictPad[];
   radius: number;
 };
-
-export function districtOf(path: string): string {
-  const parts = path.split("/");
-  if (parts.length <= 1) return "root";
-  if (parts.length >= 3) return `${parts[0]}/${parts[1]}`;
-  return parts[0] ?? "root";
-}
 
 export function buildCityLayout(files: FileHealth[]): CityLayout {
   const byDistrict = new Map<string, FileHealth[]>();

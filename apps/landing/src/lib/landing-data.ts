@@ -1,4 +1,4 @@
-import { ALPHABETICAL_FILES, CHANGED_FILES } from "@kog/promo/src/lib/promo-data";
+import { ALPHABETICAL_FILES, CHANGED_FILES } from "@kog/demo";
 
 export const GITHUB_URL = "https://github.com/bstcoc/kog";
 

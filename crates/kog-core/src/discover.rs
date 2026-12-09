@@ -1,16 +1,54 @@
 use crate::model::KogError;
 use ignore::WalkBuilder;
+use rayon::prelude::*;
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
 
-const BINARY_PROBE_BYTES: usize = 8192;
+pub(crate) const BINARY_PROBE_BYTES: usize = 8192;
 
-pub fn discover_files(root: &Path, extra_ignores: &[String]) -> Result<Vec<String>, KogError> {
+struct IgnoreMatcher {
+    patterns: Vec<(String, String, String)>,
+}
+
+impl IgnoreMatcher {
+    fn new(extra_ignores: &[String]) -> Self {
+        let patterns = extra_ignores
+            .iter()
+            .filter_map(|raw| {
+                let trimmed = raw.trim_matches('/').to_ascii_lowercase();
+                if trimmed.is_empty() {
+                    None
+                } else {
+                    let prefix = format!("{trimmed}/");
+                    let infix = format!("/{trimmed}/");
+                    Some((trimmed, prefix, infix))
+                }
+            })
+            .collect();
+        Self { patterns }
+    }
+
+    fn matches(&self, rel_path: &str) -> bool {
+        if self.patterns.is_empty() {
+            return false;
+        }
+        let lower = rel_path.to_ascii_lowercase();
+        self.patterns.iter().any(|(exact, prefix, infix)| {
+            lower == *exact || lower.starts_with(prefix.as_str()) || lower.contains(infix.as_str())
+        })
+    }
+}
+
+pub(crate) fn discover_candidate_paths(
+    root: &Path,
+    extra_ignores: &[String],
+) -> Result<Vec<String>, KogError> {
     if !root.is_dir() {
         return Err(KogError::InvalidRoot(root.display().to_string()));
     }
 
+    let matcher = IgnoreMatcher::new(extra_ignores);
     let mut builder = WalkBuilder::new(root);
     builder
         .hidden(false)
@@ -38,15 +76,21 @@ pub fn discover_files(root: &Path, extra_ignores: &[String]) -> Result<Vec<Strin
             continue;
         };
         let norm = normalize_rel_path(rel);
-        if norm.is_empty() || is_ignored(&norm, extra_ignores) {
-            continue;
-        }
-        if is_likely_binary(abs) {
+        if norm.is_empty() || matcher.matches(&norm) {
             continue;
         }
         paths.push(norm);
     }
 
+    Ok(paths)
+}
+
+pub fn discover_files(root: &Path, extra_ignores: &[String]) -> Result<Vec<String>, KogError> {
+    let candidates = discover_candidate_paths(root, extra_ignores)?;
+    let mut paths: Vec<String> = candidates
+        .into_par_iter()
+        .filter(|rel| !is_likely_binary(&root.join(rel)))
+        .collect();
     paths.sort();
     Ok(paths)
 }
@@ -56,17 +100,6 @@ fn normalize_rel_path(rel: &Path) -> String {
         .map(|c| c.as_os_str().to_string_lossy())
         .collect::<Vec<_>>()
         .join("/")
-}
-
-fn is_ignored(rel_path: &str, extra_ignores: &[String]) -> bool {
-    let lower = rel_path.to_ascii_lowercase();
-    extra_ignores.iter().any(|pattern| {
-        let trimmed = pattern.trim_matches('/');
-        !trimmed.is_empty()
-            && (lower == trimmed
-                || lower.starts_with(&format!("{trimmed}/"))
-                || lower.contains(&format!("/{trimmed}/")))
-    })
 }
 
 pub(crate) fn is_likely_binary(path: &Path) -> bool {

@@ -1,5 +1,5 @@
 import { CITY_LIGHTING, RISK_RAMP } from "@kog/ui";
-import { configureCityRenderer } from "@kog/ui/city";
+import { configureCityRenderer, riskRampColor } from "@kog/ui/city";
 import { useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 import { CITY, cameraAt, riseFactor } from "./city-model";
@@ -60,7 +60,7 @@ function createWorld(canvas: HTMLCanvasElement, width: number, height: number): 
   const towers = new THREE.InstancedMesh(towerGeometry, towerMaterial, CITY.buildings.length);
   towers.castShadow = true;
   towers.receiveShadow = true;
-  CITY.buildings.forEach((building, index) => towers.setColorAt(index, building.color));
+  CITY.buildings.forEach((building, index) => towers.setColorAt(index, riskRampColor(building.score)));
   scene.add(towers);
 
   const roofGeometry = new THREE.BoxGeometry(1, 1, 1);

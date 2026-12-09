@@ -1,8 +1,7 @@
 import { Button, RiskBadge } from "@kog/ui";
 import { ArrowUpRight } from "lucide-react";
-import { testPairingLabel } from "../../lib/file-labels";
+import { districtOf, testPairingLabel } from "../../lib/file-labels";
 import type { FileHealth } from "../../lib/types";
-import { districtOf } from "../xray/city-layout";
 import { RailRow } from "./rail-row";
 
 type FileHealthRailProps = {

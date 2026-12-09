@@ -10,3 +10,10 @@ export function testPairingLabel(file: FileHealth): string {
   if (!file.signals.has_paired_test) return "No paired test";
   return file.signals.test_touched_in_diff ? "Test updated" : "Test not updated";
 }
+
+export function districtOf(path: string): string {
+  const parts = path.split("/");
+  if (parts.length <= 1) return "root";
+  if (parts.length >= 3) return `${parts[0]}/${parts[1]}`;
+  return parts[0] ?? "root";
+}
