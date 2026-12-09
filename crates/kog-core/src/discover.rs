@@ -102,11 +102,6 @@ fn normalize_rel_path(rel: &Path) -> String {
         .join("/")
 }
 
-pub(crate) fn is_likely_binary_bytes(bytes: &[u8]) -> bool {
-    let probe_len = bytes.len().min(BINARY_PROBE_BYTES);
-    bytes[..probe_len].contains(&0)
-}
-
 pub(crate) fn is_likely_binary(path: &Path) -> bool {
     let Ok(mut file) = File::open(path) else {
         return true;

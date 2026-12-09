@@ -3,6 +3,7 @@ import { RotateCcw } from "lucide-react";
 import { type ComponentProps, lazy, Suspense, useState } from "react";
 import type { FileHealth } from "../../lib/types";
 import { FileHealthRail } from "../shell/file-health-rail";
+import { CityErrorBoundary } from "./city-error-boundary";
 import { CityLegend } from "./city-legend";
 import { XrayFilters } from "./xray-filters";
 
@@ -35,22 +36,24 @@ export function XrayCityStage({
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-white">
-      <Suspense
-        fallback={
-          <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-            <KogLogo className="kog-pulse mr-2.5 h-5 w-5 text-foreground" />
-            Loading 3D Code City...
-          </div>
-        }
-      >
-        <CodeCityCanvas
-          files={files}
-          selectedPath={selectedPath}
-          resetToken={resetToken}
-          onSelect={onSelect}
-          onHover={onHover}
-        />
-      </Suspense>
+      <CityErrorBoundary>
+        <Suspense
+          fallback={
+            <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+              <KogLogo className="kog-pulse mr-2.5 h-5 w-5 text-foreground" />
+              Loading 3D Code City...
+            </div>
+          }
+        >
+          <CodeCityCanvas
+            files={files}
+            selectedPath={selectedPath}
+            resetToken={resetToken}
+            onSelect={onSelect}
+            onHover={onHover}
+          />
+        </Suspense>
+      </CityErrorBoundary>
 
       <FloatingPanel className="absolute top-16 left-5 z-10 flex flex-wrap items-center gap-2 p-1.5">
         <XrayFilters {...filters} compact />

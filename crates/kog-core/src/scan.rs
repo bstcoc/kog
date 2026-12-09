@@ -1,5 +1,5 @@
 use crate::config::load_config;
-use crate::discover::{discover_candidate_paths, is_likely_binary_bytes};
+use crate::discover::{discover_candidate_paths, BINARY_PROBE_BYTES};
 use crate::git::{inspect_git, unified_diff};
 use crate::model::{
     DiffScope, DiffStatus, FileHealth, KogError, RiskSignals, ScopeRequest, Snapshot,
@@ -10,8 +10,27 @@ use crate::signals::{
 };
 use rayon::prelude::*;
 use std::collections::{HashMap, HashSet};
-use std::fs;
+use std::fs::File;
+use std::io::Read;
 use std::path::Path;
+
+fn read_text_metrics_if_non_binary(path: &Path) -> Option<FileTextMetrics> {
+    let mut file = File::open(path).ok()?;
+    let mut probe = [0u8; BINARY_PROBE_BYTES];
+    let read = file.read(&mut probe).ok()?;
+    if read == 0 {
+        return Some(FileTextMetrics::default());
+    }
+    if probe[..read].contains(&0) {
+        return None;
+    }
+    let mut bytes = Vec::from(&probe[..read]);
+    file.read_to_end(&mut bytes).ok()?;
+    let metrics = String::from_utf8(bytes)
+        .map(|content| measure_text_metrics(&content))
+        .unwrap_or_default();
+    Some(metrics)
+}
 
 pub fn scan_repo(root: &Path, scope_req: ScopeRequest) -> Result<Snapshot, KogError> {
     if !root.is_dir() {
@@ -28,13 +47,7 @@ pub fn scan_repo(root: &Path, scope_req: ScopeRequest) -> Result<Snapshot, KogEr
     let measured: Vec<(String, FileTextMetrics)> = candidates
         .into_par_iter()
         .filter_map(|rel_path| {
-            let bytes = fs::read(root.join(&rel_path)).ok()?;
-            if is_likely_binary_bytes(&bytes) {
-                return None;
-            }
-            let metrics = String::from_utf8(bytes)
-                .map(|content| measure_text_metrics(&content))
-                .unwrap_or_default();
+            let metrics = read_text_metrics_if_non_binary(&root.join(&rel_path))?;
             Some((rel_path, metrics))
         })
         .collect();
