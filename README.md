@@ -3,81 +3,71 @@
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="./assets/logo-dark.svg" />
       <source media="(prefers-color-scheme: light)" srcset="./assets/logo.svg" />
-      <img src="./assets/logo.svg" width="160" alt="KOG logo" />
+      <img src="./assets/logo.svg" width="160" alt="KOG" />
     </picture>
   </a>
 </p>
 
-<h2 align="center">KOG — Review Radar & Codebase X-Ray</h2>
+<h1 align="center">Know what's risky before you merge.</h1>
 
 <p align="center">
-  <strong>See what is heating up in your repository and what is risky in the changes you or your AI agents just made.</strong>
+  KOG ranks every change by risk and maps your repo as a city.<br />
+  <strong>Local, deterministic, one binary.</strong> Zero LLMs. Nothing written to your repo.
 </p>
 
 <p align="center">
+  <a href="#codebase-x-ray">Codebase X-Ray</a> ·
+  <a href="#review-radar">Review Radar</a> ·
+  <a href="#built-in-mcp-server">MCP Server</a> ·
+  <a href="#install">Install</a> ·
   <a href="./docs/design/v2-design.md">Design</a> ·
-  <a href="./GLOSSARY.md">Glossary</a> ·
-  <a href="./ROADMAP.md">Roadmap</a> ·
-  <a href="./docs/adr/">ADRs</a>
+  <a href="./GLOSSARY.md">Glossary</a>
 </p>
 
----
+<br />
 
-## Why KOG v2
+## Codebase X-Ray
 
-When an AI coding agent touches 15 files in a single turn, a flat alphabetical `git diff` hides risk. KOG scans your repository locally in milliseconds—**100% deterministic, zero LLMs, language-agnostic**—and ships as a **single Rust binary** with an embedded UI and a built-in MCP server. Nothing is ever written into the scanned repository.
+**Your whole repo, as a city.**
 
-### Two unified views
+KOG scans your repository locally in milliseconds and maps every file into an interactive **3D Code City** (`Three.js` `InstancedMesh`), paired with a **Home** overview, a sortable **Table**, a **Hotspots** list, and a **Command Palette** (`Cmd+K`).
 
-1. **Review Radar** *(diff-first)* — Automatically detects the active **Diff Scope** (`working` tree if dirty, otherwise current `branch` vs default branch). Ranks changed files by **Risk Score** (`0..=100`, `high` / `medium` / `low`) with exact, auditable reasons. Inspect unified diffs, toggle **Review State** (`J`/`K`/`R`), and leave inline or file **Review Notes** that AI agents pull live via MCP.
-2. **Codebase X-Ray** *(repo-wide)* — Maps the entire repository as an interactive **3D Code City** (`Three.js` `InstancedMesh`) alongside a sortable table:
-   - **Districts** = directories
-   - **Footprint** = file size (LOC)
-   - **Height** = 90-day git churn
-   - **Colour** = Risk Tier & active diff highlight
+- **Districts** — directories
+- **Footprint** — file size (LOC)
+- **Height** — 90-day git churn
+- **Color** — Risk Tier (`low` → `medium` → `high`) & active diff highlight
 
----
+### Five deterministic Risk Signals
 
-## Deterministic Risk Signals
-
-Works out of the box on TypeScript, Rust, Go, Python, Swift, and mixed monorepos—no language-specific AST parser required.
+Works out of the box on TypeScript, Rust, Go, Python, Swift, and mixed monorepos — no language-specific AST parser required.
 
 | # | Risk Signal | How it is measured |
 | --- | --- | --- |
-| 1 | **Git Churn** | Commit count touching the file over the last 90 days |
-| 2 | **Size & Indentation** | Non-empty LOC + language-agnostic max/average indentation depth |
-| 3 | **Diff Magnitude** | Lines added/deleted + rewrite ratio in the active Diff Scope |
-| 4 | **Test Pairing** | Presence of a sibling/mirror test file and whether the diff updated it |
-| 5 | **Sensitive Zones** | Configurable path patterns (`auth`, `security`, `migration`, `schema`, `payment`, `billing`, `.github/workflows`, manifests, etc.) |
+| `01` | **Git Churn** | Commit count touching the file over the last 90 days |
+| `02` | **Size & Indentation** | Non-empty LOC + language-agnostic max and average indentation depth |
+| `03` | **Diff Magnitude** | Lines added/deleted + rewrite ratio in the active **Diff Scope** |
+| `04` | **Test Pairing** | Presence of a sibling or mirror test file and whether the diff updated it |
+| `05` | **Sensitive Zones** | Configurable path patterns (`auth`, `security`, `migration`, `schema`, `payment`, `billing`, `.github/workflows`, manifests) |
 
 ---
 
-## Quick Start
+## Review Radar
 
-### Build & install from source
+**Review the riskiest file first.**
 
-Requires [Bun](https://bun.sh) and [Rust](https://rustup.rs) (`stable`).
+When an AI coding agent edits 15 files in one turn, an alphabetical `git diff --stat` hides risk. **Review Radar** automatically detects the active **Diff Scope** (`working` tree if dirty, otherwise `branch` vs default branch) and ranks every changed file by **Risk Score** (`0..=100`) with exact, auditable reasons.
 
-```bash
-git clone https://github.com/bstcoc/kog
-cd kog
-bun install
-bun run build
-cargo install --path crates/kog-cli
-```
+- Inspect syntax-highlighted unified diffs in a master-detail layout
+- Navigate and track **Review State** from the keyboard (`J` / `K` / `R`)
+- Leave inline or file-level **Review Notes** that connected AI agents pull live
 
-### Run the local UI
+---
 
-```bash
-cd ~/your-project
-kog                         # scans ".", binds 127.0.0.1:0, opens browser
-kog ~/other-repo --no-open  # prints URL without opening browser
-kog . --port 4173           # bind a specific loopback port
-```
+## Built-in MCP server
 
-### Connect an AI agent via MCP (`stdio`)
+**Your agents read the same map.**
 
-KOG exposes four deterministic tools over MCP `stdio` and bridges live **Review Notes** from any running local `kog` UI server:
+Works with **Claude Code**, **Cursor**, **ChatGPT**, and **Antigravity** (with one-click onboarding right inside the UI). `kog mcp` exposes four deterministic tools over MCP `stdio` and bridges live **Review Notes** from any running local `kog` server:
 
 ```json
 {
@@ -99,9 +89,30 @@ KOG exposes four deterministic tools over MCP `stdio` and bridges live **Review 
 
 ---
 
-## Optional `.kog.toml`
+## Install
 
-Place a `.kog.toml` at your repository root to customize churn window, ignored paths, or Sensitive Zones:
+Requires [Bun](https://bun.sh) and [Rust](https://rustup.rs) (`stable`).
+
+```bash
+git clone https://github.com/bstcoc/kog
+cd kog
+bun install
+bun run build
+cargo install --path crates/kog-cli
+```
+
+### Run
+
+```bash
+cd ~/your-project
+kog                         # scans ".", binds 127.0.0.1:0, opens browser
+kog ~/other-repo --no-open  # prints URL without opening browser
+kog . --port 4173           # bind a specific loopback port
+```
+
+### Optional `.kog.toml`
+
+Place a `.kog.toml` at your repository root to customize churn window, ignored paths, or **Sensitive Zones**:
 
 ```toml
 [scan]
@@ -117,15 +128,27 @@ replace = false
 
 ## Development
 
+Monorepo layout: `crates/kog-core` · `crates/kog-cli` · `packages/ui` · `apps/app` · `apps/landing` · `apps/promo`.
+
 ```bash
-bun run check                                            # file size <= 300 LOC, anti-slop, oxlint, tsgo, knip
-bun run build                                            # build embedded React/Vite SPA
+bun run check                                            # file size <= 300 LOC, anti-slop, duplication, oxlint, tsgo, knip
+bun run build                                            # build embedded React/Vite SPA & landing site
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
-cargo build --bin kog && bun run test:e2e                # real-binary Playwright E2E suite (e2e.com)
+cargo build --bin kog && bun run test:e2e                # real-binary Playwright E2E suite
 ```
 
-Contributions welcome — see [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md).
+Contributions welcome — see [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md), [`AGENTS.md`](AGENTS.md), [`ROADMAP.md`](ROADMAP.md), and [`docs/adr/`](docs/adr/).
 
-## License
+<br />
 
-Dual-licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), at your option.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/skyline-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/skyline-light.svg" />
+    <img src="./assets/skyline-light.svg" width="100%" alt="KOG Code City risk skyline" />
+  </picture>
+</p>
+
+<p align="center">
+  Dual-licensed under <a href="./LICENSE-MIT">MIT</a> or <a href="./LICENSE-APACHE">Apache 2.0</a>.
+</p>
