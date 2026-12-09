@@ -24,7 +24,7 @@ export function LegalPage({ page }: LegalPageProps) {
           <span>{legalPages.backHome}</span>
         </AppLink>
 
-        <nav className="flex items-center gap-1 rounded-full bg-muted p-1">
+        <nav aria-label={legalPages.legal.eyebrow} className="flex items-center gap-1 rounded-full bg-muted p-1">
           {LEGAL_TABS.map((tab) => {
             const active = tab === page;
             return (

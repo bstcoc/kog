@@ -17,7 +17,9 @@ export function AppLink({ to, onClick, ...rest }: AppLinkProps) {
       event.ctrlKey ||
       event.shiftKey ||
       event.altKey ||
-      rest.target === "_blank"
+      (rest.target && rest.target !== "_self") ||
+      rest.download !== undefined ||
+      new URL(to, window.location.origin).origin !== window.location.origin
     ) {
       return;
     }

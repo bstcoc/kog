@@ -1,3 +1,5 @@
+export const SITE_ORIGIN = "https://kog-nu.vercel.app";
+
 export const DOCS_SLUGS = [
   "quick-start",
   "review-radar",
@@ -40,4 +42,14 @@ export function parseRoute(pathname: string): AppRoute {
 
 export function docsHref(slug: DocsSlug): string {
   return slug === "quick-start" ? "/docs" : `/docs/${slug}`;
+}
+
+export function canonicalPath(route: AppRoute): string {
+  if (route.kind === "home") {
+    return "/";
+  }
+  if (route.kind === "docs") {
+    return docsHref(route.slug);
+  }
+  return `/${route.page}`;
 }

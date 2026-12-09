@@ -51,7 +51,7 @@ export function SiteFooter() {
           className="landing-link inline-flex cursor-pointer items-center gap-1.5 font-medium text-foreground hover:text-primary"
         >
           {footer.top}
-          <ArrowUp className="h-3.5 w-3.5" />
+          <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />
         </button>
       </div>
       <Suspense fallback={<div className="mt-12 h-56 sm:h-[18vw]" />}>

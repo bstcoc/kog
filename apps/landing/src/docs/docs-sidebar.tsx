@@ -15,28 +15,29 @@ export function DocsSidebar({ activeSlug }: DocsSidebarProps) {
   const docs = useDocsMessages();
 
   return (
-    <aside className="lg:sticky lg:top-20 lg:self-start" aria-label={docs.navLabel}>
-      <nav className="flex gap-1.5 overflow-x-auto pb-3 lg:hidden" aria-label={docs.navLabel}>
-        {DOCS_NAV.map((item) => {
-          const active = item.slug === activeSlug;
-          return (
-            <AppLink
-              key={item.slug}
-              to={docsHref(item.slug)}
-              aria-current={active ? "page" : undefined}
-              className={`landing-link shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-medium no-underline ${
-                active
-                  ? "bg-foreground text-background"
-                  : "border border-border bg-card text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {docs.titles[item.slug]}
-            </AppLink>
-          );
-        })}
-      </nav>
+    <aside className="lg:sticky lg:top-20 lg:self-start">
+      <nav aria-label={docs.navLabel}>
+        <div className="flex gap-1.5 overflow-x-auto pb-3 lg:hidden">
+          {DOCS_NAV.map((item) => {
+            const active = item.slug === activeSlug;
+            return (
+              <AppLink
+                key={item.slug}
+                to={docsHref(item.slug)}
+                aria-current={active ? "page" : undefined}
+                className={`landing-link shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-medium no-underline ${
+                  active
+                    ? "bg-foreground text-background"
+                    : "border border-border bg-card text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {docs.titles[item.slug]}
+              </AppLink>
+            );
+          })}
+        </div>
 
-      <div className="hidden space-y-6 lg:block">
+        <div className="hidden space-y-6 lg:block">
         {GROUPS.map((group) => (
           <div key={group}>
             <div className="mb-2 px-2.5 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
@@ -86,7 +87,8 @@ export function DocsSidebar({ activeSlug }: DocsSidebarProps) {
             </li>
           </ul>
         </div>
-      </div>
+        </div>
+      </nav>
     </aside>
   );
 }

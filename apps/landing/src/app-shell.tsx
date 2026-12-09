@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { DocsPage } from "./docs/docs-page";
 import { useDocsMessages } from "./i18n/use-docs-messages";
 import { useLandingMessages } from "./i18n/use-landing-messages";
+import { canonicalPath, SITE_ORIGIN } from "./lib/router";
 import { useRouter } from "./lib/router-context";
 import { useRevealOnScroll } from "./lib/use-reveal-on-scroll";
 import { HomePage } from "./sections/home-page";
@@ -17,6 +18,10 @@ export function AppShell() {
   useRevealOnScroll();
 
   useEffect(() => {
+    const canonicalUrl = `${SITE_ORIGIN}${canonicalPath(route)}`;
+    document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.setAttribute("href", canonicalUrl);
+    document.querySelector<HTMLMetaElement>('meta[property="og:url"]')?.setAttribute("content", canonicalUrl);
+
     if (route.kind === "home") {
       document.title = title;
       return;

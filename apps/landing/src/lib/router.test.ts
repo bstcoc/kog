@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DOCS_SLUGS, docsHref, parseRoute } from "./router";
+import { canonicalPath, DOCS_SLUGS, docsHref, parseRoute } from "./router";
 
 describe("landing SPA router", () => {
   test("parses home, docs, and legal routes", () => {
@@ -19,8 +19,13 @@ describe("landing SPA router", () => {
     expect(parseRoute("/does-not-exist")).toEqual({ kind: "home" });
   });
 
-  test("builds canonical docs hrefs", () => {
+  test("builds canonical docs hrefs and route paths", () => {
     expect(docsHref("quick-start")).toBe("/docs");
     expect(docsHref("mcp-server")).toBe("/docs/mcp-server");
+    expect(canonicalPath(parseRoute("/does-not-exist"))).toBe("/");
+    expect(canonicalPath(parseRoute("/docs/quick-start"))).toBe("/docs");
+    expect(canonicalPath(parseRoute("/docs/unknown-slug"))).toBe("/docs");
+    expect(canonicalPath(parseRoute("/docs/risk-signals/"))).toBe("/docs/risk-signals");
+    expect(canonicalPath(parseRoute("/security/"))).toBe("/security");
   });
 });
