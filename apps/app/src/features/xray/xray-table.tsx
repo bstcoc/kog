@@ -24,6 +24,11 @@ export function XrayTable({
   const [sortKey, setSortKey] = useState<SortKey>("risk_score");
   const [asc, setAsc] = useState(false);
   const [requestedPage, setPage] = useState(0);
+  const [pagedFiles, setPagedFiles] = useState(files);
+  if (pagedFiles !== files) {
+    setPagedFiles(files);
+    setPage(0);
+  }
 
   function toggleSort(key: SortKey) {
     if (key === sortKey) {

@@ -1,6 +1,6 @@
 use crate::discover::normalize_rel_path;
 use crate::git::{inspect_repo, is_git_repo, repo_unified_diff, validate_rel_path, GitContext};
-use crate::git_parse::git_ok;
+use crate::git_trust::has_untrusted_config;
 use crate::model::{DiffScope, KogError, ScopeRequest};
 use ignore::WalkBuilder;
 use rayon::prelude::*;
@@ -8,17 +8,19 @@ use std::collections::HashMap;
 use std::path::Path;
 
 const NESTED_REPO_MAX_DEPTH: usize = 4;
-const COMMAND_CONFIG_PATTERN: &str = r"^(filter|include|includeif)\.|^core\.(fsmonitor|sshcommand|hookspath)$|^diff\..*\.(command|textconv)$";
-
 pub fn inspect_git(root: &Path, scope_req: ScopeRequest, churn_days: u32) -> GitContext {
     if is_git_repo(root) {
         return inspect_repo(root, scope_req, churn_days);
     }
     find_nested_repos(root)
         .into_par_iter()
-        .map(|rel| {
-            let ctx = inspect_repo(&root.join(&rel), scope_req, churn_days);
-            (rel, ctx)
+        .filter_map(|rel| {
+            let repo_root = root.join(&rel);
+            if !is_git_repo(&repo_root) {
+                return None;
+            }
+            let ctx = inspect_repo(&repo_root, scope_req, churn_days);
+            Some((rel, ctx))
         })
         .collect::<Vec<_>>()
         .into_iter()
@@ -40,14 +42,26 @@ pub fn unified_diff(
     if is_git_repo(root) {
         return repo_unified_diff(root, scope_req, rel_path);
     }
-    let owner = find_nested_repos(root).into_iter().find_map(|repo| {
-        let inner = rel_path.strip_prefix(&format!("{repo}/"))?.to_string();
-        Some((repo, inner))
-    });
-    match owner {
-        Some((repo, inner)) => repo_unified_diff(&root.join(repo), scope_req, &inner),
+    match owning_nested_repo(root, rel_path) {
+        Some((repo, inner)) => {
+            validate_rel_path(inner)?;
+            repo_unified_diff(&root.join(repo), scope_req, inner)
+        }
         None => Ok(String::new()),
     }
+}
+
+fn owning_nested_repo<'a>(root: &Path, rel_path: &'a str) -> Option<(&'a str, &'a str)> {
+    let repo_end = rel_path
+        .match_indices('/')
+        .take(NESTED_REPO_MAX_DEPTH)
+        .map(|(idx, _)| idx)
+        .find(|&idx| root.join(&rel_path[..idx]).join(".git").exists())?;
+    let repo_root = root.join(&rel_path[..repo_end]);
+    if has_untrusted_config(&repo_root) || !is_git_repo(&repo_root) {
+        return None;
+    }
+    Some((&rel_path[..repo_end], &rel_path[repo_end + 1..]))
 }
 
 pub(crate) fn find_nested_repos(root: &Path) -> Vec<String> {
@@ -69,7 +83,7 @@ pub(crate) fn find_nested_repos(root: &Path) -> Vec<String> {
         .build()
         .flatten()
         .filter(|entry| entry.depth() > 0 && entry.path().join(".git").exists())
-        .filter(|entry| !defines_command_config(entry.path()))
+        .filter(|entry| !has_untrusted_config(entry.path()))
         .filter_map(|entry| {
             let rel = entry.path().strip_prefix(root).ok()?;
             Some(normalize_rel_path(rel))
@@ -77,13 +91,6 @@ pub(crate) fn find_nested_repos(root: &Path) -> Vec<String> {
         .collect();
     repos.sort();
     repos
-}
-
-fn defines_command_config(repo: &Path) -> bool {
-    git_ok(
-        repo,
-        &["config", "--local", "--get-regexp", COMMAND_CONFIG_PATTERN],
-    )
 }
 
 fn merge_nested_context(mut merged: GitContext, (rel, ctx): (String, GitContext)) -> GitContext {

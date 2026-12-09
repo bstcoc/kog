@@ -4,7 +4,7 @@ use rayon::prelude::*;
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
-use std::sync::Mutex;
+use std::sync::{Mutex, PoisonError};
 
 pub(crate) const BINARY_PROBE_BYTES: usize = 8192;
 
@@ -64,19 +64,38 @@ pub(crate) fn discover_candidate_paths(
         });
 
     let paths = Mutex::new(Vec::new());
+    let matcher = &matcher;
     builder.build_parallel().run(|| {
-        Box::new(|entry| {
+        let mut sink = PathSink {
+            local: Vec::new(),
+            shared: &paths,
+        };
+        Box::new(move |entry| {
             if let Some(norm) = entry
                 .ok()
-                .and_then(|e| candidate_rel_path(&e, root, &matcher))
+                .and_then(|e| candidate_rel_path(&e, root, matcher))
             {
-                paths.lock().expect("candidate paths lock").push(norm);
+                sink.local.push(norm);
             }
             WalkState::Continue
         })
     });
 
-    Ok(paths.into_inner().expect("candidate paths lock"))
+    Ok(paths.into_inner().unwrap_or_else(PoisonError::into_inner))
+}
+
+struct PathSink<'a> {
+    local: Vec<String>,
+    shared: &'a Mutex<Vec<String>>,
+}
+
+impl Drop for PathSink<'_> {
+    fn drop(&mut self) {
+        self.shared
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .append(&mut self.local);
+    }
 }
 
 fn candidate_rel_path(

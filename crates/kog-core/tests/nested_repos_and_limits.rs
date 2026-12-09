@@ -148,3 +148,29 @@ fn skips_nested_repo_whose_config_defines_filter_commands() {
     assert!(!marker.exists(), "untrusted filter must not run");
     assert!(!snap.git_available);
 }
+
+#[test]
+fn rejects_trailing_separator_paths_for_nested_diffs() {
+    let dir = tempdir().expect("tempdir");
+    let root = dir.path();
+    init_committed_repo(&root.join("repo-a"), "src/main.ts", 1);
+    fs::write(root.join("repo-a/src/main.ts"), "export const v = 5;\n").expect("modify");
+
+    for path in ["repo-a/", "repo-a/src/", "repo-a\\"] {
+        assert!(
+            file_diff(root, ScopeRequest::Working, path).is_err(),
+            "{path} must be rejected"
+        );
+    }
+}
+
+#[test]
+fn ignores_broken_nested_git_directories() {
+    let dir = tempdir().expect("tempdir");
+    let root = dir.path();
+    fs::create_dir_all(root.join("repo-a/.git")).expect("empty git dir");
+    fs::write(root.join("repo-a/main.ts"), "export const v = 1;\n").expect("write");
+
+    let snap = scan_repo(root, ScopeRequest::Auto).expect("scan");
+    assert!(!snap.git_available);
+}

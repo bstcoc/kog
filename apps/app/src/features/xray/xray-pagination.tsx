@@ -18,7 +18,10 @@ export function XrayPagination({
   const lastPage = Math.max(0, Math.ceil(total / pageSize) - 1);
 
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2.5 text-[13px] text-muted-foreground">
+    <nav
+      aria-label="Table pagination"
+      className="flex items-center justify-between gap-3 border-t border-border px-4 py-2.5 text-[13px] text-muted-foreground"
+    >
       <span className="tabular-nums" aria-live="polite">
         Showing {first}–{last} of {total}
       </span>
@@ -40,6 +43,6 @@ export function XrayPagination({
           Next
         </Button>
       </div>
-    </div>
+    </nav>
   );
 }

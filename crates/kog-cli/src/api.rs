@@ -1,16 +1,19 @@
 use crate::server::RouteResponse;
-use kog_core::{file_diff, scan_repo, ReviewStore, ScopeRequest, Snapshot};
+use kog_core::{file_diff, scan_repo, ReviewStore, ScopeRequest};
 use serde::Deserialize;
 use serde_json::json;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, OnceLock};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
-type SnapshotCache = Mutex<HashMap<(PathBuf, ScopeRequest), Snapshot>>;
+type SnapshotCacheMap = HashMap<(PathBuf, ScopeRequest), Arc<[u8]>>;
 
-fn snapshot_cache() -> &'static SnapshotCache {
-    static CACHE: OnceLock<SnapshotCache> = OnceLock::new();
-    CACHE.get_or_init(SnapshotCache::default)
+fn snapshot_cache() -> MutexGuard<'static, SnapshotCacheMap> {
+    static CACHE: OnceLock<Mutex<SnapshotCacheMap>> = OnceLock::new();
+    CACHE
+        .get_or_init(Mutex::default)
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
 }
 
 #[derive(Debug, Deserialize)]
@@ -67,19 +70,15 @@ fn handle_snapshot(root: &Path, params: &HashMap<String, String>) -> RouteRespon
     let scope = parse_scope(params.get("scope").map(String::as_str));
     let key = (root.to_path_buf(), scope);
     let rescan = params.get("refresh").is_some_and(|v| v == "1");
-    if !rescan {
-        let cached = snapshot_cache().lock().expect("snapshot cache lock");
-        if let Some(snapshot) = cached.get(&key) {
-            return json_response(200, snapshot);
-        }
+    if rescan {
+        snapshot_cache().retain(|(cached_root, _), _| cached_root != root);
+    } else if let Some(body) = snapshot_cache().get(&key).cloned() {
+        return json_bytes_response(body.to_vec());
     }
     match scan_repo(root, scope) {
         Ok(snapshot) => {
             let response = json_response(200, &snapshot);
-            snapshot_cache()
-                .lock()
-                .expect("snapshot cache lock")
-                .insert(key, snapshot);
+            snapshot_cache().insert(key, Arc::from(response.body.as_slice()));
             response
         }
         Err(err) => json_error(500, &err.to_string()),
@@ -160,6 +159,14 @@ fn percent_decode(input: &str) -> String {
         i += 1;
     }
     String::from_utf8_lossy(&out).into_owned()
+}
+
+fn json_bytes_response(body: Vec<u8>) -> RouteResponse {
+    RouteResponse {
+        status: 200,
+        content_type: "application/json; charset=utf-8",
+        body,
+    }
 }
 
 fn json_response<T: serde::Serialize>(status: u16, value: &T) -> RouteResponse {

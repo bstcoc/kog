@@ -1,8 +1,10 @@
 pub mod config;
 pub mod discover;
 pub mod git;
+mod git_exec;
 mod git_multi;
 mod git_parse;
+mod git_trust;
 pub mod model;
 pub mod notes;
 pub mod scan;

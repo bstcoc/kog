@@ -58,7 +58,7 @@ export function XrayCityStage({
         </Suspense>
       </CityErrorBoundary>
 
-      <div className="absolute top-16 left-5 z-10 flex max-w-md flex-col items-start gap-2">
+      <div className="absolute top-16 left-5 z-10 flex flex-col items-start gap-2">
         <FloatingPanel className="flex flex-wrap items-center gap-2 p-1.5">
           <XrayFilters {...filters} compact />
           <Button

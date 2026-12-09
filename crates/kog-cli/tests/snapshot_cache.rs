@@ -38,3 +38,27 @@ fn snapshot_is_cached_until_explicit_rescan() {
     paths.sort();
     assert_eq!(paths, vec!["a.ts", "b.ts"]);
 }
+
+#[test]
+fn rescan_invalidates_every_cached_scope_for_the_root() {
+    let dir = tempdir().expect("tempdir");
+    let store = ReviewStore::new();
+    fs::write(dir.path().join("a.ts"), "export const a = 1;\n").expect("write");
+
+    route(dir.path(), &store, "GET", "/api/snapshot?scope=auto", "");
+    route(dir.path(), &store, "GET", "/api/snapshot?scope=working", "");
+
+    fs::write(dir.path().join("b.ts"), "export const b = 2;\n").expect("write");
+    route(
+        dir.path(),
+        &store,
+        "GET",
+        "/api/snapshot?scope=auto&refresh=1",
+        "",
+    );
+
+    let working = route(dir.path(), &store, "GET", "/api/snapshot?scope=working", "");
+    let mut paths = snapshot_paths(&working.body);
+    paths.sort();
+    assert_eq!(paths, vec!["a.ts", "b.ts"]);
+}

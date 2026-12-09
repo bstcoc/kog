@@ -1,6 +1,7 @@
+use crate::git_exec::{git_ok, git_stdout};
 use crate::git_parse::{
-    collect_branch_diff, collect_working_diff, git_ok, git_stdout, status_has_changes,
-    strip_repo_prefix, synthesize_added_diff,
+    collect_branch_diff, collect_working_diff, status_has_changes, strip_repo_prefix,
+    synthesize_added_diff,
 };
 use crate::model::{DiffScope, DiffStatus, KogError, ScopeRequest};
 use std::collections::HashMap;
@@ -105,8 +106,6 @@ pub(crate) fn repo_unified_diff(
                 vec![
                     "--literal-pathspecs",
                     "diff",
-                    "--no-ext-diff",
-                    "--no-textconv",
                     "--no-color",
                     "HEAD",
                     "--",
@@ -116,8 +115,6 @@ pub(crate) fn repo_unified_diff(
                 vec![
                     "--literal-pathspecs",
                     "diff",
-                    "--no-ext-diff",
-                    "--no-textconv",
                     "--no-color",
                     "--cached",
                     "--",
@@ -136,8 +133,6 @@ pub(crate) fn repo_unified_diff(
                 &[
                     "--literal-pathspecs",
                     "diff",
-                    "--no-ext-diff",
-                    "--no-textconv",
                     "--no-color",
                     &range,
                     "--",
@@ -216,6 +211,9 @@ fn resolve_scope(scope_req: ScopeRequest, working_dirty: bool, has_branch_diff: 
 }
 
 pub(crate) fn validate_rel_path(rel_path: &str) -> Result<(), KogError> {
+    if rel_path.ends_with(['/', '\\']) {
+        return Err(KogError::InvalidPath(rel_path.to_string()));
+    }
     let mut has_component = false;
     for component in Path::new(rel_path).components() {
         if !matches!(component, Component::Normal(_)) {

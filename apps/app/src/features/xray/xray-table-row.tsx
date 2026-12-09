@@ -25,6 +25,7 @@ export function XrayTableRow({
   return (
     <tr
       tabIndex={0}
+      aria-label={file.path}
       onClick={() => onSelect(file)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {

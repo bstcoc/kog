@@ -28,6 +28,6 @@ export function isHotspot(file: FileHealth): boolean {
 }
 
 export function pathWithinDistrict(path: string): string {
-  const district = districtOf(path);
-  return district === "root" ? path : path.slice(district.length + 1);
+  const prefix = `${districtOf(path)}/`;
+  return path.startsWith(prefix) ? path.slice(prefix.length) : path;
 }
