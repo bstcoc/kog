@@ -6,6 +6,7 @@ export const fr: LandingMessages = {
     home: "Accueil KOG",
     sections: "Sections",
     agents: "Agents",
+    docs: "Docs",
     language: "Langue",
   },
   hero: {
@@ -68,7 +69,73 @@ export const fr: LandingMessages = {
   },
   footer: {
     license: "MIT ou Apache 2.0",
+    docs: "Docs",
+    legal: "Mentions légales",
+    privacy: "Confidentialité",
+    security: "Sécurité",
     top: "Haut de page",
+  },
+  pageTitles: {
+    docs: "Documentation KOG",
+    legal: "Mentions légales — KOG",
+    privacy: "Confidentialité — KOG",
+    security: "Sécurité — KOG",
+  },
+  legalPages: {
+    backHome: "Retour à l’accueil",
+    legal: {
+      eyebrow: "Mentions légales",
+      title: "Mentions légales",
+      lead: "Éditeur, licence open-source et hébergement du site KOG.",
+      sections: [
+        {
+          heading: "Éditeur",
+          body: "KOG est un projet open-source édité et maintenu par Bastien Cochet. Le code source et le suivi des tickets sont hébergés sur GitHub à l’adresse https://github.com/bstcoc/kog.",
+        },
+        {
+          heading: "Licence open-source",
+          body: "KOG est distribué sous double licence MIT ou Apache 2.0. Vous pouvez choisir librement l’une ou l’autre pour utiliser, modifier ou redistribuer le logiciel.",
+        },
+        {
+          heading: "Hébergement",
+          body: "Ce site statique (landing et documentation) est hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.",
+        },
+      ],
+    },
+    privacy: {
+      eyebrow: "Confidentialité",
+      title: "Politique de confidentialité",
+      lead: "KOG est conçu pour rester strictement sur votre machine. Zéro télémétrie, zéro traceur.",
+      sections: [
+        {
+          heading: "CLI KOG & interface locale",
+          body: "Le binaire kog s’exécute 100 % en local sur votre système de fichiers et votre historique .git. Il n’effectue aucun appel réseau sortant, n’envoie aucune télémétrie, n’appelle aucun LLM et n’écrit jamais dans le dépôt scanné.",
+        },
+        {
+          heading: "Site web & documentation",
+          body: "Ce site n’enregistre qu’une seule clé locale — localStorage[\"kog.locale\"] — afin de mémoriser votre langue d’affichage. Aucun cookie publicitaire, aucun traceur tiers et aucun compte utilisateur ne sont utilisés.",
+        },
+      ],
+    },
+    security: {
+      eyebrow: "Sécurité",
+      title: "Sécurité & signalement de vulnérabilité",
+      lead: "Protections intégrées pour analyser vos dépôts privés en toute confiance.",
+      sections: [
+        {
+          heading: "Serveur HTTP loopback uniquement",
+          body: "kog écoute exclusivement sur 127.0.0.1 et n’expose jamais l’interface locale ni les endpoints /api/* sur le réseau externe. Chaque requête valide les en-têtes Host et Origin contre le DNS rebinding et le CSRF, avec une limite de corps fixée à 1 MiB.",
+        },
+        {
+          heading: "Isolation fichiers & git",
+          body: "KOG canonicalise la racine du dépôt, rejette les liens symboliques et toute traversée de chemin hors racine, et invoque git avec --literal-pathspecs et séparation stricte des arguments. Le pont de session MCP utilise un dossier temporaire privé (0700).",
+        },
+        {
+          heading: "Signaler une vulnérabilité",
+          body: "N’ouvrez pas d’issue publique pour un problème de sécurité. Utilisez le signalement privé GitHub sur https://github.com/bstcoc/kog (Security -> Report a vulnerability) en joignant les étapes de reproduction et l’impact. Un accusé de réception est envoyé sous 72 heures.",
+        },
+      ],
+    },
   },
   llms: {
     tooltip: "llms.txt — Contexte pour agents IA",

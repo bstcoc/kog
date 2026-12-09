@@ -25,5 +25,5 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://kog.vercel.app/sitemap.xml
-# LLMs: https://kog.vercel.app/llms.txt
+Sitemap: https://kog-nu.vercel.app/sitemap.xml
+# LLMs: https://kog-nu.vercel.app/llms.txt
