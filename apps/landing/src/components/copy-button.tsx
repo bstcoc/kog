@@ -1,5 +1,6 @@
 import { Button } from "@kog/ui";
 import { Check, Copy } from "lucide-react";
+import { useLandingMessages } from "../i18n/use-landing-messages";
 import { useCopy } from "../lib/use-copy";
 
 type CopyButtonProps = {
@@ -10,6 +11,7 @@ type CopyButtonProps = {
 
 export function CopyButton({ text, label, tone = "light" }: CopyButtonProps) {
   const { copied, copy } = useCopy(text);
+  const { install } = useLandingMessages();
   const toneClass =
     tone === "dark"
       ? "text-background/60 hover:bg-background/10 hover:text-background"
@@ -19,7 +21,7 @@ export function CopyButton({ text, label, tone = "light" }: CopyButtonProps) {
       variant="ghost"
       size="icon"
       onClick={copy}
-      aria-label={copied ? "Copied" : label}
+      aria-label={copied ? install.copied : label}
       className={`relative shrink-0 ${toneClass}`}
     >
       <span className={`kog-swap absolute inset-0 grid place-items-center ${copied ? "kog-swap-out" : ""}`}>
@@ -31,7 +33,7 @@ export function CopyButton({ text, label, tone = "light" }: CopyButtonProps) {
         <Check aria-hidden="true" className="h-4 w-4" />
       </span>
       <span role="status" className="sr-only">
-        {copied ? "Copied" : ""}
+        {copied ? install.copied : ""}
       </span>
     </Button>
   );

@@ -1,10 +1,13 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronsUpDown } from "lucide-react";
+import type { ReactNode } from "react";
 import { cn } from "../lib/utils";
 
 export type SelectOption = {
   value: string;
   label: string;
+  icon?: ReactNode;
+  lang?: string;
 };
 
 type SelectProps = {
@@ -52,7 +55,12 @@ export function Select({
                 value={opt.value}
                 className="relative flex h-8 cursor-pointer items-center rounded-lg pr-8 pl-2.5 text-[13px] text-foreground outline-none select-none data-[highlighted]:bg-muted data-[state=checked]:font-medium"
               >
-                <SelectPrimitive.ItemText>{opt.label}</SelectPrimitive.ItemText>
+                <SelectPrimitive.ItemText>
+                  <span lang={opt.lang} className="inline-flex items-center gap-2">
+                    {opt.icon}
+                    {opt.label}
+                  </span>
+                </SelectPrimitive.ItemText>
                 <SelectPrimitive.ItemIndicator className="absolute right-2.5 inline-flex">
                   <Check className="h-3.5 w-3.5 text-primary" />
                 </SelectPrimitive.ItemIndicator>

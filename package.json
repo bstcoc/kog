@@ -13,6 +13,7 @@
     "check:slop": "bun run tools/check-anti-slop.ts",
     "check:dup": "bun run tools/check-duplication.ts",
     "check": "bun run check:size && bun run check:slop && bun run check:dup && bun run lint && bun run typecheck && bun run knip",
+    "test": "bun test packages apps",
     "test:e2e": "npx e2e run",
     "prepare": "husky"
   },
