@@ -20,7 +20,7 @@ export function DocsArticle({ slug }: DocsArticleProps) {
 
   return (
     <article className="flex min-w-0 max-w-3xl flex-col">
-      <EyebrowBadge>{docs.groups[currentGroup]}</EyebrowBadge>
+      <EyebrowBadge className="self-start">{docs.groups[currentGroup]}</EyebrowBadge>
       <h1 className="m-0 mt-5 text-[32px] leading-[1.05] font-semibold tracking-[-0.04em] text-foreground sm:text-[40px]">
         {docs.titles[slug]}
       </h1>

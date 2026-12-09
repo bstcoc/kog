@@ -45,7 +45,7 @@ export function LegalPage({ page }: LegalPageProps) {
       </div>
 
       <article className="mt-16 flex flex-col">
-        <EyebrowBadge>{content.eyebrow}</EyebrowBadge>
+        <EyebrowBadge className="self-start">{content.eyebrow}</EyebrowBadge>
         <h1 className="m-0 mt-5 text-[32px] leading-[1.05] font-semibold tracking-[-0.04em] text-foreground sm:text-[44px]">
           {content.title}
         </h1>

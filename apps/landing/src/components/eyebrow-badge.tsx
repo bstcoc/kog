@@ -8,7 +8,7 @@ type EyebrowBadgeProps = {
 export function EyebrowBadge({ children, className = "" }: EyebrowBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center self-start rounded-full bg-primary/10 px-3 py-1 text-[13px] font-medium text-primary ${className}`}
+      className={`inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-[13px] font-medium text-primary ${className}`}
     >
       {children}
     </span>
