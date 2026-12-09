@@ -1,24 +1,18 @@
 # Rust
-/target/
-**/*.rs.bk
-*.pdb
+/target
+Cargo.lock
 
-# Test fixtures generated from real source code — reviewed examples only.
-# Only test cases with expected outputs belong in the repo, in
-# crates/*/tests/fixtures/ explicitly.
-/fixtures-raw/
+# JS / Bun / Turborepo
+node_modules
+.turbo
+dist
+*.tsbuildinfo
 
-# Local state and config that must never be shared
-/.mycelium/
-config.local.toml
+# E2E
+.e2e/
 
-# Editors
+# OS / editors
+.DS_Store
 .vscode/
 .idea/
 *.swp
-
-# macOS
-.DS_Store
-
-# Subagent-driven development scratch (ledger, briefs, review packages)
-/.superpowers/

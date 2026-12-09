@@ -1,13 +1,12 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/bstcoc/kog/security/advisories/new
+    url: https://github.com/kog-hq/kog/security/advisories/new
     about: >-
       Never report a security problem in a public issue. Use private
-      vulnerability reporting instead — especially anything where a secret
-      could reach a place the user did not consent to.
+      vulnerability reporting instead.
   - name: Question or idea
-    url: https://github.com/bstcoc/kog/discussions
+    url: https://github.com/kog-hq/kog/discussions
     about: >-
       For open-ended questions and design discussion. Pushback on the design
       document is welcome and useful.
