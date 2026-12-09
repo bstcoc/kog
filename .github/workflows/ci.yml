@@ -53,6 +53,30 @@ jobs:
       - run: cargo clippy --all-targets --all-features
       - run: cargo test --all-features
 
+  e2e:
+    name: e2e · real binary · playwright
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: cargo build --bin kog
+      - run: npx @e2e-dev/web install chromium --with-deps
+      - run: bun run test:e2e
+
   secrets:
     name: no committed secrets
     runs-on: ubuntu-latest
