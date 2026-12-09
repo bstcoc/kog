@@ -21,8 +21,8 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto] items-center gap-4 px-5 sm:px-8 lg:grid-cols-[1fr_auto_1fr]">
-        <AppLink to="/" className="flex items-center gap-2 text-foreground no-underline" aria-label={header.home}>
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-8 px-5 sm:px-8">
+        <AppLink to="/" className="flex shrink-0 items-center gap-2 text-foreground no-underline" aria-label={header.home}>
           <KogLogo className="h-5 w-5" />
           <span className="text-[15px] font-semibold tracking-[-0.03em]">KOG</span>
         </AppLink>
@@ -37,7 +37,7 @@ export function SiteHeader() {
             </AppLink>
           ))}
         </nav>
-        <div className="flex items-center gap-1 justify-self-end">
+        <div className="ml-auto flex items-center gap-1">
           <AppLink
             to="/docs"
             aria-current={isDocs ? "page" : undefined}
