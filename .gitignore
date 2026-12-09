@@ -5,6 +5,7 @@ Cargo.lock
 # JS / Bun / Turborepo
 node_modules
 .turbo
+.vercel
 dist
 *.tsbuildinfo
 
