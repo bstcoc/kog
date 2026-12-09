@@ -1,0 +1,73 @@
+import { Button, Input } from "@kog/ui";
+import { MessageSquare } from "lucide-react";
+import { type FormEvent, useState } from "react";
+import { NOTE_CARD_CLASS } from "./review-note-style";
+
+type NoteComposerProps = {
+  line: number | null;
+  onSubmit: (body: string) => Promise<void>;
+  onCancel: () => void;
+};
+
+export function NoteComposer({ line, onSubmit, onCancel }: NoteComposerProps) {
+  const [body, setBody] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    const trimmed = body.trim();
+    if (!trimmed || submitting) return;
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      await onSubmit(trimmed);
+      setBody("");
+    } catch (err: unknown) {
+      setSubmitError(
+        err instanceof Error ? err.message : "Failed to save note",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <form onSubmit={(e) => void handleSubmit(e)} className={NOTE_CARD_CLASS}>
+      <MessageSquare className="mt-2 h-4 w-4 shrink-0 text-primary" />
+      <div className="min-w-0 flex-1 space-y-2">
+        <Input
+          autoFocus
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") onCancel();
+          }}
+          placeholder={
+            line === null ? "Note on this file..." : `Note on line ${line}...`
+          }
+          aria-label="New Review Note"
+        />
+        <div className="flex items-center justify-between gap-2">
+          <p
+            className={`text-xs ${submitError ? "text-destructive" : "text-muted-foreground"}`}
+          >
+            {submitError ?? "Readable by your agent over MCP"}
+          </p>
+          <div className="flex gap-1.5">
+            <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={submitting || !body.trim()}
+            >
+              Add Note
+            </Button>
+          </div>
+        </div>
+      </div>
+    </form>
+  );
+}

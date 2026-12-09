@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, join, relative } from "node:path";
 
-const ROOTS = ["packages", "crates", "tools"];
+const ROOTS = ["apps", "packages", "crates", "tools", "tests"];
 const EXTENSIONS = new Set([".ts", ".tsx", ".rs"]);
 const KEBAB_FILENAME = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+)+$/;
 const SKIP_DIRS = new Set(["node_modules", "dist", "target", ".turbo"]);

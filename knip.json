@@ -3,7 +3,14 @@
   "workspaces": {
     ".": {
       "entry": [
-        "tools/*.ts"
+        "tools/*.ts",
+        "e2e.config.ts",
+        "tests/**/*.e2e.ts"
+      ]
+    },
+    "apps/app": {
+      "project": [
+        "src/**/*.{ts,tsx}"
       ]
     },
     "packages/ui": {
@@ -13,6 +20,6 @@
     }
   },
   "ignoreDependencies": [
-    "@e2e-dev/web"
+    "tailwindcss"
   ]
 }
