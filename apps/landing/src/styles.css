@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@import "@kog/ui/styles.css";
+@import "@kog/ui/motion.css";
+@source "../../../packages/ui/src";
+
+html {
+  scroll-padding-top: 5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  overflow-x: clip;
+}
+
+.landing-link {
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.landing-reveal {
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 500ms var(--ease-out);
+}
+
+.landing-reveal:not([data-revealed]) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-reveal:not([data-revealed]) {
+    transform: translateY(16px);
+  }
+}
+
+.landing-rise {
+  animation: landing-rise 600ms var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 12px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-rise {
+    animation: landing-fade 300ms var(--ease-out) both;
+  }
+}
+
+@keyframes landing-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-skyline g {
+    transform-box: fill-box;
+    transition: transform 700ms var(--ease-out);
+    transition-delay: var(--d, 0ms);
+  }
+
+  .landing-reveal:not([data-revealed]) .landing-skyline g {
+    transform: translateY(100%);
+  }
+}
