@@ -14,6 +14,7 @@ describe("landing SEO, GEO, and llms.txt assets", () => {
     expect(llms).toContain("Codebase X-Ray");
     expect(llms).toContain("3D Code City");
     expect(llms).toContain(".kog.toml");
+    expect(llms).toContain("https://kog-nu.vercel.app/docs");
     expect(llms).toContain("https://github.com/bstcoc/kog");
     expect(llms).toContain("docs/design/v2-design.md");
     expect(llms).toContain("GLOSSARY.md");
@@ -40,12 +41,16 @@ describe("landing SEO, GEO, and llms.txt assets", () => {
     expect(robots).toContain("User-agent: GPTBot");
     expect(robots).toContain("User-agent: ClaudeBot");
     expect(robots).toContain("User-agent: PerplexityBot");
-    expect(robots).toContain("Sitemap: https://kog.vercel.app/sitemap.xml");
+    expect(robots).toContain("Sitemap: https://kog-nu.vercel.app/sitemap.xml");
     expect(robots).toContain("llms.txt");
 
     const sitemap = readFileSync(resolve(landingRoot, "public/sitemap.xml"), "utf8");
-    expect(sitemap).toContain("<loc>https://kog.vercel.app/</loc>");
-    expect(sitemap).toContain("<loc>https://kog.vercel.app/llms.txt</loc>");
+    expect(sitemap).toContain("<loc>https://kog-nu.vercel.app/</loc>");
+    expect(sitemap).toContain("<loc>https://kog-nu.vercel.app/docs</loc>");
+    expect(sitemap).toContain("<loc>https://kog-nu.vercel.app/legal</loc>");
+    expect(sitemap).toContain("<loc>https://kog-nu.vercel.app/privacy</loc>");
+    expect(sitemap).toContain("<loc>https://kog-nu.vercel.app/security</loc>");
+    expect(sitemap).toContain("<loc>https://kog-nu.vercel.app/llms.txt</loc>");
     expect(existsSync(resolve(landingRoot, "public/og-image.png"))).toBe(true);
   });
 

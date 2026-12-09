@@ -6,6 +6,7 @@ export const ja: LandingMessages = {
     home: "KOG ホーム",
     sections: "セクション",
     agents: "エージェント",
+    docs: "Docs",
     language: "言語",
   },
   hero: {
@@ -68,7 +69,73 @@ export const ja: LandingMessages = {
   },
   footer: {
     license: "MIT または Apache 2.0",
+    docs: "Docs",
+    legal: "法的表記",
+    privacy: "プライバシー",
+    security: "セキュリティ",
     top: "トップへ",
+  },
+  pageTitles: {
+    docs: "KOG ドキュメント",
+    legal: "法的表記 — KOG",
+    privacy: "プライバシー — KOG",
+    security: "セキュリティ — KOG",
+  },
+  legalPages: {
+    backHome: "ホームに戻る",
+    legal: {
+      eyebrow: "法的表記",
+      title: "法的情報",
+      lead: "KOG の公開者、オープンソースライセンス、ホスティング情報。",
+      sections: [
+        {
+          heading: "公開者",
+          body: "KOG は Bastien Cochet が公開・メンテナンスするオープンソースプロジェクトです。ソースコードと Issue トラッカーは GitHub（https://github.com/bstcoc/kog）で公開されています。",
+        },
+        {
+          heading: "オープンソースライセンス",
+          body: "KOG は MIT License と Apache License 2.0 のデュアルライセンスで提供されます。利用・改変・再配布時はどちらかを選択できます。",
+        },
+        {
+          heading: "ホスティング",
+          body: "この静的ランディングページおよびドキュメントサイトは Vercel Inc.（440 N Barranca Ave #4133, Covina, CA 91723, USA）によりホストされています。",
+        },
+      ],
+    },
+    privacy: {
+      eyebrow: "プライバシー",
+      title: "プライバシーポリシー",
+      lead: "KOG は完全にローカルで動作するよう設計されています。テレメトリもトラッカーもありません。",
+      sections: [
+        {
+          heading: "KOG CLI とローカル Web UI",
+          body: "kog バイナリはローカルのファイルシステムと .git 履歴のみを参照し、100% ローカルで動作します。外部ネットワーク通信、テレメトリ送信、LLM 呼び出し、スキャン対象リポジトリへの書き込みは一切行いません。",
+        },
+        {
+          heading: "Web サイトとドキュメント",
+          body: "このサイトは表示言語を記憶するために localStorage[\"kog.locale\"] のみを保存します。広告 Cookie、サードパーティの解析トラッカー、ユーザーアカウントは一切使用しません。",
+        },
+      ],
+    },
+    security: {
+      eyebrow: "セキュリティ",
+      title: "セキュリティと脆弱性報告",
+      lead: "プライベートリポジトリを安全にローカルスキャンするための多層防御。",
+      sections: [
+        {
+          heading: "ループバック専用 HTTP サーバー",
+          body: "kog は 127.0.0.1 のみにバインドし、ローカル UI や /api/* エンドポイントを外部ネットワークに公開しません。すべての HTTP リクエストで Host / Origin ヘッダーを検証して DNS リバインディングや CSRF を防ぎ、ボディサイズ上限を 1 MiB に制限します。",
+        },
+        {
+          heading: "ファイルシステムと git の分離",
+          body: "KOG はリポジトリルートを正規化し、シンボリックリンクやルート外へのパストラバーサルを拒否します。git 呼び出しでは --literal-pathspecs と厳格な引数分離を使用します。MCP ブリッジ用セッションファイルはユーザー専用 0700 ディレクトリに保存されます。",
+        },
+        {
+          heading: "脆弱性の報告",
+          body: "セキュリティ上の問題について公開 Issue を作成しないでください。GitHub のプライベート脆弱性報告（https://github.com/bstcoc/kog の Security -> Report a vulnerability）から再現手順と影響を添えてご報告ください。72 時間以内に受領連絡を行います。",
+        },
+      ],
+    },
   },
   llms: {
     tooltip: "llms.txt — AI エージェント向けコンテキスト",

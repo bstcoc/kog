@@ -101,6 +101,7 @@ replace = false
 
 ## Reference
 
+- [Documentation](https://kog-nu.vercel.app/docs): Interactive guides and reference for Quick Start, Review Radar, Codebase X-Ray, Risk Signals, MCP Server, and `.kog.toml`.
 - [Repository](https://github.com/bstcoc/kog): Source code, README, issues, and releases.
 - [Architecture & API Design](https://github.com/bstcoc/kog/blob/main/docs/design/v2-design.md): Read before adding Risk Signals, HTTP endpoints, or MCP tools.
 - [Glossary](https://github.com/bstcoc/kog/blob/main/GLOSSARY.md): Authoritative domain vocabulary and terms to avoid.
