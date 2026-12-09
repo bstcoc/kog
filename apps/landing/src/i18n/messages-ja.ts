@@ -74,6 +74,9 @@ export const ja: LandingMessages = {
     privacy: "プライバシー",
     security: "セキュリティ",
     top: "トップへ",
+    product: "プロダクト",
+    resources: "リソース",
+    legalGroup: "法的情報",
   },
   pageTitles: {
     docs: "KOG ドキュメント",

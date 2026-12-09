@@ -88,7 +88,7 @@ export function LlmsDialog({ open, onClose }: LlmsDialogProps) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/25 p-4 backdrop-blur-xs sm:p-6"
+      className="landing-backdrop fixed inset-0 z-50 flex items-center justify-center bg-foreground/25 p-4 backdrop-blur-xs sm:p-6"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -99,7 +99,7 @@ export function LlmsDialog({ open, onClose }: LlmsDialogProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[82vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-hairline bg-background shadow-popover outline-none"
+        className="landing-dialog flex max-h-[82vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-hairline bg-background shadow-popover outline-none"
       >
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-5 py-4">
           <div className="min-w-0">
@@ -117,7 +117,7 @@ export function LlmsDialog({ open, onClose }: LlmsDialogProps) {
               href="/llms.txt"
               target="_blank"
               rel="noopener noreferrer"
-              className="kog-btn inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-[12px] font-medium text-foreground no-underline hover:bg-muted"
+              className="kog-btn inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12px] font-medium text-foreground no-underline hover:bg-muted"
             >
               <span>{llms.openRaw}</span>
               <ExternalLink aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground" />

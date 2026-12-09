@@ -15,7 +15,7 @@ export function DocsSidebar({ activeSlug }: DocsSidebarProps) {
   const docs = useDocsMessages();
 
   return (
-    <aside className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
+    <aside className="lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:self-start lg:overflow-y-auto">
       <nav aria-label={docs.navLabel}>
         <div className="flex gap-1.5 overflow-x-auto pb-3 lg:hidden">
           {DOCS_NAV.map((item) => {

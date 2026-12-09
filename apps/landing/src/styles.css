@@ -70,3 +70,17 @@ body {
     transform: translateY(100%);
   }
 }
+
+.landing-backdrop {
+  animation: landing-fade 200ms var(--ease-out);
+}
+
+.landing-dialog {
+  animation: kog-pop-in 200ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-dialog {
+    animation: landing-fade 200ms var(--ease-out);
+  }
+}

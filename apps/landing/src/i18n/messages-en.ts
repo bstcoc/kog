@@ -72,6 +72,9 @@ export const en = {
     privacy: "Privacy",
     security: "Security",
     top: "Top",
+    product: "Product",
+    resources: "Resources",
+    legalGroup: "Legal",
   },
   pageTitles: {
     docs: "KOG Docs",
