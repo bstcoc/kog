@@ -15,13 +15,13 @@ export function AgentSession() {
         {agents.prompt}
       </p>
       {MCP_TOOLS.map((tool, index) => (
-        <div key={tool} className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-sidebar px-3 py-2.5">
+        <Card key={tool} className="flex min-w-0 items-center gap-2 bg-sidebar px-3 py-2.5">
           <span className="grid size-4 shrink-0 place-items-center rounded-full bg-risk-low">
             <Check className="size-2.5 text-background" strokeWidth={3.5} />
           </span>
           <span className="text-[13px] font-medium text-foreground">{tool}</span>
           <span className="ml-auto hidden truncate text-[12px] text-muted-foreground sm:block">{agents.toolPurposes[index]}</span>
-        </div>
+        </Card>
       ))}
     </Card>
   );

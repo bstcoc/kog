@@ -20,15 +20,9 @@ const alertVariants = cva(
 
 type AlertProps = ComponentProps<"div"> & VariantProps<typeof alertVariants>;
 
-export function Alert({
-  className,
-  variant,
-  role = "status",
-  ...props
-}: AlertProps) {
+export function Alert({ className, variant, ...props }: AlertProps) {
   return (
     <div
-      role={role}
       className={cn(alertVariants({ variant }), className)}
       {...props}
     />

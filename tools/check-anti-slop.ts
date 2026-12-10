@@ -26,7 +26,7 @@ const BANNED: { label: string; pattern: RegExp; skipTools?: boolean; only?: stri
   },
   {
     label: "CSS shadow utility forbidden (zero box-shadows in design system)",
-    pattern: /\b(shadow|drop-shadow)-(?!none\b)/,
+    pattern: /\b(shadow|drop-shadow)-(?!none\b)|\bbox-shadow\b/,
     only: [
       "apps/app/",
       "apps/promo/",
@@ -47,8 +47,8 @@ const BANNED: { label: string; pattern: RegExp; skipTools?: boolean; only?: stri
     ],
   },
   {
-    label: "arbitrary border-radius forbidden (use rounded-sm, rounded-md, rounded-lg, or rounded-full)",
-    pattern: /\brounded-\[/,
+    label: "non-standard border-radius forbidden (use rounded-sm, rounded-md, rounded-lg, or rounded-full)",
+    pattern: /\brounded-(?:[2-9]?xl|\[)/,
     only: [
       "apps/app/",
       "apps/promo/",

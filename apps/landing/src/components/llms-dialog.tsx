@@ -24,7 +24,7 @@ export function LlmsDialog({ open, onClose }: LlmsDialogProps) {
       contentClassName="max-h-[82vh] max-w-2xl bg-background"
     >
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-5 py-4">
-        <div className="min-w-0">
+        <div className="min-w-0" aria-hidden="true">
           <h2 className="m-0 text-[15px] font-semibold tracking-[-0.02em] text-foreground">
             {llms.title}
           </h2>

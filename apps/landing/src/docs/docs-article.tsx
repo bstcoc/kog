@@ -49,7 +49,9 @@ export function DocsArticle({ slug }: DocsArticleProps) {
             <p className="m-0 text-[15px] leading-[1.7] text-muted-foreground">{section.body}</p>
             <DocsSectionExtras slug={slug} sectionId={section.id} />
             {section.note && (
-              <Alert className="leading-[1.6]">{section.note}</Alert>
+              <Alert role="note" className="leading-[1.6]">
+                {section.note}
+              </Alert>
             )}
           </section>
         ))}

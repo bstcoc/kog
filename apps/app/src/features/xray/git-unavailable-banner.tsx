@@ -4,6 +4,7 @@ import { GitBranch } from "lucide-react";
 export function GitUnavailableBanner() {
   return (
     <Alert
+      role="status"
       variant="muted"
       className="max-w-md items-center gap-2 px-3 py-2 text-[13px]"
     >

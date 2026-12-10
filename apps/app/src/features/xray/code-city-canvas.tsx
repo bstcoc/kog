@@ -147,7 +147,7 @@ export function CodeCityCanvas({
             }}
             onClick={() => controllerRef.current?.flyToDistrict(d.name)}
             style={{ opacity: 0 }}
-            className="absolute top-0 left-0 h-auto bg-background/85 px-2 py-0.5 text-[11px] text-foreground/90 hover:border-primary/40 hover:bg-background/85 hover:text-primary"
+            className="absolute top-0 left-0 h-auto bg-background/85 px-2 py-0.5 text-[11px] text-foreground/90 transition-colors hover:border-primary/40 hover:bg-background/85 hover:text-primary"
           >
             {d.name}
           </Button>
