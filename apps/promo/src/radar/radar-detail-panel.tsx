@@ -61,7 +61,7 @@ export function RadarDetailPanel({ frame }: { frame: number }) {
           </span>
         ))}
       </div>
-      <div className="overflow-hidden rounded-2xl border border-border">
+      <div className="overflow-hidden rounded-lg border border-border">
         {DIFF.map((line, index) => (
           <div key={`${line.kind}-${line.number}-${index}`} style={rise(frame, SELECT_AT + 50 + index * 3, 8, 26)}>
             <div className={`flex h-[38px] items-center gap-5 px-4 text-[17px] ${LINE_STYLE[line.kind]}`}>
@@ -71,7 +71,7 @@ export function RadarDetailPanel({ frame }: { frame: number }) {
             </div>
             {index === 6 && frame >= NOTE_AT && (
               <div className="border-y border-border bg-sidebar px-4 py-3" style={pop(frame, NOTE_AT)}>
-                <div className="flex items-start gap-3 rounded-xl border border-border bg-background px-4 py-3 shadow-raised">
+                <div className="flex items-start gap-3 rounded-lg border border-border bg-background px-4 py-3">
                   <MessageSquare className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                   <div className="flex flex-col gap-1.5">
                     <span className="min-h-[26px] text-[18px] text-foreground">{NOTE.slice(0, typed)}</span>

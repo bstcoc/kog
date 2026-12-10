@@ -39,8 +39,8 @@ export function DockMock({ frame, state }: { frame: number; state: DockState }) 
   const tabX = mix(Math.max(0, state.tab - 1), state.tab, tabMove) * TAB_WIDTH;
   const press = progress(frame, state.pressAt, 6) - progress(frame, state.pressAt + 6, 12);
   return (
-    <div className="relative flex items-center gap-1 kog-floating rounded-[20px] p-2">
-      <span className="absolute top-2 left-2 h-12 rounded-[14px] bg-foreground" style={{ width, transform: `translateX(${x}px)` }} />
+    <div className="relative flex items-center gap-1 kog-floating rounded-lg p-2">
+      <span className="absolute top-2 left-2 h-12 rounded-md bg-foreground" style={{ width, transform: `translateX(${x}px)` }} />
       {ITEMS.map((item, index) => {
         const active = index === state.section && move > 0.5;
         const wasActive = index === from && move <= 0.5;
@@ -62,8 +62,8 @@ export function DockMock({ frame, state }: { frame: number; state: DockState }) 
         );
       })}
       <span className="relative overflow-hidden" style={{ width: reveal * (TAB_WIDTH * 3 + 8), opacity: reveal }}>
-        <span className="relative mx-1 flex w-fit rounded-[14px] bg-muted p-1">
-          <span className="absolute top-1 left-1 h-10 rounded-[11px] bg-background shadow-hairline" style={{ width: TAB_WIDTH, transform: `translateX(${tabX}px)` }} />
+        <span className="relative mx-1 flex w-fit rounded-md bg-muted p-1">
+          <span className="absolute top-1 left-1 h-10 rounded-sm border border-border bg-background" style={{ width: TAB_WIDTH, transform: `translateX(${tabX}px)` }} />
           {TABS.map((tab, index) => (
             <span
               key={tab}
@@ -81,7 +81,7 @@ export function DockMock({ frame, state }: { frame: number; state: DockState }) 
       </span>
       <span className="mx-1 h-6 w-px bg-border" />
       <span
-        className="relative inline-flex h-12 items-center gap-2.5 rounded-[14px] px-3 text-muted-foreground"
+        className="relative inline-flex h-12 items-center gap-2.5 rounded-md px-3 text-muted-foreground"
         style={{ transform: `scale(${1 - press * 0.06})`, background: press > 0 ? "var(--muted)" : undefined }}
       >
         <Search className="h-5 w-5" />

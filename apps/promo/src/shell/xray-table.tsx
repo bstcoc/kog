@@ -7,7 +7,7 @@ const CHURN = [24, 6, 19, 31, 11, 9, 3, 2];
 
 export function XrayTable({ frame, start }: { frame: number; start: number }) {
   return (
-    <div className="mx-auto w-[1240px] overflow-hidden rounded-2xl border border-border bg-card">
+    <div className="mx-auto w-[1240px] overflow-hidden rounded-lg border border-border bg-card">
       <div className="grid h-14 grid-cols-[1fr_120px_120px_210px] items-center border-b border-border px-6 text-[16px] text-muted-foreground">
         <span>File</span>
         <span className="text-right">LOC</span>

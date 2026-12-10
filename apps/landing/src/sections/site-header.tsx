@@ -1,6 +1,5 @@
-import { KogLogo, LanguageSwitcher } from "@kog/ui";
+import { Button, KogLogo, LanguageSwitcher, Separator } from "@kog/ui";
 import { AppLink } from "../components/app-link";
-import { HEADER_ACTION_CLASS, HEADER_ACTION_IDLE_CLASS } from "../components/header-action-class";
 import { LlmsTrigger } from "../components/llms-trigger";
 import { useLandingMessages } from "../i18n/use-landing-messages";
 import { GITHUB_URL } from "../lib/landing-data";
@@ -37,23 +36,24 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-1 justify-self-end">
-          <AppLink
-            to="/docs"
-            aria-current={isDocs ? "page" : undefined}
-            className={`${HEADER_ACTION_CLASS} px-2.5 ${isDocs ? "bg-muted text-foreground" : HEADER_ACTION_IDLE_CLASS}`}
+          <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className={`px-2.5 no-underline ${isDocs ? "bg-muted text-foreground" : ""}`}
           >
-            <span>{header.docs}</span>
-          </AppLink>
+            <AppLink to="/docs" aria-current={isDocs ? "page" : undefined}>
+              <span>{header.docs}</span>
+            </AppLink>
+          </Button>
           <LlmsTrigger />
-          <span aria-hidden="true" className="mx-1.5 hidden h-4 w-px bg-border sm:block" />
+          <Separator orientation="vertical" className="mx-1.5 hidden h-4 sm:block" />
           <LanguageSwitcher ariaLabel={header.language} className="h-8" />
-          <a
-            href={GITHUB_URL}
-            aria-label="GitHub"
-            className="kog-btn ml-1 inline-flex h-8 w-8 items-center justify-center rounded-md border p-0 border-border bg-background text-foreground no-underline hover:bg-muted"
-          >
-            <GithubMark className="h-4 w-4 shrink-0" />
-          </a>
+          <Button variant="outline" size="icon" asChild className="ml-1 no-underline">
+            <a href={GITHUB_URL} aria-label="GitHub">
+              <GithubMark className="h-4 w-4 shrink-0" />
+            </a>
+          </Button>
         </div>
       </div>
     </header>

@@ -1,4 +1,4 @@
-import { Button, Input } from "@kog/ui";
+import { Button, Card, Input } from "@kog/ui";
 import { MessageSquare } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { NOTE_CARD_CLASS } from "./review-note-style";
@@ -33,41 +33,43 @@ export function NoteComposer({ line, onSubmit, onCancel }: NoteComposerProps) {
   }
 
   return (
-    <form onSubmit={(e) => void handleSubmit(e)} className={NOTE_CARD_CLASS}>
-      <MessageSquare className="mt-2 h-4 w-4 shrink-0 text-primary" />
-      <div className="min-w-0 flex-1 space-y-2">
-        <Input
-          autoFocus
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") onCancel();
-          }}
-          placeholder={
-            line === null ? "Note on this file..." : `Note on line ${line}...`
-          }
-          aria-label="New Review Note"
-        />
-        <div className="flex items-center justify-between gap-2">
-          <p
-            className={`text-xs ${submitError ? "text-destructive" : "text-muted-foreground"}`}
-          >
-            {submitError ?? "Readable by your agent over MCP"}
-          </p>
-          <div className="flex gap-1.5">
-            <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              size="sm"
-              disabled={submitting || !body.trim()}
+    <Card asChild className={NOTE_CARD_CLASS}>
+      <form onSubmit={(e) => void handleSubmit(e)}>
+        <MessageSquare className="mt-2 h-4 w-4 shrink-0 text-primary" />
+        <div className="min-w-0 flex-1 space-y-2">
+          <Input
+            autoFocus
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") onCancel();
+            }}
+            placeholder={
+              line === null ? "Note on this file..." : `Note on line ${line}...`
+            }
+            aria-label="New Review Note"
+          />
+          <div className="flex items-center justify-between gap-2">
+            <p
+              className={`text-xs ${submitError ? "text-destructive" : "text-muted-foreground"}`}
             >
-              Add Note
-            </Button>
+              {submitError ?? "Readable by your agent over MCP"}
+            </p>
+            <div className="flex gap-1.5">
+              <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                size="sm"
+                disabled={submitting || !body.trim()}
+              >
+                Add Note
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
-    </form>
+      </form>
+    </Card>
   );
 }

@@ -1,4 +1,6 @@
 import {
+  Badge,
+  Button,
   DiffStatusBadge,
   RiskBadge,
   type RiskTier,
@@ -54,9 +56,12 @@ export function RadarList({
           <h1 className="text-base font-semibold tracking-tight text-foreground">
             Review Radar
           </h1>
-          <span className="rounded-md border border-border px-1.5 py-px text-[11px] font-medium text-muted-foreground">
+          <Badge
+            variant="outline"
+            className="rounded-md px-1.5 py-px text-[11px] text-muted-foreground"
+          >
             {SCOPE_LABELS[activeScope]}
-          </span>
+          </Badge>
         </div>
         <div className="flex items-center gap-3">
           <p className="shrink-0 text-xs text-muted-foreground tabular-nums">
@@ -100,12 +105,12 @@ export function RadarList({
           const slash = file.path.lastIndexOf("/");
           return (
             <li key={file.path}>
-              <button
-                type="button"
+              <Button
+                variant="ghost"
                 aria-current={isActive}
                 onClick={() => onSelectFile(file.path)}
-                className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left transition-colors duration-150 ${
-                  isActive ? "bg-primary/7" : "hover:bg-muted/60"
+                className={`h-auto w-full justify-start gap-2.5 rounded-lg px-3 py-2 text-left font-normal ${
+                  isActive ? "bg-primary/7 text-foreground hover:bg-primary/7" : "hover:bg-muted/60"
                 }`}
               >
                 <DiffStatusBadge status={file.diff_status} />
@@ -129,7 +134,7 @@ export function RadarList({
                   />
                 )}
                 <RiskBadge tier={file.risk_tier} score={file.risk_score} />
-              </button>
+              </Button>
             </li>
           );
         })}

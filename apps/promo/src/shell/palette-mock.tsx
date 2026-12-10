@@ -29,7 +29,7 @@ export function PaletteMock({ frame, openAt }: { frame: number; openAt: number }
   const confirm = progress(frame, openAt + 104, 8) - progress(frame, openAt + 112, 14);
   return (
     <div
-      className="w-[860px] overflow-hidden rounded-[22px] border border-hairline bg-popover shadow-popover"
+      className="w-[860px] overflow-hidden rounded-lg border border-border bg-popover"
       style={pop(frame, openAt, 26)}
     >
       <div className="flex h-[72px] items-center gap-4 border-b border-border px-6">
@@ -44,7 +44,7 @@ export function PaletteMock({ frame, openAt }: { frame: number; openAt: number }
         {ROWS.map((row, index) => (
           <div
             key={row.label}
-            className={`flex h-[60px] items-center justify-between rounded-xl px-4 ${index === active ? "bg-muted" : ""}`}
+            className={`flex h-[60px] items-center justify-between rounded-md px-4 ${index === active ? "bg-muted" : ""}`}
             style={{
               transform: `translateY(${mix(10, 0, progress(frame, openAt + 44 + index * 4, 24))}px) scale(${index === active ? 1 - confirm * 0.02 : 1})`,
             }}

@@ -30,7 +30,7 @@ export function OutroScene() {
           ))}
         </div>
         <div
-          className="mt-4 inline-flex items-center gap-4 rounded-2xl bg-foreground px-7 py-4 text-[28px] font-medium text-background"
+          className="mt-4 inline-flex items-center gap-4 rounded-lg bg-foreground px-7 py-4 text-[28px] font-medium text-background"
           style={pop(frame, 96)}
         >
           <span className="text-background/50">$</span>

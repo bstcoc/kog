@@ -1,4 +1,4 @@
-import { KogLogo } from "@kog/ui";
+import { Button, KogLogo } from "@kog/ui";
 import { ArrowUp, Bot } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { AppLink } from "../components/app-link";
@@ -54,14 +54,10 @@ export function SiteFooter() {
         </div>
         <div className="mt-14 flex items-center justify-between gap-4 border-t border-border pt-6 text-[13px] text-muted-foreground">
           <span>{footer.license}</span>
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="kog-btn inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2.5 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
+          <Button variant="ghost" size="sm" onClick={scrollToTop} className="px-2.5">
             {footer.top}
             <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />
-          </button>
+          </Button>
         </div>
       </div>
       <Suspense fallback={<div className="mt-16 h-56 sm:h-[18vw]" />}>

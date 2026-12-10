@@ -8,7 +8,7 @@ export function HotspotList({ frame, start }: { frame: number; start: number }) 
       <span className="px-1 text-[18px] font-medium text-foreground" style={rise(frame, start, 8, 26)}>
         Hotspots
       </span>
-      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         {CHANGED_FILES.slice(0, 4).map((file, index) => (
           <div
             key={file.path}

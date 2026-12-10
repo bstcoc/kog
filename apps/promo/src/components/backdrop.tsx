@@ -6,7 +6,7 @@ export function Backdrop() {
       <AbsoluteFill
         style={{
           backgroundImage:
-            "radial-gradient(circle at 1px 1px, var(--color-hairline) 1px, transparent 0)",
+            "radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0)",
           backgroundSize: "28px 28px",
           maskImage: "radial-gradient(ellipse 70% 60% at 50% 45%, black 30%, transparent 85%)",
         }}

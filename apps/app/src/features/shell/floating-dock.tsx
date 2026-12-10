@@ -1,4 +1,10 @@
-import { Kbd } from "@kog/ui";
+import {
+  Button,
+  FloatingPanel,
+  Kbd,
+  SegmentedControl,
+  Separator,
+} from "@kog/ui";
 import { Box, House, MessageSquare, Radar, Search } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { XrayTab } from "../xray/xray-view";
@@ -35,9 +41,9 @@ export function FloatingDock({
       aria-label="Primary navigation"
       className="pointer-events-none fixed inset-x-0 bottom-5 z-30 flex justify-center px-4"
     >
-      <div
+      <FloatingPanel
         ref={trackRef}
-        className="pointer-events-auto relative flex items-center gap-1 kog-floating rounded-2xl p-1.5"
+        className="pointer-events-auto relative flex items-center gap-1 p-1.5"
       >
         <span
           aria-hidden="true"
@@ -76,29 +82,16 @@ export function FloatingDock({
         />
 
         {section === "xray" && (
-          <div
-            role="group"
-            aria-label="Codebase X-Ray view"
-            className="kog-reveal relative mx-0.5 flex origin-left items-center gap-0.5 rounded-md bg-muted p-0.5"
-          >
-            {(["city", "hotspots"] as const).map((tab) => {
-              const active = xrayTab === tab;
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onSelectXrayTab(tab)}
-                  className={`kog-btn h-7 cursor-pointer rounded-sm px-2.5 text-xs font-medium capitalize ${
-                    active
-                      ? "bg-background text-foreground shadow-hairline"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {tab}
-                </button>
-              );
-            })}
+          <div className="kog-reveal relative mx-0.5 origin-left [&_button]:capitalize">
+            <SegmentedControl<XrayTab>
+              ariaLabel="Codebase X-Ray view"
+              value={xrayTab}
+              onChange={onSelectXrayTab}
+              options={[
+                { value: "city", label: "city" },
+                { value: "hotspots", label: "hotspots" },
+              ]}
+            />
           </div>
         )}
 
@@ -111,18 +104,19 @@ export function FloatingDock({
           onClick={() => onSelectSection("notes")}
         />
 
-        <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
+        <Separator orientation="vertical" className="mx-1 h-5" />
 
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="md"
           onClick={onOpenPalette}
           aria-label="Open command palette"
-          className="kog-btn relative inline-flex h-9 cursor-pointer items-center gap-2 rounded-md px-2.5 text-[13px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="relative gap-2 px-2.5"
         >
           <Search className="h-4 w-4" />
           <Kbd>⌘K</Kbd>
-        </button>
-      </div>
+        </Button>
+      </FloatingPanel>
     </nav>
   );
 }

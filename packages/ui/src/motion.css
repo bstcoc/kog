@@ -84,6 +84,14 @@
   animation: kog-pop-out 90ms ease-out forwards;
 }
 
+.kog-dialog-overlay[data-state="open"] {
+  animation: kog-fade 160ms var(--ease-out);
+}
+
+.kog-dialog[data-state="open"] {
+  animation: kog-pop-in 180ms var(--ease-out);
+}
+
 .kog-swap {
   transition:
     opacity 200ms var(--ease-out),
@@ -181,6 +189,8 @@
   .kog-popover[data-state="closed"],
   .kog-tooltip[data-state="delayed-open"],
   .kog-tooltip[data-state="closed"],
+  .kog-dialog-overlay[data-state="open"],
+  .kog-dialog[data-state="open"],
   .kog-agent-logo,
   .kog-agent-pill::after,
   .kog-pulse {

@@ -10,7 +10,7 @@ export function XrayHotspots({ frame, start }: { frame: number; start: number })
       {hottest.map((file, index) => (
         <div
           key={file.path}
-          className="flex h-[62px] items-center gap-6 rounded-2xl border border-border bg-card px-6"
+          className="flex h-[62px] items-center gap-6 rounded-lg border border-border bg-card px-6"
           style={rise(frame, start + index * 3, 8, 26)}
         >
           <span className="w-[440px] text-[18px] text-foreground">{file.path}</span>

@@ -1,3 +1,4 @@
+import { Card } from "@kog/ui";
 import { useEffect, useMemo, useState } from "react";
 import { fetchFileDiff } from "../../lib/api";
 import type { FileHealth, ReviewNote, ScopeRequest } from "../../lib/types";
@@ -154,8 +155,8 @@ export function RadarFilePanel({
             {renderNotes(looseNotes, null)}
           </div>
         )}
-        <div
-          className={`overflow-hidden rounded-2xl border border-border bg-card transition-opacity duration-150 ${
+        <Card
+          className={`overflow-hidden transition-opacity duration-150 ${
             isStale ? "opacity-60" : "opacity-100"
           }`}
         >
@@ -165,7 +166,7 @@ export function RadarFilePanel({
             onSelectLineForNote={(line) => setDraft({ path: activePath, line })}
             renderAfterLine={renderAfterLine}
           />
-        </div>
+        </Card>
       </div>
     </section>
   );

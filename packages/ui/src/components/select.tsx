@@ -46,7 +46,7 @@ export function Select({
           position="popper"
           sideOffset={6}
           align="start"
-          className="kog-popover z-50 max-h-[min(22rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-hairline bg-popover p-1 shadow-popover"
+          className="kog-popover z-50 max-h-[min(22rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-lg border border-border bg-popover p-1"
         >
           <SelectPrimitive.Viewport>
             {options.map((opt) => (

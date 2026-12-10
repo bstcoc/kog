@@ -13,7 +13,7 @@ const CALLS = [
 export function AgentSession({ frame, start }: { frame: number; start: number }) {
   return (
     <div
-      className="flex w-[680px] flex-col gap-4 rounded-[22px] border border-hairline bg-background p-7 shadow-popover"
+      className="flex w-[680px] flex-col gap-4 rounded-lg border border-border bg-background p-7"
       style={pop(frame, start)}
     >
       <div className="flex items-center gap-3">
@@ -29,7 +29,7 @@ export function AgentSession({ frame, start }: { frame: number; start: number })
       {CALLS.map((call, index) => (
         <div
           key={call.tool}
-          className="flex items-center gap-4 rounded-xl border border-border bg-sidebar px-4 py-3"
+          className="flex items-center gap-4 rounded-lg border border-border bg-sidebar px-4 py-3"
           style={rise(frame, start + 34 + index * 16, 10, 30)}
         >
           <CircleCheck className="h-5 w-5 shrink-0 text-risk-low" />

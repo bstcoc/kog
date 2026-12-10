@@ -8,7 +8,7 @@ type CodeBlockProps = {
 
 export function CodeBlock({ lines, label, prompt = true }: CodeBlockProps) {
   return (
-    <div className="flex min-w-0 items-start gap-2 rounded-xl bg-foreground py-3 pr-2 pl-4 text-[13.5px] leading-6 text-background">
+    <div className="flex min-w-0 items-start gap-2 rounded-lg bg-foreground py-3 pr-2 pl-4 text-[13.5px] leading-6 text-background">
       <div className="min-w-0 flex-1">
         {lines.map((line, index) => (
           <div key={`${index}-${line}`} className="whitespace-pre-wrap [overflow-wrap:anywhere]">

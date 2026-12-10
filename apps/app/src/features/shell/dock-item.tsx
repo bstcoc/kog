@@ -1,3 +1,4 @@
+import { Badge, Button } from "@kog/ui";
 import type { AppSection } from "./floating-dock";
 
 type DockItemProps = {
@@ -20,32 +21,30 @@ export function DockItem({
   onClick,
 }: DockItemProps) {
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
+      size="md"
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       data-section={value}
-      className={`kog-btn relative inline-flex h-9 cursor-pointer items-center gap-2 rounded-md px-3 text-[13px] font-medium ${
+      className={`relative gap-2 px-3 ${
         active
-          ? "text-background"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground"
+          ? "text-background hover:bg-transparent hover:text-background"
+          : ""
       }`}
     >
       {icon}
       <span>{label}</span>
       {badge !== undefined && (
-        <span
+        <Badge
+          variant={highlightBadge ? "default" : "secondary"}
           className={`rounded-md px-1.5 py-0.5 text-[11px] tabular-nums ${
-            active
-              ? "bg-background/15 text-background"
-              : highlightBadge
-                ? "bg-primary/12 text-primary"
-                : "bg-muted text-muted-foreground"
+            active ? "bg-background/15 text-background" : ""
           }`}
         >
           {badge}
-        </span>
+        </Badge>
       )}
-    </button>
+    </Button>
   );
 }

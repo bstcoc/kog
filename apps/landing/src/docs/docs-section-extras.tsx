@@ -1,4 +1,4 @@
-import { Kbd, RiskBadge } from "@kog/ui";
+import { Badge, Card, Kbd, RiskBadge } from "@kog/ui";
 import { CodeBlock } from "../components/code-block";
 import { useDocsMessages } from "../i18n/use-docs-messages";
 import { BUILD_FROM_SOURCE_STEPS, INSTALL_STEPS } from "../lib/landing-data";
@@ -56,7 +56,7 @@ export function DocsSectionExtras({ slug, sectionId }: DocsSectionExtrasProps) {
 
   if (slug === "review-radar" && sectionId === "shortcuts") {
     return (
-      <div className="divide-y divide-border rounded-xl border border-border bg-card">
+      <Card className="divide-y divide-border">
         {RADAR_SHORTCUTS.map((shortcut, idx) => (
           <div key={shortcut.id} className="flex items-center gap-4 px-4 py-3 text-[13.5px]">
             <div className="flex w-14 shrink-0 items-center gap-1">
@@ -67,7 +67,7 @@ export function DocsSectionExtras({ slug, sectionId }: DocsSectionExtrasProps) {
             <span className="text-muted-foreground">{docs.shortcutDescriptions[idx]}</span>
           </div>
         ))}
-      </div>
+      </Card>
     );
   }
 
@@ -107,12 +107,9 @@ export function DocsSectionExtras({ slug, sectionId }: DocsSectionExtrasProps) {
     return (
       <div className="flex flex-wrap gap-2">
         {DEFAULT_SENSITIVE_ZONES.map((pattern) => (
-          <span
-            key={pattern}
-            className="rounded-md border border-border bg-card px-2.5 py-1 text-[13px] font-medium text-foreground"
-          >
+          <Badge key={pattern} variant="outline" className="rounded-md bg-card px-2.5 py-1 text-[13px]">
             {pattern}
-          </span>
+          </Badge>
         ))}
       </div>
     );

@@ -1,4 +1,4 @@
-import { RiskBadge } from "@kog/ui";
+import { Button, RiskBadge } from "@kog/ui";
 import type { PaletteItem } from "./palette-items";
 import { PaletteIcon } from "./palette-icon";
 
@@ -11,11 +11,11 @@ type PaletteRowProps = {
 
 export function PaletteRow({ item, active, onHover, onRun }: PaletteRowProps) {
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
       onMouseEnter={onHover}
       onClick={onRun}
-      className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-[13px] ${
+      className={`h-auto w-full justify-between gap-3 px-3 py-2 text-left text-[13px] font-normal ${
         active ? "bg-muted text-foreground" : "text-foreground/85"
       }`}
     >
@@ -32,6 +32,6 @@ export function PaletteRow({ item, active, onHover, onRun }: PaletteRowProps) {
           <span className="text-xs text-muted-foreground">{item.hint}</span>
         )
       )}
-    </button>
+    </Button>
   );
 }

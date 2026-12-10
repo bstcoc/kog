@@ -94,7 +94,7 @@ export function UpdateButton({ update, onInstall, onRestart }: UpdateButtonProps
             aria-label={view.hint}
             aria-disabled={view.action === null}
             onClick={handleClick}
-            className="kog-floating rounded-xl aria-disabled:cursor-default aria-disabled:hover:bg-background"
+            className="kog-floating rounded-lg aria-disabled:cursor-default aria-disabled:hover:bg-background"
           >
             {view.icon}
             <span>{view.label}</span>
