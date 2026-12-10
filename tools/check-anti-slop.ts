@@ -20,9 +20,42 @@ const BANNED: { label: string; pattern: RegExp; skipTools?: boolean; only?: stri
   { label: "monospace font (Inter only)", pattern: /\bfont-mono\b|monospace/, skipTools: true },
   { label: "native title tooltip", pattern: /<[a-z][a-z0-9]*\s[^>]*\btitle=/, skipTools: true },
   {
-    label: "hard-coded visual value (use @kog/ui tokens: shadow-floating, border-hairline, bg-risk-ramp, RISK_RAMP, FloatingPanel)",
+    label: "hard-coded visual value (use @kog/ui tokens: border-border, bg-risk-ramp, RISK_RAMP, FloatingPanel)",
     pattern: /shadow-\[|-\[(#|rgb|linear-gradient)|\/\[0?\.\d+\]|#[0-9a-fA-F]{6}\b|\b0x[0-9a-fA-F]{6}\b/,
     only: ["apps/app/", "apps/promo/", "apps/landing/"],
+  },
+  {
+    label: "CSS shadow utility forbidden (zero box-shadows in design system)",
+    pattern: /\b(shadow|drop-shadow)-(?!none\b)/,
+    only: [
+      "apps/app/",
+      "apps/promo/",
+      "apps/landing/",
+      "packages/ui/src/components/",
+      "packages/ui/src/i18n/",
+    ],
+  },
+  {
+    label: "hairline token forbidden (use border-border or ring-border)",
+    pattern: /\b(border|ring)-hairline\b/,
+    only: [
+      "apps/app/",
+      "apps/promo/",
+      "apps/landing/",
+      "packages/ui/src/components/",
+      "packages/ui/src/i18n/",
+    ],
+  },
+  {
+    label: "arbitrary border-radius forbidden (use rounded-sm, rounded-md, rounded-lg, or rounded-full)",
+    pattern: /\brounded-\[/,
+    only: [
+      "apps/app/",
+      "apps/promo/",
+      "apps/landing/",
+      "packages/ui/src/components/",
+      "packages/ui/src/i18n/",
+    ],
   },
 ];
 

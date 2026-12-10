@@ -7,6 +7,6 @@ type FloatingPanelProps = HTMLAttributes<HTMLDivElement> & {
 
 export function FloatingPanel({ className, ...props }: FloatingPanelProps) {
   return (
-    <div className={cn("kog-floating rounded-2xl", className)} {...props} />
+    <div className={cn("kog-floating rounded-lg", className)} {...props} />
   );
 }

@@ -36,19 +36,20 @@ export function AppHeader({
       }`}
     >
       <div
-        className={`pointer-events-auto flex items-center gap-2 rounded-2xl px-3 py-1.5 ${
+        className={`pointer-events-auto flex items-center gap-2 rounded-lg px-3 py-1.5 ${
           immersive ? "kog-floating" : "-ml-3"
         }`}
       >
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={onGoHome}
           aria-label="Go to Home"
-          className="kog-btn inline-flex cursor-pointer items-center gap-2 rounded-md text-[13px] font-semibold tracking-tight text-foreground hover:text-primary"
+          className="h-auto gap-2 px-1 py-0.5 text-[13px] font-semibold tracking-tight text-foreground hover:bg-transparent hover:text-primary"
         >
           <KogLogo className="h-4.5 w-4.5" />
           {repoName}
-        </button>
+        </Button>
         <span className="text-border">/</span>
         <Select
           ariaLabel="Diff Scope"
@@ -73,7 +74,7 @@ export function AppHeader({
           size="sm"
           onClick={onRescan}
           aria-label="Rescan repository"
-          className="kog-floating rounded-xl"
+          className="kog-floating rounded-lg"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 ${

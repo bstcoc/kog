@@ -8,7 +8,7 @@ export function StatBar({ added, removed }: { added: number; removed: number }) 
       {Array.from({ length: cells }, (_, index) => (
         <span
           key={index}
-          className={`h-3 w-3 rounded-[3px] ${index < green ? "bg-risk-low/70" : "bg-risk-high/55"}`}
+          className={`h-3 w-3 rounded-sm ${index < green ? "bg-risk-low/70" : "bg-risk-high/55"}`}
         />
       ))}
     </span>

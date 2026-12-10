@@ -1,3 +1,4 @@
+import { Button } from "@kog/ui";
 import { useLandingMessages } from "../i18n/use-landing-messages";
 import { GITHUB_URL } from "../lib/landing-data";
 import { GithubMark } from "./github-mark";
@@ -13,19 +14,15 @@ export function HeroSection() {
         {hero.lead}
       </p>
       <div className="landing-rise mt-8 flex flex-wrap justify-center gap-3 [--delay:140ms] [--rise:6px]">
-        <a
-          href="#install"
-          className="kog-btn inline-flex h-11 items-center rounded-lg bg-primary px-5 text-[14px] font-medium text-primary-foreground no-underline hover:opacity-92"
-        >
-          {hero.install}
-        </a>
-        <a
-          href={GITHUB_URL}
-          className="kog-btn inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-background px-5 text-[14px] font-medium text-foreground no-underline hover:bg-muted"
-        >
-          <GithubMark />
-          GitHub
-        </a>
+        <Button asChild className="h-11 rounded-lg px-5 text-[14px] no-underline">
+          <a href="#install">{hero.install}</a>
+        </Button>
+        <Button variant="outline" asChild className="h-11 gap-2 rounded-lg px-5 text-[14px] no-underline">
+          <a href={GITHUB_URL}>
+            <GithubMark />
+            GitHub
+          </a>
+        </Button>
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-import { RiskBadge, ScoreBar } from "@kog/ui";
+import { Button, RiskBadge, ScoreBar } from "@kog/ui";
 import type { FileHealth } from "../../lib/types";
 
 type HotspotRowProps = {
@@ -19,11 +19,11 @@ export function HotspotRow({
 
   return (
     <li>
-      <button
-        type="button"
+      <Button
+        variant="ghost"
         onClick={() => onSelect(file)}
         aria-current={selected || undefined}
-        className={`kog-table-row grid w-full cursor-pointer grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-4 px-5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
+        className={`kog-table-row grid h-auto w-full grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-4 rounded-none px-5 py-3 text-left font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
           selected ? "bg-muted/70" : ""
         }`}
       >
@@ -49,7 +49,7 @@ export function HotspotRow({
           />
           <RiskBadge tier={file.risk_tier} score={file.risk_score} />
         </span>
-      </button>
+      </Button>
     </li>
   );
 }

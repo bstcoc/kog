@@ -14,7 +14,7 @@ export function CityHoverCard({ ref, file }: CityHoverCardProps) {
       ref={ref}
       role="tooltip"
       style={{ visibility: "hidden" }}
-      className="absolute top-0 left-0 w-max max-w-[320px] rounded-xl px-3 py-2"
+      className="absolute top-0 left-0 w-max max-w-[320px] rounded-md px-3 py-2"
     >
       <div className="flex items-center gap-2">
         <p className="truncate text-[12.5px] font-medium text-foreground">

@@ -1,4 +1,10 @@
-import { Button, DiffStatusBadge, RiskBadge, type RiskTier } from "@kog/ui";
+import {
+  Badge,
+  Button,
+  DiffStatusBadge,
+  RiskBadge,
+  type RiskTier,
+} from "@kog/ui";
 import {
   Check,
   ChevronLeft,
@@ -21,9 +27,6 @@ type RadarFileHeaderProps = {
   onToggleReviewed: () => void;
   onAddFileNote: () => void;
 };
-
-const STEP_CLASS =
-  "kog-btn flex h-8 w-8 cursor-pointer items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground";
 
 export function RadarFileHeader({
   file,
@@ -57,26 +60,28 @@ export function RadarFileHeader({
             <MessageSquarePlus className="h-3.5 w-3.5" />
             <span>Note</span>
           </Button>
-          <div className="inline-flex items-center rounded-md border border-border">
-            <button
-              type="button"
+          <div className="inline-flex items-center overflow-hidden rounded-md border border-border">
+            <Button
+              variant="ghost"
+              size="icon"
               aria-label="Previous file"
               onClick={() => onStep(-1)}
-              className={STEP_CLASS}
+              className="rounded-none"
             >
               <ChevronLeft className="h-4 w-4" />
-            </button>
+            </Button>
             <span className="border-x border-border px-2.5 text-xs text-muted-foreground tabular-nums">
               {position}
             </span>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon"
               aria-label="Next file"
               onClick={() => onStep(1)}
-              className={STEP_CLASS}
+              className="rounded-none"
             >
               <ChevronRight className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
           <Button
             variant={isReviewed ? "outline" : "default"}
@@ -93,14 +98,16 @@ export function RadarFileHeader({
       {file.reasons.length > 0 && (
         <ul aria-label="Risk Signals" className="flex flex-wrap gap-1.5">
           {file.reasons.map((reason) => (
-            <li
-              key={reason}
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-foreground"
-            >
-              <span
-                className={`h-2 w-2 rounded-full ${REASON_DOT[file.risk_tier]}`}
-              />
-              {reason}
+            <li key={reason}>
+              <Badge
+                variant="outline"
+                className="gap-2 rounded-md bg-card px-2.5 py-1 font-normal"
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${REASON_DOT[file.risk_tier]}`}
+                />
+                {reason}
+              </Badge>
             </li>
           ))}
         </ul>

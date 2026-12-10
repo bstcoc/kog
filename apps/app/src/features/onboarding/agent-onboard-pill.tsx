@@ -1,4 +1,4 @@
-import { AGENT_LOGOS, Tooltip } from "@kog/ui";
+import { AGENT_LOGOS, Button, Tooltip } from "@kog/ui";
 import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -49,10 +49,10 @@ export function AgentOnboardPill({ repoRoot }: AgentOnboardPillProps) {
   return (
     <div className="relative inline-flex items-center">
       <Tooltip content="Copies a setup prompt for your AI coding tool">
-        <button
-          type="button"
+        <Button
+          variant="outline"
           onClick={() => void copyPrompt()}
-          className="kog-btn kog-agent-pill relative inline-flex h-12 cursor-pointer items-center gap-6 overflow-hidden rounded-full border border-border bg-background pr-2 pl-5 text-[15px] font-medium text-foreground shadow-pill hover:border-black/15"
+          className="kog-agent-pill relative h-12 gap-6 overflow-hidden rounded-full pr-2 pl-5 text-[15px] hover:border-ring hover:bg-background"
         >
           <span className="relative grid">
             <span
@@ -72,14 +72,14 @@ export function AgentOnboardPill({ repoRoot }: AgentOnboardPillProps) {
             {AGENT_LOGOS.map(({ src }, index) => (
               <span
                 key={src}
-                className="kog-agent-logo inline-flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-white shadow-hairline"
+                className="kog-agent-logo inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background"
                 style={{ "--i": index } as React.CSSProperties}
               >
                 <img src={src} alt="" className="h-4.5 w-4.5" />
               </span>
             ))}
           </span>
-        </button>
+        </Button>
       </Tooltip>
     </div>
   );

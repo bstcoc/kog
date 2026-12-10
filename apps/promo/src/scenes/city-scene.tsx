@@ -41,7 +41,7 @@ export function CityScene() {
         style={{ left: anchor.x, top: anchor.y, transform: "translate(-50%, calc(-100% - 22px))" }}
       >
         <div
-          className="kog-floating flex flex-col gap-2 rounded-2xl px-5 py-4"
+          className="kog-floating flex flex-col gap-2 rounded-lg px-5 py-4"
           style={{ ...pop(frame, CARD_START), transformOrigin: "bottom center" }}
         >
           <div className="flex items-center gap-4">

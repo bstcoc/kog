@@ -1,3 +1,4 @@
+import { Button } from "@kog/ui";
 import { MessageSquarePlus } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { SyntaxLine } from "./syntax-highlight";
@@ -133,16 +134,17 @@ export function DiffViewer({
                   </td>
                   <td className="w-9 select-none text-center">
                     {row.newLine !== null && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() =>
                           onSelectLineForNote(row.newLine as number)
                         }
                         aria-label={`Add Review Note on line ${row.newLine}`}
-                        className="cursor-pointer opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-primary"
+                        className="h-6 w-6 opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-transparent hover:text-primary"
                       >
                         <MessageSquarePlus className="inline h-3.5 w-3.5" />
-                      </button>
+                      </Button>
                     )}
                   </td>
                   <td className="whitespace-pre pr-6 pl-1 text-foreground">

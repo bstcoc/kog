@@ -1,4 +1,4 @@
-import { EmptyState } from "@kog/ui";
+import { Button, EmptyState } from "@kog/ui";
 import { Box } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FileHealth } from "../../lib/types";
@@ -137,19 +137,20 @@ export function CodeCityCanvas({
       />
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {layout.districts.map((d) => (
-          <button
+          <Button
             key={d.name}
-            type="button"
+            variant="outline"
+            size="sm"
             ref={(el) => {
               if (el) labelRefs.current.set(d.name, el);
               else labelRefs.current.delete(d.name);
             }}
             onClick={() => controllerRef.current?.flyToDistrict(d.name)}
             style={{ opacity: 0 }}
-            className="absolute top-0 left-0 cursor-pointer rounded-md border border-border bg-background/85 px-2 py-0.5 text-[11px] font-medium text-foreground/90 hover:border-primary/40 hover:text-primary"
+            className="absolute top-0 left-0 h-auto bg-background/85 px-2 py-0.5 text-[11px] text-foreground/90 hover:border-primary/40 hover:bg-background/85 hover:text-primary"
           >
             {d.name}
-          </button>
+          </Button>
         ))}
         {hoveredFile && <CityHoverCard ref={hoverCardRef} file={hoveredFile} />}
       </div>

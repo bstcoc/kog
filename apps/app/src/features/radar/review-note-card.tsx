@@ -1,3 +1,4 @@
+import { Button } from "@kog/ui";
 import { MessageSquare, Trash2 } from "lucide-react";
 import type { ReviewNote } from "../../lib/types";
 import { NOTE_CARD_CLASS } from "./review-note-style";
@@ -18,14 +19,15 @@ export function NoteCard({ note, onRemove }: NoteCardProps) {
           readable by your agent over MCP
         </p>
       </div>
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon"
         onClick={() => void onRemove(note.id)}
         aria-label={`Delete note ${note.id}`}
-        className="kog-btn shrink-0 cursor-pointer rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-destructive"
+        className="h-7 w-7 shrink-0 hover:text-destructive"
       >
         <Trash2 className="h-3.5 w-3.5" />
-      </button>
+      </Button>
     </div>
   );
 }

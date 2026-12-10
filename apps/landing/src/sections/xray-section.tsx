@@ -1,3 +1,4 @@
+import { Card } from "@kog/ui";
 import { lazy, Suspense } from "react";
 import { SectionHeading } from "../components/section-heading";
 import { useLandingMessages } from "../i18n/use-landing-messages";
@@ -16,7 +17,7 @@ export function XraySection() {
       <SectionHeading eyebrow="Codebase X-Ray" title={xray.title}>
         {xray.lead}
       </SectionHeading>
-      <div className="landing-reveal relative mt-14 h-[440px] overflow-hidden rounded-3xl border border-border sm:h-[540px]">
+      <div className="landing-reveal relative mt-14 h-[440px] overflow-hidden rounded-lg border border-border sm:h-[540px]">
         <Suspense fallback={null}>
           <CityCanvas />
         </Suspense>
@@ -29,11 +30,13 @@ export function XraySection() {
       </div>
       <ul className="landing-reveal m-0 mt-10 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-5">
         {xray.signals.map((signal, index) => (
-          <li key={signal.name} className="flex flex-col gap-1.5 rounded-xl border border-border bg-background p-4">
-            <span className="text-[12px] font-medium text-muted-foreground tabular-nums">0{index + 1}</span>
-            <span className="text-[14px] font-medium text-foreground">{signal.name}</span>
-            <span className="text-[13px] leading-relaxed text-muted-foreground">{signal.detail}</span>
-          </li>
+          <Card key={signal.name} asChild className="bg-background">
+            <li className="flex flex-col gap-1.5 p-4">
+              <span className="text-[12px] font-medium text-muted-foreground tabular-nums">0{index + 1}</span>
+              <span className="text-[14px] font-medium text-foreground">{signal.name}</span>
+              <span className="text-[13px] leading-relaxed text-muted-foreground">{signal.detail}</span>
+            </li>
+          </Card>
         ))}
       </ul>
       </div>

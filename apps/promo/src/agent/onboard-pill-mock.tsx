@@ -9,7 +9,7 @@ export function OnboardPillMock({ frame, start, clickAt }: { frame: number; star
   return (
     <div style={pop(frame, start)}>
       <div
-        className="inline-flex h-[72px] items-center gap-8 rounded-full border border-border bg-background pr-3 pl-8 text-[23px] font-medium text-foreground shadow-pill"
+        className="inline-flex h-[72px] items-center gap-8 rounded-full border border-border bg-background pr-3 pl-8 text-[23px] font-medium text-foreground"
         style={{ transform: `scale(${1 - press * 0.03})` }}
       >
         <span className="grid">
@@ -28,7 +28,7 @@ export function OnboardPillMock({ frame, start, clickAt }: { frame: number; star
           {AGENT_LOGOS.map(({ src }, index) => (
             <span
               key={src}
-              className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-hairline bg-background shadow-hairline"
+              className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-border bg-background"
               style={pop(frame, start + 12 + index * 5, 26)}
             >
               <Img src={src} className="h-6 w-6" />

@@ -33,7 +33,7 @@ export function RadarList({ frame }: { frame: number }) {
           return (
             <div
               key={file.path}
-              className="absolute inset-x-3 flex items-center justify-between rounded-xl px-4"
+              className="absolute inset-x-3 flex items-center justify-between rounded-lg px-4"
               style={{
                 height: ROW - 8,
                 top: mix(alphabetical, rank, sort) * ROW,

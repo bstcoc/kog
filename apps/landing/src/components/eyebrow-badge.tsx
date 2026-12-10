@@ -1,3 +1,4 @@
+import { Badge } from "@kog/ui";
 import type { ReactNode } from "react";
 
 type EyebrowBadgeProps = {
@@ -6,11 +7,5 @@ type EyebrowBadgeProps = {
 };
 
 export function EyebrowBadge({ children, className = "" }: EyebrowBadgeProps) {
-  return (
-    <span
-      className={`inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-[13px] font-medium text-primary ${className}`}
-    >
-      {children}
-    </span>
-  );
+  return <Badge className={`px-3 py-1 text-[13px] ${className}`}>{children}</Badge>;
 }

@@ -1,3 +1,4 @@
+import { Badge, Card } from "@kog/ui";
 import { Check } from "lucide-react";
 import { useLandingMessages } from "../i18n/use-landing-messages";
 import { MCP_TOOLS } from "../lib/landing-data";
@@ -5,12 +6,10 @@ import { MCP_TOOLS } from "../lib/landing-data";
 export function AgentSession() {
   const { agents } = useLandingMessages();
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-2xl border border-hairline bg-background p-4 shadow-popover sm:p-5">
+    <Card className="flex min-w-0 flex-col gap-3 bg-background p-4 sm:p-5">
       <div className="flex items-center gap-2.5">
         <span className="text-[14px] font-medium text-foreground">{agents.agentName}</span>
-        <span className="ml-auto rounded-md bg-primary/10 px-2 py-0.5 text-[12px] font-medium text-primary">
-          MCP · stdio
-        </span>
+        <Badge className="ml-auto rounded-md px-2 py-0.5 text-[12px]">MCP · stdio</Badge>
       </div>
       <p className="m-0 text-[13.5px] leading-snug text-muted-foreground">
         {agents.prompt}
@@ -24,6 +23,6 @@ export function AgentSession() {
           <span className="ml-auto hidden truncate text-[12px] text-muted-foreground sm:block">{agents.toolPurposes[index]}</span>
         </div>
       ))}
-    </div>
+    </Card>
   );
 }

@@ -16,7 +16,7 @@ export function FlagIcon({ locale, className }: FlagIconProps) {
       aria-hidden="true"
       focusable="false"
       data-flag={locale}
-      className={cn("aspect-[3/2] h-3.5 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-hairline", className)}
+      className={cn("aspect-[3/2] h-3.5 shrink-0 overflow-hidden rounded-sm ring-1 ring-border", className)}
     >
       {FLAG_SHAPES[locale].map((shape, index) =>
         shape.kind === "rect" ? (

@@ -1,3 +1,4 @@
+import { Alert, Card } from "@kog/ui";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AppLink } from "../components/app-link";
 import { EyebrowBadge } from "../components/eyebrow-badge";
@@ -48,9 +49,7 @@ export function DocsArticle({ slug }: DocsArticleProps) {
             <p className="m-0 text-[15px] leading-[1.7] text-muted-foreground">{section.body}</p>
             <DocsSectionExtras slug={slug} sectionId={section.id} />
             {section.note && (
-              <div className="rounded-xl bg-muted px-4 py-3 text-[13.5px] leading-[1.6] text-foreground">
-                {section.note}
-              </div>
+              <Alert className="leading-[1.6]">{section.note}</Alert>
             )}
           </section>
         ))}
@@ -59,30 +58,34 @@ export function DocsArticle({ slug }: DocsArticleProps) {
       <nav className="mt-20 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label={docs.navLabel}>
         <div>
           {prevItem && (
-            <AppLink
-              to={docsHref(prevItem.slug)}
-              className="kog-btn flex flex-col gap-1 rounded-xl border border-border bg-background px-4 py-3.5 no-underline hover:bg-muted"
-            >
-              <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                {docs.previous}
-              </span>
-              <span className="text-[14px] font-semibold text-foreground">{docs.titles[prevItem.slug]}</span>
-            </AppLink>
+            <Card asChild className="bg-background hover:bg-muted">
+              <AppLink
+                to={docsHref(prevItem.slug)}
+                className="kog-btn flex flex-col gap-1 px-4 py-3.5 no-underline"
+              >
+                <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  {docs.previous}
+                </span>
+                <span className="text-[14px] font-semibold text-foreground">{docs.titles[prevItem.slug]}</span>
+              </AppLink>
+            </Card>
           )}
         </div>
         <div>
           {nextItem && (
-            <AppLink
-              to={docsHref(nextItem.slug)}
-              className="kog-btn flex flex-col items-end gap-1 rounded-xl border border-border bg-background px-4 py-3.5 text-right no-underline hover:bg-muted"
-            >
-              <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
-                {docs.next}
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-              <span className="text-[14px] font-semibold text-foreground">{docs.titles[nextItem.slug]}</span>
-            </AppLink>
+            <Card asChild className="bg-background hover:bg-muted">
+              <AppLink
+                to={docsHref(nextItem.slug)}
+                className="kog-btn flex flex-col items-end gap-1 px-4 py-3.5 text-right no-underline"
+              >
+                <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
+                  {docs.next}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span className="text-[14px] font-semibold text-foreground">{docs.titles[nextItem.slug]}</span>
+              </AppLink>
+            </Card>
           )}
         </div>
       </nav>
