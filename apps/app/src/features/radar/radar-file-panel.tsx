@@ -1,5 +1,5 @@
 import { Alert, Button, Card } from "@kog/ui";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import type { FileHealth, ReviewNote, ScopeRequest } from "../../lib/types";
 import { DiffViewer, parseUnifiedDiff } from "./diff-viewer";
 import { RadarFileHeader } from "./radar-file-header";
@@ -43,6 +43,7 @@ export function RadarFilePanel({
   const {
     activeDraft,
     openDraft,
+    convertOrphanedDraft,
     consumeAutoFocus,
     updateBody,
     cancelDraft,
@@ -56,7 +57,7 @@ export function RadarFilePanel({
   );
   const activeIdx = files.findIndex((f) => f.path === activePath);
   const fileNotes = notes.filter((n) => n.path === activePath);
-  const diffLines = new Set(rows.map((r) => r.newLine));
+  const diffLines = useMemo(() => new Set(rows.map((r) => r.newLine)), [rows]);
   const looseNotes = fileNotes.filter(
     (n) => n.line === null || !diffLines.has(n.line),
   );
@@ -65,6 +66,11 @@ export function RadarFilePanel({
     activeDraft.line !== null &&
     currentDiff?.status === "ready" &&
     !diffLines.has(activeDraft.line);
+  const orphanedDraftId = orphanedLineDraft ? activeDraft.id : null;
+
+  useEffect(() => {
+    if (orphanedDraftId !== null) convertOrphanedDraft(orphanedDraftId);
+  }, [convertOrphanedDraft, orphanedDraftId]);
 
   const stepFile = useCallback(
     (delta: number) => {
@@ -120,6 +126,9 @@ export function RadarFilePanel({
 
   const showLoose =
     looseNotes.length > 0 || activeDraft?.line === null || orphanedLineDraft;
+  const orphanedLine =
+    activeDraft?.orphanedFromLine ??
+    (orphanedLineDraft ? activeDraft.line : null);
 
   return (
     <section
@@ -138,10 +147,10 @@ export function RadarFilePanel({
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-5 pb-24">
         {showLoose && (
           <div className="max-w-2xl space-y-2">
-            {orphanedLineDraft && (
+            {orphanedLine !== null && (
               <Alert role="status">
-                Line {activeDraft.line} is no longer in the diff. This note will
-                be saved on the file.
+                Line {orphanedLine} is no longer in the diff. This note will be
+                saved on the file.
               </Alert>
             )}
             {renderNotes(looseNotes, null)}

@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 type ReviewDraft = {
   id: number;
   path: string;
   line: number | null;
+  orphanedFromLine: number | null;
   body: string;
   autoFocus: boolean;
   submitting: boolean;
@@ -29,6 +30,7 @@ export function useReviewDraft(
         id,
         path: activePath,
         line,
+        orphanedFromLine: null,
         body: "",
         autoFocus: true,
         submitting: false,
@@ -36,6 +38,14 @@ export function useReviewDraft(
       };
     });
   }
+
+  const convertOrphanedDraft = useCallback((draftId: number) => {
+    setDraft((prev) =>
+      prev?.id === draftId && prev.line !== null
+        ? { ...prev, orphanedFromLine: prev.line, line: null }
+        : prev,
+    );
+  }, []);
 
   function consumeAutoFocus(draftId: number) {
     setDraft((prev) =>
@@ -81,6 +91,7 @@ export function useReviewDraft(
   return {
     activeDraft,
     openDraft,
+    convertOrphanedDraft,
     consumeAutoFocus,
     updateBody,
     cancelDraft,
