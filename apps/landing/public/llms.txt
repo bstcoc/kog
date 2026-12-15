@@ -1,53 +1,58 @@
 # KOG
 
-> Local, deterministic codebase risk and health scanner packaged as a single Rust binary with an embedded web UI and a built-in MCP stdio server. Scans any git repository in milliseconds with zero LLM calls, zero cloud dependencies, zero telemetry, and zero writes to the repository. Code and repository metadata never leave the machine; the only outbound request is an optional GitHub Releases update check (`KOG_NO_UPDATE_CHECK=1` disables it).
+> Local, deterministic codebase risk and health scanner packaged as a single Rust binary with an embedded web UI and a built-in MCP stdio server. Scans any git repository in milliseconds with zero LLM calls, zero cloud dependencies, zero telemetry, and zero writes to the scanned repository (a temporary UI/MCP bridge session file is kept in a user-private temp directory outside it). Code and repository metadata never leave the machine. Outbound requests go only to GitHub Releases: an automatic background update check while the UI runs (`KOG_NO_UPDATE_CHECK=1` disables it), and release downloads only when the user explicitly runs `kog update` or clicks Update.
 
 ## Core Model
 
-- **Risk Score**: Deterministic `0..=100` composite score per file derived from five Risk Signals, paired with exact human-readable reasons.
+- **Risk Score**: Deterministic `0..=100` composite score per file derived from five Risk Signals, paired with available human-readable reasons.
 - **Risk Tier**: Severity bucket for triage — `high` (`>= 60`), `medium` (`30..=59`), `low` (`< 30`).
-- **Diff Scope**: Active git comparison target — `working` (staged + unstaged changes when dirty) or `branch` (current branch vs default branch).
-- **Hotspot**: File with both high 90-day git churn and high size or indentation depth.
+- **Diff Scope**: Active git comparison target — `working` (staged, unstaged, and untracked changes against `HEAD`) or `branch` (current branch vs its merge base with the default branch). Requested `auto` resolves to `working` when dirty, else `branch`, else `none`; requested `branch` resolves to `none` without a merge base.
+- **Hotspot**: Surface-specific. X-Ray Hotspots list: Risk Score `>= 30`, or churn `>= 2` and LOC `>= 120`, sorted by Risk Score, capped at 30. Home: top 4 ranked files. MCP `kog_xray`: full risk-ranked snapshot truncated to `limit`.
 - **District**: Directory grouping (up to two path segments, e.g. `crates/kog-core`) rendered as a city block in 3D Code City.
-- **Review State**: Per-file reviewed toggle tracked in Review Radar.
-- **Review Note**: File-level or line-level comment left by a human reviewer in Review Radar, bridged live to connected AI agents via MCP.
+- **Review State**: Per-file reviewed flag, keyed by path; persists across Diff Scope switches and rescans in the running server's memory, lost on restart.
+- **Review Note**: File-level or line-level comment left by a human reviewer in Review Radar, held in the running server's memory (lost on restart) and bridged live to connected AI agents via MCP.
 
 ## Five Risk Signals
 
 Language-agnostic (no AST parser required); works across TypeScript, Rust, Go, Python, Swift, and mixed monorepos.
 
-1. **Git Churn** (up to 25 pts): Commits touching the file over the last 90 days (configurable via `.kog.toml`).
-2. **Size & Indentation** (up to 20 pts): Non-empty LOC and max indentation depth (with average indentation depth also reported).
-3. **Diff Magnitude** (up to 25 pts): Lines added and deleted in the active Diff Scope, plus rewrite ratio (`>= 60%` of file changed).
-4. **Test Pairing** (up to 15 pts): Presence of a sibling or mirror test file and whether the active diff updated it.
+1. **Git Churn** (up to 25 pts): Commits touching the file over the churn window (default 90 days, configurable via `.kog.toml`; reason strings currently always say "in 90d"). `>= 15`: 25, `>= 8`: 18, `>= 4`: 10, `>= 2`: 4.
+2. **Size & Indentation** (up to 20 pts): Non-empty LOC (blank lines excluded) and max indentation depth; average indentation depth is measured and reported but not scored. LOC `>= 500`: 12, `>= 250`: 7, `>= 120`: 3 (no reason emitted); max indent `>= 8`: 8, `>= 5`: 4.
+3. **Diff Magnitude** (up to 25 pts): Changed lines in the active Diff Scope: `>= 200`: 20, `>= 80`: 13, `>= 25`: 6, `>= 1`: 2 (no reason emitted). Rewrite bonus +5 when the file is modified (not added/deleted), LOC `> 0`, changed lines `>= 20`, and changed/LOC `>= 60%`.
+4. **Test Pairing** (up to 15 pts): Only for recognized source extensions (`rs`, `ts`, `tsx`, `js`, `jsx`, `mjs`, `cjs`, `py`, `go`, `swift`, `kt`, `kts`, `java`, `rb`, `php`, `c`, `cc`, `cpp`, `cxx`, `h`, `hpp`, `cs`, `ex`, `exs`, `scala`, `dart`, `zig`, `lua`, `sh`, `bash`, `zsh`) that are not tests. Tests: path segment `test`/`tests`/`__tests__`/`spec`/`specs`, `.test.`/`.spec.` in name, `_test`/`_spec` suffix, `test_` prefix, or `Test`/`Tests`/`Spec` stem suffix. Pairing checks siblings first (`name.test.ext`, `name.spec.ext`, `name_test.ext`, `test_name.ext`, `__tests__/name.{test,spec}.ext`), then falls back to any repository test with a matching lowercase stem. Changed without paired test: 15; paired test not in diff: 12; unchanged with no paired test and churn `>= 4` or LOC `>= 120`: 6; deleted: 0.
 5. **Sensitive Zones** (up to 20 pts): Configurable path patterns (`auth`, `security`, `migration`, `schema`, `payment`, `billing`, `.github/workflows`, `cargo.toml`, `package.json`, `dockerfile`, `docker-compose`, `.env`, `crypto`, `secret`, `rbac`, `iam`).
 
 ## Review Radar
 
 Diff-focused view that ranks every file in the active Diff Scope by Risk Score so reviewers inspect the highest-risk edits first.
 
-- Auto-selects `working` Diff Scope when the working tree is dirty, otherwise `branch` against the default branch.
-- Master-detail layout with syntax-highlighted unified diffs and exact Risk Signal reasons.
+- Auto-selects `working` Diff Scope when the working tree is dirty, otherwise `branch` against the default branch's merge base, otherwise `none`.
+- Master-detail layout with syntax-highlighted unified diffs and available Risk Signal reasons.
 - Keyboard workflow: `J` / `K` to move across ranked files, `R` to toggle Review State.
-- Inline and file-level Review Notes pulled live by MCP-connected agents.
+- Line notes on added or context lines (new-side line numbers) and file-level notes (the only option for deletions), pulled live by MCP-connected agents.
+- Two contributions add points without a reason: +3 for 120–249 LOC and +2 for diffs of 1–24 lines.
 
 ## Codebase X-Ray
 
-Repository-wide health view mapping every file into an interactive 3D Code City (`Three.js` `InstancedMesh`), paired with Home, a ranked Hotspots list, and Command Palette (`Cmd+K`).
+Repository-wide health view mapping every scanned file into an interactive 3D Code City (`Three.js` `InstancedMesh`), paired with Home, a ranked Hotspots list, and Command Palette (`Cmd+K` / `Ctrl+K`: navigation, Diff Scope, rescan, and up to 14 matching files; Districts are selected via the District filter).
+
+Scanned files: non-ignored text files under the root, including eligible untracked files; `.gitignore`, `scan.ignore`, and detected binary files excluded; text metrics read at most 4 MiB per file; files deleted in the active Diff Scope appear with zero size. Without the `git` executable, churn and Diff Scope are unavailable and scoring falls back to size, indentation, Test Pairing, and Sensitive Zones.
 
 - **Districts**: Directories (up to two path segments).
-- **Footprint**: File size (non-empty LOC).
-- **Height**: 90-day git churn.
-- **Color**: Risk Tier (`low` -> `medium` -> `high`) with active diff roof highlight.
+- **Footprint**: File size (non-empty LOC), square-root scaled and clamped.
+- **Height**: Logarithmic git churn plus a Risk Score term, capped.
+- **Color**: Continuous Risk Score ramp (`low` -> `medium` -> `high`) with active diff roof highlight.
 
 ## MCP Server
 
-`kog mcp [root]` exposes four deterministic tools over MCP `stdio` and bridges live Review Notes and Review State from any running local `kog` server. Supported clients: Claude Code, Cursor, ChatGPT, Antigravity.
+`kog mcp [root]` exposes four deterministic tools over MCP `stdio`. Works with any stdio MCP client, e.g. Claude Code, Cursor, Codex, Antigravity; the UI's onboarding button copies a setup prompt rather than editing client configuration. The three analysis tools rescan the repository on every call (no cache), while `kog_review_notes` reads or mutates notes without rescanning; `kog_xray` always uses `auto` scope, so scores can differ from a cached UI snapshot or a different UI Diff Scope.
+
+Live bridge: a running `kog` UI registers its port in a session file keyed by the canonical root (user-private temp directory, `0700` on Unix). `kog mcp` for the same canonical root reads Review State and lists, deletes, or clears Review Notes through it; otherwise it uses its own in-process store, invisible to the UI.
 
 - `kog_diff_radar`: Active Diff Scope ranked by Risk Score, Risk Tier, reasons, signals, and Review State. Params: `scope` (`"auto" | "working" | "branch"`), `limit` (`1..=200`).
-- `kog_xray`: Top repository Hotspots ranked by Risk Score. Params: `dir` (directory prefix), `signal` (`"churn" | "size" | "indent" | "sensitive" | "untested"`), `limit` (`1..=200`).
+- `kog_xray`: Risk-ranked repository snapshot. Params: `dir` (directory prefix), `signal` (`"churn"` filters to churned files and sorts by churn; `"size"` / `"indent"` reorder by LOC / max indentation; `"sensitive"` / `"untested"` filter), `limit` (`1..=200`, default 30).
 - `kog_file_health`: Full Risk Signal breakdown, Risk Score, Risk Tier, Review State, Review Notes, and unified diff for one file. Params: `path` (required, repo-relative), `scope` (`"auto" | "working" | "branch"`).
-- `kog_review_notes`: Read, delete, or clear human Review Notes left in Review Radar. Params: `action` (`"list" | "delete" | "clear"`, default `"list"`), `path` (optional filter), `id` (required for `"delete"`).
+- `kog_review_notes`: List, delete, or clear human Review Notes left in Review Radar. Params: `action` (`"list" | "delete" | "clear"`, default `"list"`), `path` (optional filter for list/clear; `clear` without `path` removes all notes), `id` (required for `"delete"`).
 
 MCP client configuration:
 
@@ -71,7 +76,7 @@ curl -fsSL https://raw.githubusercontent.com/bstcoc/kog/main/install.sh | sh
 kog
 ```
 
-Installs to `~/.local/bin` by default (override with `KOG_INSTALL_DIR`).
+Installs to `~/.local/bin` by default (override with `KOG_INSTALL_DIR`). Pin a release with `KOG_VERSION=vX.Y.Z` (tag with `v` prefix). If the installer reports the directory is not on `PATH`, add it to your shell profile.
 
 Build from source (requires Bun and Rust `stable`):
 
@@ -84,11 +89,11 @@ cargo install --path crates/kog-cli
 
 Commands:
 
-- `kog` — scan `.`, bind `127.0.0.1:0`, open browser.
-- `kog <path> --no-open` — scan `<path>` and print loopback URL without opening browser.
+- `kog` — serve `.` on `127.0.0.1:0` and open browser; the scan runs on the first snapshot request and is cached per scope until Rescan (`refresh=1`).
+- `kog <path> --no-open` — serve `<path>` and print the loopback URL without opening a browser; scanning is deferred until the first snapshot request.
 - `kog <path> --port <u16>` — bind a specific loopback port.
 - `kog mcp [path]` — start the MCP `stdio` server for `[path]` (default `.`).
-- `kog update` — download the latest GitHub Release for this platform, verify its SHA-256, and replace the binary in place.
+- `kog update` — explicitly download the latest GitHub Release for this platform, verify its SHA-256, and replace the binary in place. It does not restart running servers. In the UI, Update installs then offers Restart KOG (same port, page reloads automatically). Restarting creates a fresh in-memory store: Review Notes and Review State are lost.
 
 ## Configuration (.kog.toml)
 
@@ -105,7 +110,7 @@ replace = false
 ```
 
 - `scan.churn_days`: Lookback window in days (default `90`, minimum `1`).
-- `scan.ignore`: Additional path prefixes to skip.
+- `scan.ignore`: Additional paths to skip, matched as a path prefix or any nested directory segment.
 - `sensitive_zones.patterns`: Extra path substrings flagged as Sensitive Zones.
 - `sensitive_zones.replace`: When `true`, replaces default patterns instead of appending (default `false`).
 

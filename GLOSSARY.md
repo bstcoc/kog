@@ -11,7 +11,7 @@ An individual, deterministic measurement computed for a file — such as git chu
 _Avoid_: Heuristic, indicator, metric flag
 
 **Risk Score**:
-A normalised composite value derived transparently from a file's Risk Signals, accompanied by the exact reasons that contributed to it.
+A normalised composite value derived transparently from a file's Risk Signals, accompanied by the available reasons that contributed to it.
 _Avoid_: Danger level, priority score, grade
 
 **Risk Tier**:
@@ -19,7 +19,11 @@ The human-readable severity bucket assigned to a Risk Score (`high`, `medium`, `
 _Avoid_: Severity, criticality, urgency
 
 **Hotspot**:
-A file exhibiting both high git churn and high size or complexity, indicating a recurring source of friction or defects.
+A file exhibiting high risk or recurring friction, indicating a likely source of defects. Each surface selects Hotspots differently:
+- **Codebase X-Ray** Hotspots list: files with a Risk Score `>= 30`, or with git churn `>= 2` and LOC `>= 120`, sorted by Risk Score and capped at 30.
+- **Home**: the top 4 files of the risk-ranked snapshot.
+- **MCP `kog_xray`**: the full snapshot ranked by Risk Score by default (optionally filtered by directory or filtered/reordered by Risk Signal: `churn`, `size`, `indent`, `sensitive`, `untested`), truncated to `limit`.
+
 _Avoid_: Problem file, red zone, debt file
 
 **Sensitive Zone**:
@@ -33,7 +37,7 @@ _Avoid_: Test coverage, test link
 ### Views & Review Workflow
 
 **Codebase X-Ray**:
-The repository-wide health view that maps every directory and file by size, git churn, and Risk Score so Hotspots stand out immediately.
+The repository-wide health view that maps every scanned directory and file by size, git churn, and Risk Score so Hotspots stand out immediately. Scanned files are the non-ignored text files under the root (tracked and eligible untracked files; `.gitignore`, `.kog.toml` `scan.ignore`, and detected binary files are excluded), plus files deleted in the active Diff Scope.
 _Avoid_: Repo map, overview, full graph
 
 **District**:
@@ -45,11 +49,11 @@ The diff-focused view that ranks files changed in the active Diff Scope by Risk 
 _Avoid_: Diff view, PR viewer, change list
 
 **Diff Scope**:
-The git comparison target currently being inspected — either the local working tree (`staged + unstaged`) or the current branch against the default branch.
+The git comparison target currently being inspected — either the local working tree (`working`: staged, unstaged, and untracked changes against `HEAD`) or the current branch against its merge base with the default branch (`branch`). The requested scope (`auto`, `working`, `branch`) can differ from the resolved scope: `auto` picks `working` when the tree is dirty, otherwise `branch`, and resolves to `none` when neither applies (for example on the default branch with a clean tree); a requested `branch` also resolves to `none` when no merge base is found.
 _Avoid_: Git range, diff mode, changeset
 
 **Review State**:
-Whether a file in the current Review Radar has been marked as reviewed by the user.
+Whether a file has been marked as reviewed by the user. Review State is keyed by repository-relative path only, so it persists across Diff Scope switches and rescans for the lifetime of the `kog` server process, and is lost when the server restarts.
 _Avoid_: Checked, approved, seen
 
 **Review Note**:

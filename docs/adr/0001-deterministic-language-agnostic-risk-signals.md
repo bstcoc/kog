@@ -16,3 +16,4 @@ KOG v0 parsed TypeScript with `tree-sitter` and maintained ~2,000 lines of custo
 
 - KOG v2 works out of the box on TypeScript, Rust, Go, Python, Swift, and mixed monorepos without per-language extractors.
 - v2 intentionally does not compute import-level transitive blast radius; if dependency-edge analysis is ever reintroduced, it will be an optional additive signal rather than the core requirement.
+- Known limits of the current implementation: the churn window is configurable (`scan.churn_days`), but generated reasons still read "in 90d"; Test Pairing is filename-based only (sibling candidates first, then any test file in the repository with a matching stem), so it can miss tests that use other naming and can pair same-named sources in different directories with one test.
