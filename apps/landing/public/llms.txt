@@ -4,7 +4,7 @@
 
 ## Core Model
 
-- **Risk Score**: Deterministic `0..=100` composite score per file derived from five Risk Signals, paired with exact human-readable reasons.
+- **Risk Score**: Deterministic `0..=100` composite score per file derived from five Risk Signals, paired with available human-readable reasons.
 - **Risk Tier**: Severity bucket for triage — `high` (`>= 60`), `medium` (`30..=59`), `low` (`< 30`).
 - **Diff Scope**: Active git comparison target — `working` (staged, unstaged, and untracked changes against `HEAD`) or `branch` (current branch vs its merge base with the default branch). Requested `auto` resolves to `working` when dirty, else `branch`, else `none`; requested `branch` resolves to `none` without a merge base.
 - **Hotspot**: Surface-specific. X-Ray Hotspots list: Risk Score `>= 30`, or churn `>= 2` and LOC `>= 120`, sorted by Risk Score, capped at 30. Home: top 4 ranked files. MCP `kog_xray`: full risk-ranked snapshot truncated to `limit`.
@@ -27,7 +27,7 @@ Language-agnostic (no AST parser required); works across TypeScript, Rust, Go, P
 Diff-focused view that ranks every file in the active Diff Scope by Risk Score so reviewers inspect the highest-risk edits first.
 
 - Auto-selects `working` Diff Scope when the working tree is dirty, otherwise `branch` against the default branch's merge base, otherwise `none`.
-- Master-detail layout with syntax-highlighted unified diffs and exact Risk Signal reasons.
+- Master-detail layout with syntax-highlighted unified diffs and available Risk Signal reasons.
 - Keyboard workflow: `J` / `K` to move across ranked files, `R` to toggle Review State.
 - Line notes on added or context lines (new-side line numbers) and file-level notes (the only option for deletions), pulled live by MCP-connected agents.
 - Two contributions add points without a reason: +3 for 120–249 LOC and +2 for diffs of 1–24 lines.

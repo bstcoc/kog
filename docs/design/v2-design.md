@@ -120,7 +120,7 @@ kog/
 
 - **`kog [ROOT] [--no-open] [--port <u16>]`**: binds an HTTP server on `127.0.0.1:<port>` (loopback only; default `0` = OS-assigned port), prints the URL, and opens the default browser unless `--no-open` is passed. The repository is scanned lazily: the first `GET /api/snapshot` request for a scope triggers the scan. Never writes files into the scanned project; it registers a temporary bridge session file outside the project (see below).
 - **`kog mcp [ROOT]`**: starts an MCP server over `stdio` exposing 4 tools. The three analysis tools (`kog_diff_radar`, `kog_xray`, `kog_file_health`) rescan the repository on every call (no snapshot cache); `kog_review_notes` reads or mutates notes without rescanning:
-  1. `kog_diff_radar(scope?, limit?)` — changed files in the resolved Diff Scope ranked by Risk Score with exact reasons and Review State.
+  1. `kog_diff_radar(scope?, limit?)` — changed files in the resolved Diff Scope ranked by Risk Score with available reasons and Review State.
   2. `kog_xray(dir?, signal?, limit?)` — the full risk-ranked snapshot, always scanned with `auto` scope, filtered by directory prefix. `signal`: `churn` keeps files with churn `> 0` and sorts by churn; `size` / `indent` keep all files and reorder by LOC / max indentation; `sensitive` / `untested` keep only matching files in risk order.
   3. `kog_file_health(path, scope?)` — full signal breakdown, Review State, Review Notes, and unified diff for one file.
   4. `kog_review_notes(action?, path?, id?)` — `list` (optionally by path), `delete` one note by `id`, or `clear` all notes (optionally only those for `path`).

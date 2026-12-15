@@ -65,7 +65,7 @@ export const docsEn: DocsMessages = {
     "Continuous Risk Score color ramp (low, medium, high) with a highlighted roof on files changed in the active Diff Scope.",
   ],
   mcpToolDescriptions: [
-    "Returns changed files in the active Diff Scope ranked by Risk Score, Risk Tier, exact reasons, signals, and Review State.",
+    "Returns changed files in the active Diff Scope ranked by Risk Score, Risk Tier, available reasons, signals, and Review State.",
     "Returns the risk-ranked repository snapshot (always scanned with auto scope), filtered by directory prefix. signal: churn keeps churned files and sorts by churn; size and indent reorder by LOC or max indentation; sensitive and untested filter.",
     "Returns the full Risk Signal breakdown, Risk Score, Risk Tier, Review State, Review Notes, and unified diff for one file.",
     "Lists notes (optionally for one path), deletes one note by ID, or clears notes (all, or only for a path), bridged live from a running kog UI for the same repository.",

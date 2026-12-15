@@ -86,7 +86,7 @@ Works with any stdio MCP client, such as **Claude Code**, **Cursor**, **Codex**,
 
 | Tool | Purpose |
 | --- | --- |
-| `kog_diff_radar` | Active Diff Scope ranked by Risk Score with Risk Tier, exact reasons, and Review State |
+| `kog_diff_radar` | Active Diff Scope ranked by Risk Score with Risk Tier, available reasons, and Review State |
 | `kog_xray` | Risk-ranked repository snapshot (always `auto` scope), filterable by directory prefix; `signal` = `churn` (filter + sort), `size` / `indent` (reorder), `sensitive` / `untested` (filter) |
 | `kog_file_health` | Full Risk Signal breakdown, Review Notes, and unified diff for one file |
 | `kog_review_notes` | List (optionally by path), delete by ID, or clear (all, or by path) human Review Notes |

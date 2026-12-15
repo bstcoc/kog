@@ -23,6 +23,7 @@ A file exhibiting high risk or recurring friction, indicating a likely source of
 - **Codebase X-Ray** Hotspots list: files with a Risk Score `>= 30`, or with git churn `>= 2` and LOC `>= 120`, sorted by Risk Score and capped at 30.
 - **Home**: the top 4 files of the risk-ranked snapshot.
 - **MCP `kog_xray`**: the full snapshot ranked by Risk Score by default (optionally filtered by directory or filtered/reordered by Risk Signal: `churn`, `size`, `indent`, `sensitive`, `untested`), truncated to `limit`.
+
 _Avoid_: Problem file, red zone, debt file
 
 **Sensitive Zone**:
