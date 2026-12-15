@@ -31,9 +31,11 @@ export function fetchSnapshot(
 export async function fetchFileDiff(
   path: string,
   scope: ScopeRequest,
+  signal: AbortSignal,
 ): Promise<string> {
   const res = await requestJson<{ path: string; diff: string }>(
     `/api/diff?path=${encodeURIComponent(path)}&scope=${encodeURIComponent(scope)}`,
+    { signal },
   );
   return res.diff;
 }

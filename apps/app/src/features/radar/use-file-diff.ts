@@ -18,16 +18,17 @@ export function useFileDiff(
   const current = diffState?.key === diffKey ? diffState : null;
 
   useEffect(() => {
-    let cancelled = false;
-    fetchFileDiff(activePath, scope)
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetchFileDiff(activePath, scope, signal)
       .then((text) => {
-        if (!cancelled) setDiffState({ key: diffKey, status: "ready", text });
+        if (!signal.aborted) setDiffState({ key: diffKey, status: "ready", text });
       })
       .catch(() => {
-        if (!cancelled) setDiffState({ key: diffKey, status: "error" });
+        if (!signal.aborted) setDiffState({ key: diffKey, status: "error" });
       });
     return () => {
-      cancelled = true;
+      controller.abort();
       setDiffState(null);
     };
   }, [activePath, diffKey, scope]);

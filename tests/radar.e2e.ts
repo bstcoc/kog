@@ -89,3 +89,28 @@ test("Review Radar reloads the open diff after a rescan and clears lines during 
   await screen.getByRole("button", { name: "Retry" }).tap();
   await expect(panel).toContainText("No diff hunks");
 });
+
+test("Review Radar saves a draft on the file when its line disappears", async ({
+  app,
+  browser,
+  screen,
+}) => {
+  let diff = "@@ -0,0 +1 @@\n+beforeEdit\n";
+  await browser.route({ method: "GET", url: /\/api\/diff\?.*session\.ts/ }, (route) =>
+    route.fulfill({ json: { path: "src/auth/session.ts", diff } }),
+  );
+  await app.open("/");
+  await screen.getByRole("button", { name: "Review changes" }).tap();
+  await screen.getByRole("button", { name: /session\.ts/ }).tap();
+  await screen.getByLabel("Add Review Note on line 1").tap();
+  const input = screen.getByLabel("New Review Note");
+  await input.fill("Keep this draft");
+  diff = "";
+  await screen.getByRole("button", { name: "Rescan repository" }).tap();
+  const panel = screen.getByRole("region", { name: "File review" });
+  await expect(panel).toContainText("Line 1 is no longer in the diff");
+  await expect(input).toHaveValue("Keep this draft");
+  await screen.getByRole("button", { name: "Add Note" }).tap();
+  await expect(panel).toContainText("Keep this draft");
+  await expect(panel).toContainText("File · Review Note");
+});

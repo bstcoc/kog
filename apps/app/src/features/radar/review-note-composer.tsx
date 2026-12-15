@@ -34,6 +34,10 @@ export function NoteComposer({
     onAutoFocusConsumed?.();
   }, [autoFocus, onAutoFocusConsumed]);
 
+  useEffect(() => {
+    if (!submitting && submitError) inputRef.current?.focus();
+  }, [submitting, submitError]);
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const trimmed = body.trim();
@@ -62,6 +66,7 @@ export function NoteComposer({
           />
           <div className="flex items-center justify-between gap-2">
             <p
+              role={submitError ? "alert" : undefined}
               className={`text-xs ${submitError ? "text-destructive" : "text-muted-foreground"}`}
             >
               {submitError ?? "Readable by your agent over MCP"}

@@ -80,7 +80,6 @@ export function RadarFilePanel({
     const showComposer =
       activeDraft !== null &&
       (activeDraft.line === line || (line === null && orphanedLineDraft));
-    const composerLine = showComposer ? activeDraft.line : line;
     return (
       <>
         {items.map((note) => (
@@ -88,7 +87,7 @@ export function RadarFilePanel({
         ))}
         {showComposer && (
           <NoteComposer
-            line={composerLine}
+            line={line}
             body={activeDraft.body}
             autoFocus={activeDraft.autoFocus}
             submitting={activeDraft.submitting}
@@ -96,7 +95,7 @@ export function RadarFilePanel({
             onAutoFocusConsumed={() => consumeAutoFocus(activeDraft.id)}
             onBodyChange={(body) => updateBody(activeDraft.id, body)}
             onSubmit={(body) =>
-              submitDraft(activeDraft.id, activeDraft.path, composerLine, body)
+              submitDraft(activeDraft.id, activeDraft.path, line, body)
             }
             onCancel={() => cancelDraft(activeDraft.id)}
           />
@@ -139,6 +138,12 @@ export function RadarFilePanel({
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-5 pb-24">
         {showLoose && (
           <div className="max-w-2xl space-y-2">
+            {orphanedLineDraft && (
+              <Alert role="status">
+                Line {activeDraft.line} is no longer in the diff. This note will
+                be saved on the file.
+              </Alert>
+            )}
             {renderNotes(looseNotes, null)}
           </div>
         )}
