@@ -11,6 +11,7 @@ import { RadarList } from "./radar-list";
 
 type RadarViewProps = {
   files: FileHealth[];
+  snapshotRevision: number;
   scope: ScopeRequest;
   activeScope: DiffScope;
   selectedPath: string | null;
@@ -25,6 +26,7 @@ type RadarViewProps = {
 
 export function RadarView({
   files,
+  snapshotRevision,
   scope,
   activeScope,
   selectedPath,
@@ -72,6 +74,7 @@ export function RadarView({
         onSelectFile={onSelectPath}
       />
       <RadarFilePanel
+        snapshotRevision={snapshotRevision}
         files={changedFiles}
         activeFile={activeFile}
         scope={scope}

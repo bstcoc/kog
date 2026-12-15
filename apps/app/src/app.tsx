@@ -103,6 +103,7 @@ export function App() {
             />
           ) : section === "radar" ? (
             <RadarView
+              snapshotRevision={data.snapshotRevision}
               files={files}
               scope={scope}
               activeScope={activeScope}
