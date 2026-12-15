@@ -127,6 +127,7 @@ fn computes_transparent_risk_score_and_tiers() {
         lines_added: 120,
         lines_deleted: 100,
         has_paired_test: true,
+        paired_test_path: Some("example.test.ts".into()),
         test_touched_in_diff: false,
         sensitive_zones: vec!["auth".into(), "security".into()],
     };
@@ -148,6 +149,7 @@ fn computes_transparent_risk_score_and_tiers() {
         lines_added: 5,
         lines_deleted: 2,
         has_paired_test: true,
+        paired_test_path: Some("example.test.ts".into()),
         test_touched_in_diff: true,
         sensitive_zones: vec![],
     };
@@ -203,4 +205,21 @@ fn snapshot_serializes_cleanly_to_json() {
     let json = serde_json::to_string(&snap).expect("serialize snapshot");
     let decoded: Snapshot = serde_json::from_str(&json).expect("deserialize snapshot");
     assert_eq!(decoded, snap);
+}
+
+#[test]
+fn paired_test_path_is_optional_in_snapshot_json() {
+    let signals = RiskSignals::default();
+    let mut json = serde_json::to_value(&signals).unwrap();
+    assert!(json.get("paired_test_path").is_none());
+    assert_eq!(
+        serde_json::from_value::<RiskSignals>(json.clone()).unwrap(),
+        signals
+    );
+    json["paired_test_path"] = "tests/auth.test.ts".into();
+    let matched: RiskSignals = serde_json::from_value(json).unwrap();
+    assert_eq!(
+        matched.paired_test_path.as_deref(),
+        Some("tests/auth.test.ts")
+    );
 }

@@ -80,7 +80,22 @@ pub fn scan_repo(root: &Path, scope_req: ScopeRequest) -> Result<Snapshot, KogEr
     }
     all_paths.sort();
 
-    let pairing_index = TestPairingIndex::build(&all_paths);
+    let repo_for = |path: &str| {
+        path.match_indices('/')
+            .find_map(|(end, _)| git_ctx.nested_repos.get(&path[..end]))
+            .map_or("", String::as_str)
+    };
+    let mut indexes: HashMap<&str, TestPairingIndex> = HashMap::new();
+    for path in &all_paths {
+        if git_ctx
+            .diff_files
+            .get(path)
+            .is_some_and(|stat| stat.status == DiffStatus::Deleted)
+        {
+            continue;
+        }
+        indexes.entry(repo_for(path)).or_default().insert(path);
+    }
     let sensitive_matcher = SensitiveZoneMatcher::new(&config.sensitive_zones);
     let changed_paths: HashSet<&str> = git_ctx.diff_files.keys().map(String::as_str).collect();
 
@@ -98,7 +113,9 @@ pub fn scan_repo(root: &Path, scope_req: ScopeRequest) -> Result<Snapshot, KogEr
                 metrics_map.get(rel_path).copied().unwrap_or_default()
             };
 
-            let paired_test = pairing_index.find(rel_path);
+            let paired_test = indexes
+                .get(repo_for(rel_path))
+                .and_then(|index| index.find(rel_path));
             let has_paired_test = paired_test.is_some();
             let test_touched_in_diff = paired_test
                 .as_deref()
@@ -115,6 +132,7 @@ pub fn scan_repo(root: &Path, scope_req: ScopeRequest) -> Result<Snapshot, KogEr
                 lines_added,
                 lines_deleted,
                 has_paired_test,
+                paired_test_path: paired_test,
                 test_touched_in_diff,
                 sensitive_zones,
             };

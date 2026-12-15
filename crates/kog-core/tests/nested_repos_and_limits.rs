@@ -174,3 +174,26 @@ fn ignores_broken_nested_git_directories() {
     let snap = scan_repo(root, ScopeRequest::Auto).expect("scan");
     assert!(!snap.git_available);
 }
+
+#[test]
+fn pairs_same_stem_only_in_the_owning_nested_repository() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    for repo in ["group/a", "group/b"] {
+        init_committed_repo(&root.join(repo), "src/auth.ts", 1);
+        fs::write(root.join(repo).join("src/auth.ts"), "export const v = 2;").unwrap();
+    }
+    fs::create_dir(root.join("group/b/tests")).unwrap();
+    let test = "group/b/tests/auth.test.ts";
+    fs::write(root.join(test), "check(2);").unwrap();
+    let snap = scan_repo(root, ScopeRequest::Working).unwrap();
+    let signals = |path: &str| &snap.files.iter().find(|f| f.path == path).unwrap().signals;
+    let a = signals("group/a/src/auth.ts");
+    assert_eq!(a.paired_test_path, None);
+    assert!(!a.has_paired_test);
+    assert!(!a.test_touched_in_diff);
+    let b = signals("group/b/src/auth.ts");
+    assert_eq!(b.paired_test_path.as_deref(), Some(test));
+    assert!(b.has_paired_test);
+    assert!(b.test_touched_in_diff);
+}

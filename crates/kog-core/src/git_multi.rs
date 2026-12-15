@@ -102,6 +102,7 @@ fn merge_nested_context(mut merged: GitContext, (rel, ctx): (String, GitContext)
     merged.default_branch = merged.default_branch.or(ctx.default_branch);
     merged.churn.extend(prefix_keys(&rel, ctx.churn));
     merged.diff_files.extend(prefix_keys(&rel, ctx.diff_files));
+    merged.nested_repos.insert(rel);
     merged
 }
 

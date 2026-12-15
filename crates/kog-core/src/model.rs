@@ -56,6 +56,8 @@ pub struct RiskSignals {
     pub lines_added: usize,
     pub lines_deleted: usize,
     pub has_paired_test: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub paired_test_path: Option<String>,
     pub test_touched_in_diff: bool,
     pub sensitive_zones: Vec<String>,
 }
