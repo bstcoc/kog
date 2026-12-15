@@ -43,70 +43,124 @@ impl Drop for SessionRegistration {
     }
 }
 
+#[derive(Clone, Copy, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BridgeStatus {
+    Connected,
+    NoActiveSession,
+    Unreachable,
+    InvalidResponse,
+}
+
+impl BridgeStatus {
+    pub fn source(self) -> &'static str {
+        match self {
+            Self::Connected => "ui_bridge",
+            _ => "local_store",
+        }
+    }
+}
+
+impl From<std::io::Error> for BridgeStatus {
+    fn from(error: std::io::Error) -> Self {
+        match error.kind() {
+            std::io::ErrorKind::InvalidData => Self::InvalidResponse,
+            _ => Self::Unreachable,
+        }
+    }
+}
+
+fn bridged<T>(
+    root: &Path,
+    remote: impl FnOnce(u16) -> Result<T, BridgeStatus>,
+    fallback: impl FnOnce() -> T,
+) -> (T, BridgeStatus) {
+    match active_session_port(root).and_then(remote) {
+        Ok(value) => (value, BridgeStatus::Connected),
+        Err(status) => (fallback(), status),
+    }
+}
+
+fn notes_target(path: Option<&str>) -> String {
+    match path {
+        Some(path) => format!("/api/review/notes?path={}", percent_encode(path)),
+        None => "/api/review/notes".to_string(),
+    }
+}
+
 pub fn list_notes_bridged(
     root: &Path,
     local: &ReviewStore,
-    path_filter: Option<&str>,
-) -> Vec<ReviewNote> {
-    if let Some(port) = active_session_port(root) {
-        let target = match path_filter {
-            Some(path) => format!("/api/review/notes?path={}", percent_encode(path)),
-            None => "/api/review/notes".to_string(),
-        };
-        if let Some(body) = http_request(port, "GET", &target) {
-            if let Ok(notes) = serde_json::from_str::<Vec<ReviewNote>>(&body) {
-                return notes;
-            }
-        }
-    }
-    local.list_notes(path_filter)
+    path: Option<&str>,
+) -> (Vec<ReviewNote>, BridgeStatus) {
+    bridged(
+        root,
+        |port| http_request(port, "GET", &notes_target(path)),
+        || local.list_notes(path),
+    )
 }
 
-pub fn list_states_bridged(root: &Path, local: &ReviewStore) -> Vec<ReviewState> {
-    if let Some(port) = active_session_port(root) {
-        if let Some(body) = http_request(port, "GET", "/api/review/state") {
-            if let Ok(states) = serde_json::from_str::<Vec<ReviewState>>(&body) {
-                return states;
-            }
-        }
-    }
-    local.list_states()
+fn states(port: u16) -> Result<Vec<ReviewState>, BridgeStatus> {
+    http_request(port, "GET", "/api/review/state")
 }
 
-pub fn delete_note_bridged(root: &Path, local: &ReviewStore, id: &str) -> bool {
-    if let Some(port) = active_session_port(root) {
-        let target = format!("/api/review/notes/{}", percent_encode(id));
-        if let Some(body) = http_request(port, "DELETE", &target) {
-            if let Ok(val) = serde_json::from_str::<serde_json::Value>(&body) {
-                if let Some(deleted) = val.get("deleted").and_then(|v| v.as_bool()) {
-                    return deleted;
-                }
-            }
-        }
-    }
-    local.delete_note(id)
+pub fn list_states_bridged(root: &Path, local: &ReviewStore) -> (Vec<ReviewState>, BridgeStatus) {
+    bridged(root, states, || local.list_states())
 }
 
-pub fn clear_notes_bridged(root: &Path, local: &ReviewStore, path_filter: Option<&str>) -> usize {
-    if let Some(port) = active_session_port(root) {
-        let target = match path_filter {
-            Some(path) => format!("/api/review/notes?path={}", percent_encode(path)),
-            None => "/api/review/notes".to_string(),
-        };
-        if let Some(body) = http_request(port, "DELETE", &target) {
-            if let Ok(val) = serde_json::from_str::<serde_json::Value>(&body) {
-                if let Some(cleared) = val.get("cleared").and_then(|v| v.as_u64()) {
-                    return cleared as usize;
-                }
-            }
-        }
-    }
-    local.clear_notes(path_filter)
+pub fn file_review_bridged(
+    root: &Path,
+    local: &ReviewStore,
+    path: &str,
+) -> ((bool, Vec<ReviewNote>), BridgeStatus) {
+    bridged(
+        root,
+        |port| {
+            let reviewed = states(port)?.iter().any(|s| s.path == path && s.reviewed);
+            let notes = http_request(port, "GET", &notes_target(Some(path)))?;
+            Ok((reviewed, notes))
+        },
+        || (local.is_reviewed(path), local.list_notes(Some(path))),
+    )
 }
 
-fn active_session_port(root: &Path) -> Option<u16> {
-    let raw = fs::read_to_string(session_file_path(root)).ok()?;
-    parse_session_port(&raw)
+pub fn delete_note_bridged(root: &Path, local: &ReviewStore, id: &str) -> (bool, BridgeStatus) {
+    #[derive(Deserialize)]
+    struct Delete {
+        deleted: bool,
+    }
+    bridged(
+        root,
+        |port| {
+            let target = format!("/api/review/notes/{}", percent_encode(id));
+            Ok(http_request::<Delete>(port, "DELETE", &target)?.deleted)
+        },
+        || local.delete_note(id),
+    )
+}
+
+pub fn clear_notes_bridged(
+    root: &Path,
+    local: &ReviewStore,
+    path: Option<&str>,
+) -> (usize, BridgeStatus) {
+    #[derive(Deserialize)]
+    struct Clear {
+        cleared: usize,
+    }
+    bridged(
+        root,
+        |port| Ok(http_request::<Clear>(port, "DELETE", &notes_target(path))?.cleared),
+        || local.clear_notes(path),
+    )
+}
+
+fn active_session_port(root: &Path) -> Result<u16, BridgeStatus> {
+    let raw = fs::read_to_string(session_file_path(root)).map_err(|error| match error.kind() {
+        std::io::ErrorKind::NotFound => BridgeStatus::NoActiveSession,
+        _ => error.into(),
+    })?;
+    parse_session_port(&raw).ok_or(BridgeStatus::InvalidResponse)
 }
 
 fn parse_session_port(raw: &str) -> Option<u16> {
@@ -158,34 +212,38 @@ fn ensure_sessions_dir(dir: &Path) -> std::io::Result<()> {
     }
 }
 
-fn http_request(port: u16, method: &str, target: &str) -> Option<String> {
+fn http_request<T: serde::de::DeserializeOwned>(
+    port: u16,
+    method: &str,
+    target: &str,
+) -> Result<T, BridgeStatus> {
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
-    let mut stream = TcpStream::connect_timeout(&addr, Duration::from_millis(250)).ok()?;
-    stream.set_read_timeout(Some(Duration::from_secs(2))).ok()?;
-    stream
-        .set_write_timeout(Some(Duration::from_secs(2)))
-        .ok()?;
+    let mut stream = TcpStream::connect_timeout(&addr, Duration::from_millis(250))?;
+    stream.set_read_timeout(Some(Duration::from_secs(2)))?;
+    stream.set_write_timeout(Some(Duration::from_secs(2)))?;
 
     let req = format!(
         "{method} {target} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n"
     );
-    stream.write_all(req.as_bytes()).ok()?;
+    stream.write_all(req.as_bytes())?;
 
     let mut raw = String::new();
-    stream.read_to_string(&mut raw).ok()?;
-    let (head, body) = raw.split_once("\r\n\r\n")?;
+    stream.read_to_string(&mut raw)?;
+    let (head, body) = raw
+        .split_once("\r\n\r\n")
+        .ok_or(BridgeStatus::InvalidResponse)?;
     let status = head
         .lines()
-        .next()?
-        .split_whitespace()
-        .nth(1)?
-        .parse::<u16>()
-        .ok()?;
-    if (200..300).contains(&status) {
-        Some(body.to_string())
-    } else {
-        None
+        .next()
+        .and_then(|line| line.split_whitespace().nth(1))
+        .and_then(|code| code.parse::<u16>().ok())
+        .ok_or(BridgeStatus::InvalidResponse)?;
+    let missing_note =
+        method == "DELETE" && target.starts_with("/api/review/notes/") && status == 404;
+    if !(200..300).contains(&status) && !missing_note {
+        return Err(BridgeStatus::InvalidResponse);
     }
+    serde_json::from_str(body).map_err(|_| BridgeStatus::InvalidResponse)
 }
 
 fn percent_encode(input: &str) -> String {
