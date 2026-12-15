@@ -7,6 +7,7 @@ type ReviewDraft = {
   body: string;
   autoFocus: boolean;
   submitting: boolean;
+  error: string | null;
 };
 
 export function useReviewDraft(
@@ -31,6 +32,7 @@ export function useReviewDraft(
         body: "",
         autoFocus: true,
         submitting: false,
+        error: null,
       };
     });
   }
@@ -58,7 +60,7 @@ export function useReviewDraft(
     body: string,
   ) {
     setDraft((prev) =>
-      prev?.id === draftId ? { ...prev, submitting: true } : prev,
+      prev?.id === draftId ? { ...prev, submitting: true, error: null } : prev,
     );
     try {
       await onAddNote(path, line, body);
@@ -66,10 +68,13 @@ export function useReviewDraft(
         prev?.id === draftId && prev.body.trim() === body ? null : prev,
       );
     } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to save note";
       setDraft((prev) =>
-        prev?.id === draftId ? { ...prev, submitting: false } : prev,
+        prev?.id === draftId
+          ? { ...prev, submitting: false, error: message }
+          : prev,
       );
-      throw err;
     }
   }
 

@@ -92,6 +92,7 @@ export function RadarFilePanel({
             body={activeDraft.body}
             autoFocus={activeDraft.autoFocus}
             submitting={activeDraft.submitting}
+            submitError={activeDraft.error}
             onAutoFocusConsumed={() => consumeAutoFocus(activeDraft.id)}
             onBodyChange={(body) => updateBody(activeDraft.id, body)}
             onSubmit={(body) =>
