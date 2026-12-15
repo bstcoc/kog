@@ -75,7 +75,7 @@
             },
             "featureList": [
               "Review Radar: ranks changed files in the active Diff Scope by Risk Score (0-100) with exact reasons",
-              "Codebase X-Ray: interactive 3D Code City (Three.js InstancedMesh) mapping Districts, LOC, 90-day git churn, and Risk Tier",
+              "Codebase X-Ray: interactive 3D Code City (Three.js InstancedMesh) mapping Districts, LOC, configurable git churn, and Risk Score",
               "Five deterministic language-agnostic Risk Signals: Git Churn, Size & Indentation, Diff Magnitude, Test Pairing, Sensitive Zones",
               "Built-in MCP stdio server (kog mcp) with kog_diff_radar, kog_xray, kog_file_health, and kog_review_notes",
               "Optional .kog.toml configuration for churn window, ignored paths, and custom Sensitive Zones"
@@ -106,7 +106,7 @@
                 "name": "How does KOG compute a file's Risk Score?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "KOG combines five deterministic, language-agnostic Risk Signals into a 0-100 Risk Score: Git Churn (90-day commits), Size & Indentation (LOC and nesting depth), Diff Magnitude (added/deleted lines and rewrite ratio), Test Pairing (paired test presence and updates), and Sensitive Zones (high-stakes path patterns)."
+                  "text": "KOG combines five deterministic, language-agnostic Risk Signals into a 0-100 Risk Score: Git Churn (configurable commit window, default 90 days), Size & Indentation (LOC and nesting depth), Diff Magnitude (added/deleted lines and rewrite ratio), Test Pairing (paired test presence and updates), and Sensitive Zones (high-stakes path patterns)."
                 }
               },
               {

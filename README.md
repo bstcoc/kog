@@ -57,7 +57,7 @@ Works out of the box on TypeScript, Rust, Go, Python, Swift, and mixed monorepos
 
 **Review the riskiest file first.**
 
-When an AI coding agent edits 15 files in one turn, an alphabetical `git diff --stat` hides risk. **Review Radar** automatically detects the active **Diff Scope** (`working` tree, including untracked files, if dirty; otherwise `branch` vs its merge base with the default branch; `none` when neither applies) and ranks every changed file by **Risk Score** (`0..=100`) with auditable reasons.
+When an AI coding agent edits 15 files in one turn, an alphabetical `git diff --stat` hides risk. **Review Radar** automatically detects the active **Diff Scope** (`working` tree, including untracked files, if dirty; otherwise `branch` vs its merge base with the default branch; `none` when neither applies) and ranks every scanned changed file by **Risk Score** (`0..=100`) with auditable reasons.
 
 - Inspect syntax-highlighted unified diffs in a master-detail layout
 - Navigate and track **Review State** from the keyboard (`J` / `K` / `R`)
@@ -91,7 +91,7 @@ Works with any stdio MCP client, such as **Claude Code**, **Cursor**, **Codex**,
 | `kog_file_health` | Full Risk Signal breakdown, Review Notes, and unified diff for one file |
 | `kog_review_notes` | List (optionally by path), delete by ID, or clear (all, or by path) human Review Notes |
 
-**Live bridge**: a running `kog` UI registers its port in a session file keyed by the canonical repository root (user-private temp directory, `0700` on Unix). `kog mcp` pointed at the same canonical root reads and writes Review Notes and Review State through that UI; otherwise it falls back to its own in-process store, which the UI does not see. MCP tools rescan on every call, so scores can differ from a cached UI snapshot or from a different UI Diff Scope.
+**Live bridge**: a running `kog` UI registers its port in a session file keyed by the canonical repository root (user-private temp directory, `0700` on Unix). `kog mcp` pointed at the same canonical root reads Review State and lists, deletes, or clears Review Notes through that UI; otherwise it falls back to its own in-process store, which the UI does not see. The three analysis tools rescan on every call (`kog_review_notes` reads or mutates notes without rescanning), so scores can differ from a cached UI snapshot or from a different UI Diff Scope.
 
 ---
 

@@ -14,15 +14,15 @@ export const en = {
   },
   xray: {
     title: "Your whole repo, as a city.",
-    lead: "Districts are folders. Height is churn. Color is risk. Switch to the ranked Hotspots list when you want numbers.",
+    lead: "Districts are folders. Height is churn + risk. Color is risk. Switch to the ranked Hotspots list when you want numbers.",
     cityLabel:
-      "3D Code City: Districts are folders, height is 90-day churn, color is risk, blue roofs are files in the current diff",
+      "3D Code City: Districts are folders, height is configurable logarithmic churn plus Risk Score, color is risk, blue roofs are files in the current diff",
     hotspotMeta: "24 commits in 90 days · 812 LOC · no paired test",
     legendRisk: "Risk",
     legendInDiff: "In current diff",
-    legendHeight: "Height = 90-day churn",
+    legendHeight: "Height = churn + risk",
     signals: [
-      { name: "Git Churn", detail: "Commits touching the file over the last 90 days." },
+      { name: "Git Churn", detail: "Commits touching the file over the churn window (default 90 days)." },
       { name: "Size & Indentation", detail: "Non-empty LOC plus language-agnostic indentation depth." },
       { name: "Diff Magnitude", detail: "Lines added and deleted, and the rewrite ratio of the change." },
       { name: "Test Pairing", detail: "Whether a sibling test exists and whether the diff updated it." },
@@ -31,7 +31,7 @@ export const en = {
   },
   radar: {
     title: "Review the riskiest file first.",
-    lead: "Every changed file gets a Risk Score and the exact reasons behind it.",
+    lead: "Every scanned changed file gets a Risk Score and the exact reasons behind it.",
     reasons: [
       "Sensitive Zone · no test updated",
       "Migration · billing schema",
@@ -110,7 +110,7 @@ export const en = {
       sections: [
         {
           heading: "KOG CLI & local web UI",
-          body: "Scanning and analysis run 100% locally against your filesystem and .git history: no source code or repository metadata ever leaves your machine, with zero telemetry or analytics, zero LLM calls, and zero writes into the scanned repository. The only outbound request is an optional HTTPS check against GitHub Releases (github.com/bstcoc/kog) to detect a newer kog version; it sends nothing about your code, and setting KOG_NO_UPDATE_CHECK=1 disables it.",
+          body: "Scanning and analysis run 100% locally against your filesystem and .git history: no source code or repository metadata ever leaves your machine, with zero telemetry or analytics, zero LLM calls, and zero writes into the scanned repository. Outbound HTTPS requests go only to GitHub Releases (github.com/bstcoc/kog): an automatic background check while the UI runs (sends nothing about your code; KOG_NO_UPDATE_CHECK=1 disables it), and a release download only when you explicitly run kog update or click Update.",
         },
         {
           heading: "Landing & documentation website",

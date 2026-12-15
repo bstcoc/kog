@@ -47,10 +47,10 @@ export const docsEn: DocsMessages = {
     description: "Description",
   },
   cliDescriptions: [
-    "Serve the current directory on 127.0.0.1 with an OS-assigned port and open the browser; the repository is scanned on the first UI request.",
+    "Serve the current directory on 127.0.0.1 with an OS-assigned port and open the browser; the repository is scanned on the first snapshot request for each requested Diff Scope.",
     "Serve a repository and print the local loopback URL without launching a browser.",
     "Bind the embedded web UI to a specific loopback port on 127.0.0.1.",
-    "Start the JSON-RPC MCP server over stdio for AI coding agents; every tool call rescans the repository.",
+    "Start the JSON-RPC MCP server over stdio for AI coding agents; the three analysis tools rescan the repository on each call.",
     "Explicitly download the latest GitHub Release for this platform, verify its SHA-256, and replace the binary in place. Running kog servers keep the old version until restarted.",
   ],
   shortcutDescriptions: [
@@ -100,7 +100,7 @@ export const docsEn: DocsMessages = {
         id: "diff-scope",
         heading: "Diff Scope & Risk ranking",
         body: "In auto mode Review Radar selects the working Diff Scope (staged, unstaged, and untracked changes against HEAD) when your tree is dirty, otherwise the branch Diff Scope (current branch vs its merge base with the default branch). When neither applies, for example on a clean default branch, the resolved scope is none and no files are listed as changed. You can request working or branch explicitly at any time; branch also resolves to none without a merge base.",
-        note: "Every changed file displays its Risk Score, Risk Tier, and the reasons behind it. Two small contributions currently add points without a reason: +3 for 120–249 LOC and +2 for diffs of 1–24 lines.",
+        note: "Every scanned changed file displays its Risk Score, Risk Tier, and the reasons behind it. Two small contributions currently add points without a reason: +3 for 120–249 LOC and +2 for diffs of 1–24 lines.",
       },
       {
         id: "shortcuts",
@@ -148,7 +148,7 @@ export const docsEn: DocsMessages = {
         id: "setup",
         heading: "Connect your AI coding agent",
         body: "Add KOG as a stdio MCP server in any MCP client, such as Claude Code, Cursor, Codex, or Antigravity. In the KOG UI, Onboard your agent to KOG copies a setup prompt (this configuration plus usage instructions) to paste into your agent; it does not change client settings for you.",
-        note: "kog mcp rescans the repository on every tool call, while the UI serves a cached snapshot until you rescan. kog_xray always uses auto scope, whereas the UI uses the Diff Scope you selected. Scores can differ when the repository changed since the last UI scan or when scopes differ.",
+        note: "The three analysis tools in kog mcp rescan the repository on every call (kog_review_notes does not rescan), while the UI serves a cached snapshot until you rescan. kog_xray always uses auto scope, whereas the UI uses the Diff Scope you selected. Scores can differ when the repository changed since the last UI scan or when scopes differ.",
       },
       {
         id: "tools",
@@ -158,7 +158,7 @@ export const docsEn: DocsMessages = {
       {
         id: "live-bridge",
         heading: "Live UI bridge",
-        body: "A running kog UI registers its loopback port in a session file keyed by the canonical repository root, stored in a user-private temp directory (0700 on Unix) outside your repository and removed on exit. kog mcp started for the same canonical root reads and updates Review Notes and Review State through that UI over 127.0.0.1. Without a matching running UI, it falls back to its own in-process store, which the UI does not see.",
+        body: "A running kog UI registers its loopback port in a session file keyed by the canonical repository root, stored in a user-private temp directory (0700 on Unix) outside your repository and removed on graceful exit (best-effort, so abrupt termination can leave a stale file). kog mcp started for the same canonical root reads Review State and lists, deletes, or clears Review Notes through that UI over 127.0.0.1. Without a matching running UI, it falls back to its own in-process store, which the UI does not see.",
       },
     ],
     configuration: [
