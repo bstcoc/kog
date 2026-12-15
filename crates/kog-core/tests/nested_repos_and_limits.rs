@@ -252,3 +252,29 @@ fn isolates_nested_tests_from_parent_sources_at_both_scan_roots() {
         assert_eq!(pairing("modules/child/src/auth.ts"), Some(test.as_str()));
     }
 }
+
+#[test]
+fn isolates_deep_nested_repo_beyond_git_depth_cap() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let deep = root.join("a/b/c/d/deep-repo");
+    init_committed_repo(root, "src/auth.ts", 1);
+    init_committed_repo(&deep, "src/auth.ts", 1);
+    fs::write(deep.join("src/auth.test.ts"), "check(1);").unwrap();
+
+    let snap = scan_repo(root, ScopeRequest::Auto).unwrap();
+    let pairing = |path: &str| {
+        snap.files
+            .iter()
+            .find(|f| f.path == path)
+            .unwrap()
+            .signals
+            .paired_test_path
+            .as_deref()
+    };
+    assert_eq!(pairing("src/auth.ts"), None);
+    assert_eq!(
+        pairing("a/b/c/d/deep-repo/src/auth.ts"),
+        Some("a/b/c/d/deep-repo/src/auth.test.ts")
+    );
+}

@@ -80,9 +80,19 @@ pub fn scan_repo(root: &Path, scope_req: ScopeRequest) -> Result<Snapshot, KogEr
     }
     all_paths.sort();
 
+    let mut pairing_repos = git_ctx.nested_repos.clone();
+    let mut checked_dirs: HashSet<&str> = HashSet::new();
+    for path in &all_paths {
+        for (end, _) in path.match_indices('/') {
+            let dir = &path[..end];
+            if checked_dirs.insert(dir) && root.join(dir).join(".git").exists() {
+                pairing_repos.insert(dir.to_string());
+            }
+        }
+    }
     let repo_for = |path: &str| {
         path.rmatch_indices('/')
-            .find_map(|(end, _)| git_ctx.nested_repos.get(&path[..end]))
+            .find_map(|(end, _)| pairing_repos.get(&path[..end]))
             .map_or("", String::as_str)
     };
     let mut indexes: HashMap<&str, TestPairingIndex> = HashMap::new();
