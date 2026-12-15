@@ -10,6 +10,7 @@ import {
 import type { ReviewNote, ScopeRequest, Snapshot } from "./types";
 
 type KogDataState = {
+  snapshotRevision: number;
   snapshot: Snapshot | null;
   reviewedSet: Set<string>;
   notes: ReviewNote[];
@@ -23,6 +24,7 @@ type KogDataState = {
 
 type FetchResult = {
   scope: ScopeRequest;
+  snapshotRevision: number;
   snapshot: Snapshot | null;
   error: string | null;
 };
@@ -53,7 +55,12 @@ export function useKogData(scope: ScopeRequest): KogDataState {
         .then(({ snap, states, loadedNotes }) => {
           if (requestIdRef.current !== requestId) return;
           setError(null);
-          setResult({ scope: targetScope, snapshot: snap, error: null });
+          setResult({
+            snapshotRevision: requestId,
+            scope: targetScope,
+            snapshot: snap,
+            error: null,
+          });
           setReviewedSet(
             new Set(states.filter((s) => s.reviewed).map((s) => s.path)),
           );
@@ -62,6 +69,7 @@ export function useKogData(scope: ScopeRequest): KogDataState {
         .catch((err: unknown) => {
           if (requestIdRef.current !== requestId) return;
           setResult({
+            snapshotRevision: requestId,
             scope: targetScope,
             snapshot: null,
             error:
@@ -162,6 +170,7 @@ export function useKogData(scope: ScopeRequest): KogDataState {
     mutationError ?? (result?.scope === scope ? result.error : null);
 
   return {
+    snapshotRevision: result?.snapshotRevision ?? 0,
     snapshot,
     reviewedSet,
     notes,

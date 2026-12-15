@@ -1,4 +1,4 @@
-import { Card } from "@kog/ui";
+import { Alert, Button, Card } from "@kog/ui";
 import { useEffect, useMemo, useState } from "react";
 import { fetchFileDiff } from "../../lib/api";
 import type { FileHealth, ReviewNote, ScopeRequest } from "../../lib/types";
@@ -19,7 +19,7 @@ type RadarFilePanelProps = {
   onRemoveNote: (id: string) => Promise<void>;
 };
 
-type Draft = { path: string; line: number | null };
+type DiffResult = { status: "ready"; text: string } | { status: "error" };
 
 function isTyping(target: EventTarget | null): boolean {
   return (
@@ -41,21 +41,15 @@ export function RadarFilePanel({
   onAddNote,
   onRemoveNote,
 }: RadarFilePanelProps) {
-  const [diffCache, setDiffCache] = useState<{
-    key: string;
-    text: string;
-  } | null>(null);
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [diff, setDiff] = useState<DiffResult | null>(null);
+  const [draftLine, setDraftLine] = useState<number | null>();
 
   const activePath = activeFile.path;
-  const diffKey = `${scope}:${activePath}`;
-  const isStale = diffCache !== null && diffCache.key !== diffKey;
   const rows = useMemo(
-    () => parseUnifiedDiff(diffCache?.text ?? ""),
-    [diffCache],
+    () => parseUnifiedDiff(diff?.status === "ready" ? diff.text : ""),
+    [diff],
   );
   const activeIdx = files.findIndex((f) => f.path === activePath);
-  const draftLine = draft?.path === activePath ? draft.line : undefined;
 
   const fileNotes = notes.filter((n) => n.path === activePath);
   const diffLines = new Set(rows.map((r) => r.newLine));
@@ -69,18 +63,19 @@ export function RadarFilePanel({
   }
 
   useEffect(() => {
+    if (diff !== null) return;
     let cancelled = false;
     fetchFileDiff(activePath, scope)
       .then((text) => {
-        if (!cancelled) setDiffCache({ key: diffKey, text });
+        if (!cancelled) setDiff({ status: "ready", text });
       })
       .catch(() => {
-        if (!cancelled) setDiffCache({ key: diffKey, text: "" });
+        if (!cancelled) setDiff({ status: "error" });
       });
     return () => {
       cancelled = true;
     };
-  }, [activePath, diffKey, scope]);
+  }, [activePath, diff, scope]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -99,7 +94,7 @@ export function RadarFilePanel({
 
   async function submitNote(line: number | null, body: string) {
     await onAddNote(activePath, line, body);
-    setDraft(null);
+    setDraftLine(undefined);
   }
 
   function renderNotes(items: ReviewNote[], line: number | null) {
@@ -112,7 +107,7 @@ export function RadarFilePanel({
           <NoteComposer
             line={line}
             onSubmit={(body) => submitNote(line, body)}
-            onCancel={() => setDraft(null)}
+            onCancel={() => setDraftLine(undefined)}
           />
         )}
       </>
@@ -146,7 +141,7 @@ export function RadarFilePanel({
         isReviewed={reviewedSet.has(activePath)}
         onStep={stepFile}
         onToggleReviewed={() => void onToggleReviewed(activePath)}
-        onAddFileNote={() => setDraft({ path: activePath, line: null })}
+        onAddFileNote={() => setDraftLine(null)}
       />
 
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-5 pb-24">
@@ -155,18 +150,26 @@ export function RadarFilePanel({
             {renderNotes(looseNotes, null)}
           </div>
         )}
-        <Card
-          className={`overflow-hidden transition-opacity duration-150 ${
-            isStale ? "opacity-60" : "opacity-100"
-          }`}
-        >
-          <DiffViewer
-            rows={rows}
-            loading={diffCache === null}
-            onSelectLineForNote={(line) => setDraft({ path: activePath, line })}
-            renderAfterLine={renderAfterLine}
-          />
-        </Card>
+        {diff?.status === "error" ? (
+          <Alert role="alert" variant="destructive" className="items-center">
+            Could not load the diff for {activePath}.
+            <Button
+              variant="outline"
+              onClick={() => setDiff(null)}
+            >
+              Retry
+            </Button>
+          </Alert>
+        ) : (
+          <Card className="overflow-hidden">
+            <DiffViewer
+              rows={rows}
+              loading={diff === null}
+              onSelectLineForNote={setDraftLine}
+              renderAfterLine={renderAfterLine}
+            />
+          </Card>
+        )}
       </div>
     </section>
   );
