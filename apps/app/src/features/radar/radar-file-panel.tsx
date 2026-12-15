@@ -1,5 +1,5 @@
 import { Alert, Button, Card } from "@kog/ui";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo } from "react";
 import type { FileHealth, ReviewNote, ScopeRequest } from "../../lib/types";
 import { DiffViewer, parseUnifiedDiff } from "./diff-viewer";
 import { RadarFileHeader } from "./radar-file-header";
@@ -7,6 +7,7 @@ import { NoteCard } from "./review-note-card";
 import { NoteComposer } from "./review-note-composer";
 import { useFileDiff } from "./use-file-diff";
 import { useRadarShortcuts } from "./use-radar-shortcuts";
+import { useReviewDraft } from "./use-review-draft";
 
 type RadarFilePanelProps = {
   snapshotRevision: number;
@@ -21,14 +22,6 @@ type RadarFilePanelProps = {
   onRemoveNote: (id: string) => Promise<void>;
 };
 
-type Draft = {
-  id: number;
-  path: string;
-  line: number | null;
-  body: string;
-  autoFocus: boolean;
-};
-
 export function RadarFilePanel({
   snapshotRevision,
   files,
@@ -41,18 +34,27 @@ export function RadarFilePanel({
   onAddNote,
   onRemoveNote,
 }: RadarFilePanelProps) {
-  const [draft, setDraft] = useState<Draft | null>(null);
-  const nextDraftIdRef = useRef(1);
-
   const activePath = activeFile.path;
-  const { diff: currentDiff, retry } = useFileDiff(activePath, scope, snapshotRevision);
+  const { diff: currentDiff, retry } = useFileDiff(
+    activePath,
+    scope,
+    snapshotRevision,
+  );
+  const {
+    activeDraft,
+    openDraft,
+    consumeAutoFocus,
+    updateBody,
+    cancelDraft,
+    submitDraft,
+  } = useReviewDraft(activePath, onAddNote);
+
   const rows = useMemo(
-    () => parseUnifiedDiff(currentDiff?.status === "ready" ? currentDiff.text : ""),
+    () =>
+      parseUnifiedDiff(currentDiff?.status === "ready" ? currentDiff.text : ""),
     [currentDiff],
   );
   const activeIdx = files.findIndex((f) => f.path === activePath);
-  const activeDraft = draft?.path === activePath ? draft : null;
-
   const fileNotes = notes.filter((n) => n.path === activePath);
   const diffLines = new Set(rows.map((r) => r.newLine));
   const looseNotes = fileNotes.filter(
@@ -67,30 +69,12 @@ export function RadarFilePanel({
   const stepFile = useCallback(
     (delta: number) => {
       const next = files[(activeIdx + delta + files.length) % files.length];
-      if (next) {
-        setDraft((prev) => (prev ? { ...prev, autoFocus: false } : null));
-        onSelectFile(next.path);
-      }
+      if (next) onSelectFile(next.path);
     },
     [activeIdx, files, onSelectFile],
   );
 
   useRadarShortcuts(activePath, stepFile, onToggleReviewed);
-
-  function openDraft(line: number | null) {
-    setDraft((prev) => {
-      if (prev && prev.path === activePath && prev.line === line) {
-        return { ...prev, autoFocus: true };
-      }
-      const id = nextDraftIdRef.current++;
-      return { id, path: activePath, line, body: "", autoFocus: true };
-    });
-  }
-
-  async function submitNote(draftId: number, path: string, line: number | null, body: string) {
-    await onAddNote(path, line, body);
-    setDraft((prev) => (prev?.id === draftId ? null : prev));
-  }
 
   function renderNotes(items: ReviewNote[], line: number | null) {
     const showComposer =
@@ -107,17 +91,13 @@ export function RadarFilePanel({
             line={composerLine}
             body={activeDraft.body}
             autoFocus={activeDraft.autoFocus}
-            onBodyChange={(body) =>
-              setDraft((prev) =>
-                prev?.id === activeDraft.id ? { ...prev, body } : prev,
-              )
-            }
+            submitting={activeDraft.submitting}
+            onAutoFocusConsumed={() => consumeAutoFocus(activeDraft.id)}
+            onBodyChange={(body) => updateBody(activeDraft.id, body)}
             onSubmit={(body) =>
-              submitNote(activeDraft.id, activeDraft.path, composerLine, body)
+              submitDraft(activeDraft.id, activeDraft.path, composerLine, body)
             }
-            onCancel={() =>
-              setDraft((prev) => (prev?.id === activeDraft.id ? null : prev))
-            }
+            onCancel={() => cancelDraft(activeDraft.id)}
           />
         )}
       </>

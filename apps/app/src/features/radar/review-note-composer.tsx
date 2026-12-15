@@ -1,12 +1,14 @@
 import { Button, Card, Input } from "@kog/ui";
 import { MessageSquare } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { NOTE_CARD_CLASS } from "./review-note-style";
 
 type NoteComposerProps = {
   line: number | null;
   body: string;
   autoFocus?: boolean;
+  submitting: boolean;
+  onAutoFocusConsumed?: () => void;
   onBodyChange: (body: string) => void;
   onSubmit: (body: string) => Promise<void>;
   onCancel: () => void;
@@ -16,18 +18,22 @@ export function NoteComposer({
   line,
   body,
   autoFocus = true,
+  submitting,
+  onAutoFocusConsumed,
   onBodyChange,
   onSubmit,
   onCancel,
 }: NoteComposerProps) {
-  const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (autoFocus && onAutoFocusConsumed) onAutoFocusConsumed();
+  }, [autoFocus, onAutoFocusConsumed]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const trimmed = body.trim();
     if (!trimmed || submitting) return;
-    setSubmitting(true);
     setSubmitError(null);
     try {
       await onSubmit(trimmed);
@@ -35,8 +41,6 @@ export function NoteComposer({
       setSubmitError(
         err instanceof Error ? err.message : "Failed to save note",
       );
-    } finally {
-      setSubmitting(false);
     }
   }
 
@@ -47,6 +51,7 @@ export function NoteComposer({
         <div className="min-w-0 flex-1 space-y-2">
           <Input
             autoFocus={autoFocus}
+            disabled={submitting}
             value={body}
             onChange={(e) => onBodyChange(e.target.value)}
             onKeyDown={(e) => {
