@@ -65,9 +65,15 @@ test("Review Radar reloads the open diff after a rescan and clears lines during 
   await screen.getByRole("button", { name: /session\.ts/ }).tap();
   const panel = screen.getByRole("region", { name: "File review" });
   await expect(panel).toContainText("beforeEdit");
+  await screen.getByRole("button", { name: "Note" }).tap();
+  await screen.getByLabel("New Review Note").fill("Draft preserved on rescan");
   content = "afterEdit";
   await screen.getByRole("button", { name: "Rescan repository" }).tap();
   await expect(panel).toContainText("afterEdit");
+  await expect(screen.getByLabel("New Review Note")).toHaveValue(
+    "Draft preserved on rescan",
+  );
+  await screen.getByRole("button", { name: "Cancel" }).tap();
 
   await screen.getByRole("button", { name: /format\.ts/ }).tap();
   try {

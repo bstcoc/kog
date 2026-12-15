@@ -74,7 +74,7 @@ export function RadarView({
         onSelectFile={onSelectPath}
       />
       <RadarFilePanel
-        key={`${snapshotRevision}:${scope}:${activeFile.path}`}
+        snapshotRevision={snapshotRevision}
         files={changedFiles}
         activeFile={activeFile}
         scope={scope}

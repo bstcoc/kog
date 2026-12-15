@@ -1,13 +1,14 @@
 import { Alert, Button, Card } from "@kog/ui";
 import { useEffect, useMemo, useState } from "react";
-import { fetchFileDiff } from "../../lib/api";
 import type { FileHealth, ReviewNote, ScopeRequest } from "../../lib/types";
 import { DiffViewer, parseUnifiedDiff } from "./diff-viewer";
 import { RadarFileHeader } from "./radar-file-header";
 import { NoteCard } from "./review-note-card";
 import { NoteComposer } from "./review-note-composer";
+import { useFileDiff } from "./use-file-diff";
 
 type RadarFilePanelProps = {
+  snapshotRevision: number;
   files: FileHealth[];
   activeFile: FileHealth;
   scope: ScopeRequest;
@@ -19,7 +20,7 @@ type RadarFilePanelProps = {
   onRemoveNote: (id: string) => Promise<void>;
 };
 
-type DiffResult = { status: "ready"; text: string } | { status: "error" };
+type Draft = { path: string; line: number | null; body: string };
 
 function isTyping(target: EventTarget | null): boolean {
   return (
@@ -31,6 +32,7 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 export function RadarFilePanel({
+  snapshotRevision,
   files,
   activeFile,
   scope,
@@ -41,41 +43,47 @@ export function RadarFilePanel({
   onAddNote,
   onRemoveNote,
 }: RadarFilePanelProps) {
-  const [diff, setDiff] = useState<DiffResult | null>(null);
-  const [draftLine, setDraftLine] = useState<number | null>();
+  const [draft, setDraft] = useState<Draft | null>(null);
 
   const activePath = activeFile.path;
+  const { diff: currentDiff, retry } = useFileDiff(
+    activePath,
+    scope,
+    snapshotRevision,
+  );
   const rows = useMemo(
-    () => parseUnifiedDiff(diff?.status === "ready" ? diff.text : ""),
-    [diff],
+    () =>
+      parseUnifiedDiff(
+        currentDiff?.status === "ready" ? currentDiff.text : "",
+      ),
+    [currentDiff],
   );
   const activeIdx = files.findIndex((f) => f.path === activePath);
+  const activeDraft = draft?.path === activePath ? draft : null;
 
   const fileNotes = notes.filter((n) => n.path === activePath);
   const diffLines = new Set(rows.map((r) => r.newLine));
   const looseNotes = fileNotes.filter(
     (n) => n.line === null || !diffLines.has(n.line),
   );
+  const orphanedLineDraft =
+    activeDraft !== null &&
+    activeDraft.line !== null &&
+    currentDiff?.status === "ready" &&
+    !diffLines.has(activeDraft.line);
 
   function stepFile(delta: number) {
     const next = files[(activeIdx + delta + files.length) % files.length];
     if (next) onSelectFile(next.path);
   }
 
-  useEffect(() => {
-    if (diff !== null) return;
-    let cancelled = false;
-    fetchFileDiff(activePath, scope)
-      .then((text) => {
-        if (!cancelled) setDiff({ status: "ready", text });
-      })
-      .catch(() => {
-        if (!cancelled) setDiff({ status: "error" });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activePath, diff, scope]);
+  function openDraft(line: number | null) {
+    setDraft((prev) => ({
+      path: activePath,
+      line,
+      body: prev && prev.path === activePath && prev.line === line ? prev.body : "",
+    }));
+  }
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -94,20 +102,30 @@ export function RadarFilePanel({
 
   async function submitNote(line: number | null, body: string) {
     await onAddNote(activePath, line, body);
-    setDraftLine(undefined);
+    setDraft(null);
   }
 
   function renderNotes(items: ReviewNote[], line: number | null) {
+    const showComposer =
+      activeDraft !== null &&
+      (activeDraft.line === line || (line === null && orphanedLineDraft));
+    const composerLine = showComposer ? activeDraft.line : line;
     return (
       <>
         {items.map((note) => (
           <NoteCard key={note.id} note={note} onRemove={onRemoveNote} />
         ))}
-        {draftLine === line && (
+        {showComposer && (
           <NoteComposer
-            line={line}
-            onSubmit={(body) => submitNote(line, body)}
-            onCancel={() => setDraftLine(undefined)}
+            line={composerLine}
+            body={activeDraft.body}
+            onBodyChange={(body) =>
+              setDraft((prev) =>
+                prev && prev.path === activePath ? { ...prev, body } : prev,
+              )
+            }
+            onSubmit={(body) => submitNote(composerLine, body)}
+            onCancel={() => setDraft(null)}
           />
         )}
       </>
@@ -116,7 +134,7 @@ export function RadarFilePanel({
 
   function renderAfterLine(line: number) {
     const lineNotes = fileNotes.filter((n) => n.line === line);
-    if (lineNotes.length === 0 && draftLine !== line) return null;
+    if (lineNotes.length === 0 && activeDraft?.line !== line) return null;
     return (
       <tr>
         <td colSpan={4} className="border-y border-border bg-sidebar px-4 py-3">
@@ -128,7 +146,8 @@ export function RadarFilePanel({
     );
   }
 
-  const showLoose = looseNotes.length > 0 || draftLine === null;
+  const showLoose =
+    looseNotes.length > 0 || activeDraft?.line === null || orphanedLineDraft;
 
   return (
     <section
@@ -141,7 +160,7 @@ export function RadarFilePanel({
         isReviewed={reviewedSet.has(activePath)}
         onStep={stepFile}
         onToggleReviewed={() => void onToggleReviewed(activePath)}
-        onAddFileNote={() => setDraftLine(null)}
+        onAddFileNote={() => openDraft(null)}
       />
 
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-5 pb-24">
@@ -150,13 +169,10 @@ export function RadarFilePanel({
             {renderNotes(looseNotes, null)}
           </div>
         )}
-        {diff?.status === "error" ? (
+        {currentDiff?.status === "error" ? (
           <Alert role="alert" variant="destructive" className="items-center">
             Could not load the diff for {activePath}.
-            <Button
-              variant="outline"
-              onClick={() => setDiff(null)}
-            >
+            <Button variant="outline" onClick={retry}>
               Retry
             </Button>
           </Alert>
@@ -164,8 +180,8 @@ export function RadarFilePanel({
           <Card className="overflow-hidden">
             <DiffViewer
               rows={rows}
-              loading={diff === null}
-              onSelectLineForNote={setDraftLine}
+              loading={currentDiff === null}
+              onSelectLineForNote={openDraft}
               renderAfterLine={renderAfterLine}
             />
           </Card>

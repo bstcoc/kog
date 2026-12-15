@@ -5,12 +5,19 @@ import { NOTE_CARD_CLASS } from "./review-note-style";
 
 type NoteComposerProps = {
   line: number | null;
+  body: string;
+  onBodyChange: (body: string) => void;
   onSubmit: (body: string) => Promise<void>;
   onCancel: () => void;
 };
 
-export function NoteComposer({ line, onSubmit, onCancel }: NoteComposerProps) {
-  const [body, setBody] = useState("");
+export function NoteComposer({
+  line,
+  body,
+  onBodyChange,
+  onSubmit,
+  onCancel,
+}: NoteComposerProps) {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -22,7 +29,7 @@ export function NoteComposer({ line, onSubmit, onCancel }: NoteComposerProps) {
     setSubmitError(null);
     try {
       await onSubmit(trimmed);
-      setBody("");
+      onBodyChange("");
     } catch (err: unknown) {
       setSubmitError(
         err instanceof Error ? err.message : "Failed to save note",
@@ -40,7 +47,7 @@ export function NoteComposer({ line, onSubmit, onCancel }: NoteComposerProps) {
           <Input
             autoFocus
             value={body}
-            onChange={(e) => setBody(e.target.value)}
+            onChange={(e) => onBodyChange(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Escape") onCancel();
             }}
