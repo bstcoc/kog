@@ -197,3 +197,29 @@ fn pairs_same_stem_only_in_the_owning_nested_repository() {
     assert!(b.has_paired_test);
     assert!(b.test_touched_in_diff);
 }
+
+#[test]
+fn untrusted_nested_repo_stays_isolated_from_cross_repo_pairing() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    init_committed_repo(&root.join("repo-a"), "src/auth.ts", 1);
+    init_committed_repo(&root.join("repo-b"), "src/auth.ts", 1);
+    fs::create_dir(root.join("repo-b/tests")).unwrap();
+    fs::write(root.join("repo-b/tests/auth.test.ts"), "check(1);").unwrap();
+    let config_path = root.join("repo-b/.git/config");
+    let mut config = fs::read_to_string(&config_path).unwrap();
+    config.push_str("\n[core]\n\tfsmonitor = true\n");
+    fs::write(&config_path, config).unwrap();
+
+    let snap = scan_repo(root, ScopeRequest::Auto).unwrap();
+    let signals = |path: &str| &snap.files.iter().find(|f| f.path == path).unwrap().signals;
+    let a = signals("repo-a/src/auth.ts");
+    assert_eq!(a.paired_test_path, None);
+    assert!(!a.has_paired_test);
+    let b = signals("repo-b/src/auth.ts");
+    assert_eq!(
+        b.paired_test_path.as_deref(),
+        Some("repo-b/tests/auth.test.ts")
+    );
+    assert!(b.has_paired_test);
+}

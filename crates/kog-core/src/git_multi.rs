@@ -12,7 +12,12 @@ pub fn inspect_git(root: &Path, scope_req: ScopeRequest, churn_days: u32) -> Git
     if is_git_repo(root) {
         return inspect_repo(root, scope_req, churn_days);
     }
-    find_nested_repos(root)
+    let discovered = discover_nested_repo_dirs(root);
+    let mut merged = discovered
+        .iter()
+        .filter(|rel| !has_untrusted_config(&root.join(rel)))
+        .cloned()
+        .collect::<Vec<_>>()
         .into_par_iter()
         .filter_map(|rel| {
             let repo_root = root.join(&rel);
@@ -30,7 +35,9 @@ pub fn inspect_git(root: &Path, scope_req: ScopeRequest, churn_days: u32) -> Git
                 ..GitContext::default()
             },
             merge_nested_context,
-        )
+        );
+    merged.nested_repos.extend(discovered);
+    merged
 }
 
 pub fn unified_diff(
@@ -64,7 +71,7 @@ fn owning_nested_repo<'a>(root: &Path, rel_path: &'a str) -> Option<(&'a str, &'
     Some((&rel_path[..repo_end], &rel_path[repo_end + 1..]))
 }
 
-pub(crate) fn find_nested_repos(root: &Path) -> Vec<String> {
+fn discover_nested_repo_dirs(root: &Path) -> Vec<String> {
     let mut builder = WalkBuilder::new(root);
     builder
         .hidden(false)
@@ -83,7 +90,6 @@ pub(crate) fn find_nested_repos(root: &Path) -> Vec<String> {
         .build()
         .flatten()
         .filter(|entry| entry.depth() > 0 && entry.path().join(".git").exists())
-        .filter(|entry| !has_untrusted_config(entry.path()))
         .filter_map(|entry| {
             let rel = entry.path().strip_prefix(root).ok()?;
             Some(normalize_rel_path(rel))
