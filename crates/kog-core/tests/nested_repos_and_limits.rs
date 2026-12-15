@@ -174,3 +174,107 @@ fn ignores_broken_nested_git_directories() {
     let snap = scan_repo(root, ScopeRequest::Auto).expect("scan");
     assert!(!snap.git_available);
 }
+
+#[test]
+fn pairs_same_stem_only_in_the_owning_nested_repository() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    for repo in ["group/a", "group/b"] {
+        init_committed_repo(&root.join(repo), "src/auth.ts", 1);
+        fs::write(root.join(repo).join("src/auth.ts"), "export const v = 2;").unwrap();
+    }
+    fs::create_dir(root.join("group/b/tests")).unwrap();
+    let test = "group/b/tests/auth.test.ts";
+    fs::write(root.join(test), "check(2);").unwrap();
+    let snap = scan_repo(root, ScopeRequest::Working).unwrap();
+    let signals = |path: &str| &snap.files.iter().find(|f| f.path == path).unwrap().signals;
+    let a = signals("group/a/src/auth.ts");
+    assert_eq!(a.paired_test_path, None);
+    assert!(!a.has_paired_test);
+    assert!(!a.test_touched_in_diff);
+    let b = signals("group/b/src/auth.ts");
+    assert_eq!(b.paired_test_path.as_deref(), Some(test));
+    assert!(b.has_paired_test);
+    assert!(b.test_touched_in_diff);
+}
+
+#[test]
+fn untrusted_nested_repo_stays_isolated_from_cross_repo_pairing() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    init_committed_repo(&root.join("repo-a"), "src/auth.ts", 1);
+    init_committed_repo(&root.join("repo-b"), "src/auth.ts", 1);
+    fs::create_dir(root.join("repo-b/tests")).unwrap();
+    fs::write(root.join("repo-b/tests/auth.test.ts"), "check(1);").unwrap();
+    for repo in ["repo-a", "repo-b"] {
+        let config_path = root.join(repo).join(".git/config");
+        let mut config = fs::read_to_string(&config_path).unwrap();
+        config.push_str("\n[core]\n\tfsmonitor = true\n");
+        fs::write(&config_path, config).unwrap();
+    }
+
+    let snap = scan_repo(root, ScopeRequest::Auto).unwrap();
+    let signals = |path: &str| &snap.files.iter().find(|f| f.path == path).unwrap().signals;
+    let a = signals("repo-a/src/auth.ts");
+    assert_eq!(a.paired_test_path, None);
+    assert!(!a.has_paired_test);
+    let b = signals("repo-b/src/auth.ts");
+    assert_eq!(
+        b.paired_test_path.as_deref(),
+        Some("repo-b/tests/auth.test.ts")
+    );
+    assert!(b.has_paired_test);
+}
+
+#[test]
+fn isolates_nested_tests_from_parent_sources_at_both_scan_roots() {
+    let dir = tempdir().unwrap();
+    let parent = dir.path().join("parent");
+    let child = parent.join("modules/child");
+    init_committed_repo(&parent, "src/auth.ts", 1);
+    init_committed_repo(&child, "src/auth.ts", 1);
+    fs::write(child.join("src/auth.test.ts"), "check(1);").unwrap();
+
+    for (root, prefix) in [(parent.as_path(), ""), (dir.path(), "parent/")] {
+        let snap = scan_repo(root, ScopeRequest::Auto).unwrap();
+        let pairing = |path: &str| {
+            let path = format!("{prefix}{path}");
+            snap.files
+                .iter()
+                .find(|f| f.path == path)
+                .unwrap()
+                .signals
+                .paired_test_path
+                .as_deref()
+        };
+        assert_eq!(pairing("src/auth.ts"), None);
+        let test = format!("{prefix}modules/child/src/auth.test.ts");
+        assert_eq!(pairing("modules/child/src/auth.ts"), Some(test.as_str()));
+    }
+}
+
+#[test]
+fn isolates_deep_nested_repo_beyond_git_depth_cap() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let deep = root.join("a/b/c/d/deep-repo");
+    init_committed_repo(root, "src/auth.ts", 1);
+    init_committed_repo(&deep, "src/auth.ts", 1);
+    fs::write(deep.join("src/auth.test.ts"), "check(1);").unwrap();
+
+    let snap = scan_repo(root, ScopeRequest::Auto).unwrap();
+    let pairing = |path: &str| {
+        snap.files
+            .iter()
+            .find(|f| f.path == path)
+            .unwrap()
+            .signals
+            .paired_test_path
+            .as_deref()
+    };
+    assert_eq!(pairing("src/auth.ts"), None);
+    assert_eq!(
+        pairing("a/b/c/d/deep-repo/src/auth.ts"),
+        Some("a/b/c/d/deep-repo/src/auth.test.ts")
+    );
+}

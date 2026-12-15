@@ -97,33 +97,20 @@ fn has_uppercase_test_suffix(rel_path: &str) -> bool {
         || (stem.ends_with("Spec") && stem.len() > 4)
 }
 
+#[derive(Default)]
 pub(crate) struct TestPairingIndex<'a> {
     all_paths: HashSet<&'a str>,
     by_test_stem: HashMap<String, &'a str>,
 }
 
 impl<'a> TestPairingIndex<'a> {
-    pub(crate) fn build(paths: &'a [String]) -> Self {
-        let all_paths: HashSet<&'a str> = paths.iter().map(String::as_str).collect();
-        let mut by_test_stem: HashMap<String, &'a str> = HashMap::new();
-        for path in paths {
-            let candidate = path.as_str();
-            if !is_test_file(candidate) {
-                continue;
-            }
-            let stem_key = test_stem_key(candidate);
-            by_test_stem
-                .entry(stem_key)
-                .and_modify(|existing| {
-                    if candidate < *existing {
-                        *existing = candidate;
-                    }
-                })
+    pub(crate) fn insert(&mut self, candidate: &'a str) {
+        self.all_paths.insert(candidate);
+        if is_test_file(candidate) {
+            self.by_test_stem
+                .entry(test_stem_key(candidate))
+                .and_modify(|existing| *existing = candidate.min(*existing))
                 .or_insert(candidate);
-        }
-        Self {
-            all_paths,
-            by_test_stem,
         }
     }
 
@@ -183,50 +170,11 @@ fn test_stem_key(candidate: &str) -> String {
 }
 
 pub fn find_paired_test(rel_path: &str, all_paths: &HashSet<&str>) -> Option<String> {
-    if !is_code_file(rel_path) || is_test_file(rel_path) {
-        return None;
+    let mut index = TestPairingIndex::default();
+    for path in all_paths {
+        index.insert(path);
     }
-    let path = Path::new(rel_path);
-    let stem = path.file_stem()?.to_str()?;
-    let ext = path.extension()?.to_str()?;
-    let dir = path.parent().and_then(|p| p.to_str()).unwrap_or("");
-
-    let sibling_candidates = [
-        join_rel(dir, &format!("{stem}.test.{ext}")),
-        join_rel(dir, &format!("{stem}.spec.{ext}")),
-        join_rel(dir, &format!("{stem}_test.{ext}")),
-        join_rel(dir, &format!("test_{stem}.{ext}")),
-        join_rel(dir, &format!("__tests__/{stem}.test.{ext}")),
-        join_rel(dir, &format!("__tests__/{stem}.spec.{ext}")),
-    ];
-    for candidate in sibling_candidates {
-        if all_paths.contains(candidate.as_str()) {
-            return Some(candidate);
-        }
-    }
-
-    let stem_lower = stem.to_ascii_lowercase();
-    let expected_stems = [
-        format!("{stem_lower}.test"),
-        format!("{stem_lower}.spec"),
-        format!("{stem_lower}_test"),
-        format!("{stem_lower}_spec"),
-        format!("test_{stem_lower}"),
-        format!("{stem_lower}test"),
-        format!("{stem_lower}tests"),
-        format!("{stem_lower}spec"),
-    ];
-
-    all_paths
-        .iter()
-        .copied()
-        .filter(|candidate| is_test_file(candidate))
-        .filter(|candidate| {
-            let key = test_stem_key(candidate);
-            expected_stems.iter().any(|target| target == &key)
-        })
-        .min()
-        .map(ToString::to_string)
+    index.find(rel_path)
 }
 
 fn join_rel(dir: &str, file: &str) -> String {

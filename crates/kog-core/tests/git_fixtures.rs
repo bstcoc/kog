@@ -226,3 +226,30 @@ fn treats_pathspecs_literally_in_file_diff() {
     let real_diff = file_diff(root, ScopeRequest::Working, "src/app.ts").expect("real diff");
     assert!(real_diff.contains("+export const a = 2;"));
 }
+
+#[test]
+fn deleted_test_stays_in_diff_without_pairing_with_modified_source() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    init_repo(root);
+    fs::write(root.join("sum.ts"), "export const sum = 1;").unwrap();
+    fs::write(root.join("sum.test.ts"), "check(1);").unwrap();
+    commit_all(root, "initial pair");
+    fs::write(root.join("sum.ts"), "export const sum = 2;").unwrap();
+    fs::remove_file(root.join("sum.test.ts")).unwrap();
+
+    let snap = scan_repo(root, ScopeRequest::Working).unwrap();
+    assert!(snap
+        .files
+        .iter()
+        .any(|f| f.path == "sum.test.ts" && f.diff_status == DiffStatus::Deleted));
+    let source = snap.files.iter().find(|f| f.path == "sum.ts").unwrap();
+    assert_eq!(source.diff_status, DiffStatus::Modified);
+    assert!(!source.signals.has_paired_test);
+    assert!(!source.signals.test_touched_in_diff);
+    assert_eq!(source.signals.paired_test_path, None);
+    assert!(source
+        .reasons
+        .iter()
+        .any(|reason| reason == "No paired test file"));
+}

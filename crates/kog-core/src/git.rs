@@ -21,6 +21,7 @@ pub struct GitContext {
     pub churn: HashMap<String, usize>,
     pub diff_files: HashMap<String, FileDiffStat>,
     pub git_available: bool,
+    pub nested_repos: std::collections::HashSet<String>,
 }
 
 pub(crate) fn inspect_repo(root: &Path, scope_req: ScopeRequest, churn_days: u32) -> GitContext {
@@ -74,6 +75,7 @@ pub(crate) fn inspect_repo(root: &Path, scope_req: ScopeRequest, churn_days: u32
         churn,
         diff_files,
         git_available: true,
+        nested_repos: Default::default(),
     }
 }
 

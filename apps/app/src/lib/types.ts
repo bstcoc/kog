@@ -11,6 +11,7 @@ export type RiskSignals = {
   lines_added: number;
   lines_deleted: number;
   has_paired_test: boolean;
+  paired_test_path?: string;
   test_touched_in_diff: boolean;
   sensitive_zones: string[];
 };

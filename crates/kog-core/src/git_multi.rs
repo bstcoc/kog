@@ -4,15 +4,28 @@ use crate::git_trust::has_untrusted_config;
 use crate::model::{DiffScope, KogError, ScopeRequest};
 use ignore::WalkBuilder;
 use rayon::prelude::*;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 const NESTED_REPO_MAX_DEPTH: usize = 4;
 pub fn inspect_git(root: &Path, scope_req: ScopeRequest, churn_days: u32) -> GitContext {
+    let discovered = discover_nested_repo_dirs(root);
     if is_git_repo(root) {
-        return inspect_repo(root, scope_req, churn_days);
+        let mut context = inspect_repo(root, scope_req, churn_days);
+        context.nested_repos = discovered;
+        return context;
     }
-    find_nested_repos(root)
+    let mut outer_repos = discovered
+        .iter()
+        .filter(|rel| {
+            !rel.match_indices('/')
+                .any(|(end, _)| discovered.contains(&rel[..end]))
+        })
+        .filter(|rel| !has_untrusted_config(&root.join(rel)))
+        .cloned()
+        .collect::<Vec<_>>();
+    outer_repos.sort();
+    let mut merged = outer_repos
         .into_par_iter()
         .filter_map(|rel| {
             let repo_root = root.join(&rel);
@@ -30,7 +43,9 @@ pub fn inspect_git(root: &Path, scope_req: ScopeRequest, churn_days: u32) -> Git
                 ..GitContext::default()
             },
             merge_nested_context,
-        )
+        );
+    merged.nested_repos = discovered;
+    merged
 }
 
 pub fn unified_diff(
@@ -64,7 +79,7 @@ fn owning_nested_repo<'a>(root: &Path, rel_path: &'a str) -> Option<(&'a str, &'
     Some((&rel_path[..repo_end], &rel_path[repo_end + 1..]))
 }
 
-pub(crate) fn find_nested_repos(root: &Path) -> Vec<String> {
+fn discover_nested_repo_dirs(root: &Path) -> HashSet<String> {
     let mut builder = WalkBuilder::new(root);
     builder
         .hidden(false)
@@ -72,25 +87,17 @@ pub(crate) fn find_nested_repos(root: &Path) -> Vec<String> {
         .max_depth(Some(NESTED_REPO_MAX_DEPTH))
         .filter_entry(|entry| {
             let is_dir = entry.file_type().is_some_and(|t| t.is_dir());
-            let inside_repo = entry.depth() > 1
-                && entry
-                    .path()
-                    .parent()
-                    .is_some_and(|parent| parent.join(".git").exists());
-            is_dir && entry.file_name() != ".git" && !inside_repo
+            is_dir && entry.file_name() != ".git"
         });
-    let mut repos: Vec<String> = builder
+    builder
         .build()
         .flatten()
         .filter(|entry| entry.depth() > 0 && entry.path().join(".git").exists())
-        .filter(|entry| !has_untrusted_config(entry.path()))
         .filter_map(|entry| {
             let rel = entry.path().strip_prefix(root).ok()?;
             Some(normalize_rel_path(rel))
         })
-        .collect();
-    repos.sort();
-    repos
+        .collect()
 }
 
 fn merge_nested_context(mut merged: GitContext, (rel, ctx): (String, GitContext)) -> GitContext {
