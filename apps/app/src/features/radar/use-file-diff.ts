@@ -28,6 +28,7 @@ export function useFileDiff(
       });
     return () => {
       cancelled = true;
+      setDiffState(null);
     };
   }, [activePath, diffKey, scope]);
 

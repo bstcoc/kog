@@ -1,11 +1,12 @@
 import { Alert, Button, Card } from "@kog/ui";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { FileHealth, ReviewNote, ScopeRequest } from "../../lib/types";
 import { DiffViewer, parseUnifiedDiff } from "./diff-viewer";
 import { RadarFileHeader } from "./radar-file-header";
 import { NoteCard } from "./review-note-card";
 import { NoteComposer } from "./review-note-composer";
 import { useFileDiff } from "./use-file-diff";
+import { useRadarShortcuts } from "./use-radar-shortcuts";
 
 type RadarFilePanelProps = {
   snapshotRevision: number;
@@ -20,16 +21,13 @@ type RadarFilePanelProps = {
   onRemoveNote: (id: string) => Promise<void>;
 };
 
-type Draft = { path: string; line: number | null; body: string };
-
-function isTyping(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.tagName === "INPUT" ||
-      target.tagName === "TEXTAREA" ||
-      target.isContentEditable)
-  );
-}
+type Draft = {
+  id: number;
+  path: string;
+  line: number | null;
+  body: string;
+  autoFocus: boolean;
+};
 
 export function RadarFilePanel({
   snapshotRevision,
@@ -44,18 +42,12 @@ export function RadarFilePanel({
   onRemoveNote,
 }: RadarFilePanelProps) {
   const [draft, setDraft] = useState<Draft | null>(null);
+  const nextDraftIdRef = useRef(1);
 
   const activePath = activeFile.path;
-  const { diff: currentDiff, retry } = useFileDiff(
-    activePath,
-    scope,
-    snapshotRevision,
-  );
+  const { diff: currentDiff, retry } = useFileDiff(activePath, scope, snapshotRevision);
   const rows = useMemo(
-    () =>
-      parseUnifiedDiff(
-        currentDiff?.status === "ready" ? currentDiff.text : "",
-      ),
+    () => parseUnifiedDiff(currentDiff?.status === "ready" ? currentDiff.text : ""),
     [currentDiff],
   );
   const activeIdx = files.findIndex((f) => f.path === activePath);
@@ -72,37 +64,32 @@ export function RadarFilePanel({
     currentDiff?.status === "ready" &&
     !diffLines.has(activeDraft.line);
 
-  function stepFile(delta: number) {
-    const next = files[(activeIdx + delta + files.length) % files.length];
-    if (next) onSelectFile(next.path);
-  }
+  const stepFile = useCallback(
+    (delta: number) => {
+      const next = files[(activeIdx + delta + files.length) % files.length];
+      if (next) {
+        setDraft((prev) => (prev ? { ...prev, autoFocus: false } : null));
+        onSelectFile(next.path);
+      }
+    },
+    [activeIdx, files, onSelectFile],
+  );
+
+  useRadarShortcuts(activePath, stepFile, onToggleReviewed);
 
   function openDraft(line: number | null) {
-    setDraft((prev) => ({
-      path: activePath,
-      line,
-      body: prev && prev.path === activePath && prev.line === line ? prev.body : "",
-    }));
+    setDraft((prev) => {
+      if (prev && prev.path === activePath && prev.line === line) {
+        return { ...prev, autoFocus: true };
+      }
+      const id = nextDraftIdRef.current++;
+      return { id, path: activePath, line, body: "", autoFocus: true };
+    });
   }
 
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
-      const delta = e.key === "j" ? 1 : e.key === "k" ? -1 : 0;
-      if (delta !== 0) {
-        const next = files[(activeIdx + delta + files.length) % files.length];
-        if (next) onSelectFile(next.path);
-      } else if (e.key === "r") {
-        void onToggleReviewed(activePath);
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeIdx, activePath, files, onSelectFile, onToggleReviewed]);
-
-  async function submitNote(line: number | null, body: string) {
-    await onAddNote(activePath, line, body);
-    setDraft(null);
+  async function submitNote(draftId: number, path: string, line: number | null, body: string) {
+    await onAddNote(path, line, body);
+    setDraft((prev) => (prev?.id === draftId ? null : prev));
   }
 
   function renderNotes(items: ReviewNote[], line: number | null) {
@@ -119,13 +106,18 @@ export function RadarFilePanel({
           <NoteComposer
             line={composerLine}
             body={activeDraft.body}
+            autoFocus={activeDraft.autoFocus}
             onBodyChange={(body) =>
               setDraft((prev) =>
-                prev && prev.path === activePath ? { ...prev, body } : prev,
+                prev?.id === activeDraft.id ? { ...prev, body } : prev,
               )
             }
-            onSubmit={(body) => submitNote(composerLine, body)}
-            onCancel={() => setDraft(null)}
+            onSubmit={(body) =>
+              submitNote(activeDraft.id, activeDraft.path, composerLine, body)
+            }
+            onCancel={() =>
+              setDraft((prev) => (prev?.id === activeDraft.id ? null : prev))
+            }
           />
         )}
       </>

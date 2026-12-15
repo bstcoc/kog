@@ -6,6 +6,7 @@ import { NOTE_CARD_CLASS } from "./review-note-style";
 type NoteComposerProps = {
   line: number | null;
   body: string;
+  autoFocus?: boolean;
   onBodyChange: (body: string) => void;
   onSubmit: (body: string) => Promise<void>;
   onCancel: () => void;
@@ -14,6 +15,7 @@ type NoteComposerProps = {
 export function NoteComposer({
   line,
   body,
+  autoFocus = true,
   onBodyChange,
   onSubmit,
   onCancel,
@@ -29,7 +31,6 @@ export function NoteComposer({
     setSubmitError(null);
     try {
       await onSubmit(trimmed);
-      onBodyChange("");
     } catch (err: unknown) {
       setSubmitError(
         err instanceof Error ? err.message : "Failed to save note",
@@ -45,7 +46,7 @@ export function NoteComposer({
         <MessageSquare className="mt-2 h-4 w-4 shrink-0 text-primary" />
         <div className="min-w-0 flex-1 space-y-2">
           <Input
-            autoFocus
+            autoFocus={autoFocus}
             value={body}
             onChange={(e) => onBodyChange(e.target.value)}
             onKeyDown={(e) => {
