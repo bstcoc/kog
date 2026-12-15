@@ -212,6 +212,7 @@ fn ensure_sessions_dir(dir: &Path) -> std::io::Result<()> {
 
 fn bridge_agent() -> ureq::Agent {
     ureq::Agent::config_builder()
+        .proxy(None)
         .timeout_connect(Some(Duration::from_millis(250)))
         .timeout_global(Some(Duration::from_secs(2)))
         .http_status_as_error(false)
@@ -253,11 +254,15 @@ fn http_request<T: serde::de::DeserializeOwned>(
     if !(200..300).contains(&status) && !missing_note {
         return Err(BridgeStatus::InvalidResponse);
     }
-    let body = response
-        .into_body()
-        .read_to_string()
+    let mut reader = response.into_body().into_reader();
+    let parsed = serde_json::from_reader(&mut reader).map_err(|_| BridgeStatus::InvalidResponse)?;
+    let mut trailing = Vec::new();
+    std::io::Read::read_to_end(&mut reader, &mut trailing)
         .map_err(|_| BridgeStatus::InvalidResponse)?;
-    serde_json::from_str(&body).map_err(|_| BridgeStatus::InvalidResponse)
+    if trailing.iter().any(|b| !b.is_ascii_whitespace()) {
+        return Err(BridgeStatus::InvalidResponse);
+    }
+    Ok(parsed)
 }
 
 fn percent_encode(input: &str) -> String {
