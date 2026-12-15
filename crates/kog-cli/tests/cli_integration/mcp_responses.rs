@@ -3,6 +3,8 @@ use kog_cli::{bridge::SessionRegistration, mcp_tools::call_tool};
 use kog_core::ReviewStore;
 use serde_json::json;
 use std::fs;
+use std::io::{Read, Write};
+use std::net::TcpListener;
 use tempfile::tempdir;
 
 #[test]
@@ -113,4 +115,58 @@ fn invalid_notes_response_falls_back_to_local_state_and_notes_together() {
     assert_eq!(health["bridge_status"], "invalid_response");
     assert_eq!(health["reviewed"], false);
     assert_eq!(health["notes"][0]["body"], "Local note");
+}
+
+fn serve_raw_once(raw_response: &'static [u8]) -> (u16, std::thread::JoinHandle<()>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let handle = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut buf = [0u8; 1024];
+        let _ = stream.read(&mut buf);
+        let _ = stream.write_all(raw_response);
+    });
+    (port, handle)
+}
+
+#[test]
+fn bridge_decodes_chunked_response_and_rejects_truncated_body() {
+    let dir = tempdir().unwrap();
+    setup_git_fixture(dir.path());
+    let store = ReviewStore::new();
+
+    let chunked = concat!(
+        "HTTP/1.1 200 OK\r\n",
+        "Transfer-Encoding: chunked\r\n",
+        "Content-Type: application/json\r\n\r\n",
+        "13\r\n[{\"id\":\"n1\",\"path\":\r\n",
+        "29\r\n\"src/helper.ts\",\"line\":1,\"body\":\"Chunk\"}]\r\n",
+        "0\r\n\r\n"
+    )
+    .as_bytes();
+    let (port, worker) = serve_raw_once(chunked);
+    {
+        let _session = SessionRegistration::register(dir.path(), port).unwrap();
+        let resp = call_mcp_tool(dir.path(), &store, "kog_review_notes", json!({}));
+        assert_eq!(resp["review_source"], "ui_bridge");
+        assert_eq!(resp["bridge_status"], "connected");
+        assert_eq!(resp["notes"][0]["body"], "Chunk");
+    }
+    worker.join().unwrap();
+
+    let truncated = concat!(
+        "HTTP/1.1 200 OK\r\n",
+        "Content-Length: 50\r\n",
+        "Content-Type: application/json\r\n\r\n",
+        "[]"
+    )
+    .as_bytes();
+    let (port, worker) = serve_raw_once(truncated);
+    {
+        let _session = SessionRegistration::register(dir.path(), port).unwrap();
+        let resp = call_mcp_tool(dir.path(), &store, "kog_review_notes", json!({}));
+        assert_eq!(resp["review_source"], "local_store");
+        assert_eq!(resp["bridge_status"], "invalid_response");
+    }
+    worker.join().unwrap();
 }

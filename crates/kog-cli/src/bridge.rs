@@ -3,8 +3,6 @@ use serde::{Deserialize, Serialize};
 use std::collections::hash_map::DefaultHasher;
 use std::fs;
 use std::hash::{Hash, Hasher};
-use std::io::{Read, Write};
-use std::net::{SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -212,38 +210,54 @@ fn ensure_sessions_dir(dir: &Path) -> std::io::Result<()> {
     }
 }
 
+fn bridge_agent() -> ureq::Agent {
+    ureq::Agent::config_builder()
+        .timeout_connect(Some(Duration::from_millis(250)))
+        .timeout_global(Some(Duration::from_secs(2)))
+        .http_status_as_error(false)
+        .max_redirects(0)
+        .build()
+        .into()
+}
+
+fn map_ureq_error(err: ureq::Error) -> BridgeStatus {
+    match err {
+        ureq::Error::Timeout(_)
+        | ureq::Error::HostNotFound
+        | ureq::Error::ConnectionFailed
+        | ureq::Error::Io(_) => BridgeStatus::Unreachable,
+        _ => BridgeStatus::InvalidResponse,
+    }
+}
+
 fn http_request<T: serde::de::DeserializeOwned>(
     port: u16,
     method: &str,
     target: &str,
 ) -> Result<T, BridgeStatus> {
-    let addr = SocketAddr::from(([127, 0, 0, 1], port));
-    let mut stream = TcpStream::connect_timeout(&addr, Duration::from_millis(250))?;
-    stream.set_read_timeout(Some(Duration::from_secs(2)))?;
-    stream.set_write_timeout(Some(Duration::from_secs(2)))?;
+    if port == 0 || !target.starts_with('/') {
+        return Err(BridgeStatus::Unreachable);
+    }
+    let url = format!("http://127.0.0.1:{port}{target}");
+    let agent = bridge_agent();
+    let response = match method {
+        "GET" => agent.get(&url).call(),
+        "DELETE" => agent.delete(&url).call(),
+        _ => return Err(BridgeStatus::InvalidResponse),
+    }
+    .map_err(map_ureq_error)?;
 
-    let req = format!(
-        "{method} {target} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n"
-    );
-    stream.write_all(req.as_bytes())?;
-
-    let mut raw = String::new();
-    stream.read_to_string(&mut raw)?;
-    let (head, body) = raw
-        .split_once("\r\n\r\n")
-        .ok_or(BridgeStatus::InvalidResponse)?;
-    let status = head
-        .lines()
-        .next()
-        .and_then(|line| line.split_whitespace().nth(1))
-        .and_then(|code| code.parse::<u16>().ok())
-        .ok_or(BridgeStatus::InvalidResponse)?;
+    let status = response.status().as_u16();
     let missing_note =
         method == "DELETE" && target.starts_with("/api/review/notes/") && status == 404;
     if !(200..300).contains(&status) && !missing_note {
         return Err(BridgeStatus::InvalidResponse);
     }
-    serde_json::from_str(body).map_err(|_| BridgeStatus::InvalidResponse)
+    let body = response
+        .into_body()
+        .read_to_string()
+        .map_err(|_| BridgeStatus::InvalidResponse)?;
+    serde_json::from_str(&body).map_err(|_| BridgeStatus::InvalidResponse)
 }
 
 fn percent_encode(input: &str) -> String {
