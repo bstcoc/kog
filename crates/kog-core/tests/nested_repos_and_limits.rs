@@ -206,10 +206,12 @@ fn untrusted_nested_repo_stays_isolated_from_cross_repo_pairing() {
     init_committed_repo(&root.join("repo-b"), "src/auth.ts", 1);
     fs::create_dir(root.join("repo-b/tests")).unwrap();
     fs::write(root.join("repo-b/tests/auth.test.ts"), "check(1);").unwrap();
-    let config_path = root.join("repo-b/.git/config");
-    let mut config = fs::read_to_string(&config_path).unwrap();
-    config.push_str("\n[core]\n\tfsmonitor = true\n");
-    fs::write(&config_path, config).unwrap();
+    for repo in ["repo-a", "repo-b"] {
+        let config_path = root.join(repo).join(".git/config");
+        let mut config = fs::read_to_string(&config_path).unwrap();
+        config.push_str("\n[core]\n\tfsmonitor = true\n");
+        fs::write(&config_path, config).unwrap();
+    }
 
     let snap = scan_repo(root, ScopeRequest::Auto).unwrap();
     let signals = |path: &str| &snap.files.iter().find(|f| f.path == path).unwrap().signals;
