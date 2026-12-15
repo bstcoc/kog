@@ -12,7 +12,7 @@ pub fn tool_definitions() -> Value {
     json!([
         {
             "name": "kog_diff_radar",
-            "description": "Review Radar: ranks files changed in the active Diff Scope (working tree or branch) by Risk Score with Risk Tier, exact reasons, and Review State. Advance offset by returned_count while truncated is true.",
+            "description": "Review Radar: ranks files changed in the active Diff Scope (working tree or branch) by Risk Score with Risk Tier, exact reasons, and Review State. total_changed and changed_count count all changed files. Start at offset 0 and advance by returned_count (page size) while truncated indicates more files remain. Restart at offset 0 if snapshot_fingerprint changes between pages.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -105,6 +105,12 @@ fn tool_diff_radar(root: &Path, store: &ReviewStore, args: &Value) -> Result<Val
     let mut files = snap.files;
     files.retain(|f| f.diff_status != DiffStatus::Unchanged);
     let total_changed = files.len();
+    let ranking: Vec<_> = files
+        .iter()
+        .map(|file| (&file.path, &file.diff_status, file.risk_score))
+        .collect();
+    let fingerprint =
+        crate::update::sha256_hex(&serde_json::to_vec(&ranking).map_err(|e| e.to_string())?);
     let changed: Vec<Value> = files
         .into_iter()
         .skip(offset)
@@ -126,6 +132,7 @@ fn tool_diff_radar(root: &Path, store: &ReviewStore, args: &Value) -> Result<Val
     Ok(json!({
         "diff_scope": snap.diff_scope,
         "default_branch": snap.default_branch,
+        "snapshot_fingerprint": fingerprint,
         "changed_count": total_changed,
         "total_changed": total_changed,
         "returned_count": changed.len(),

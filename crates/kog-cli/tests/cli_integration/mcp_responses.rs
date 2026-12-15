@@ -5,6 +5,7 @@ use serde_json::json;
 use std::fs;
 use std::io::{Read, Write};
 use std::net::TcpListener;
+use std::time::{Duration, Instant};
 use tempfile::tempdir;
 
 #[test]
@@ -28,6 +29,33 @@ fn radar_pages_preserve_totals_and_order() {
             assert_eq!(page["files"][i], all["files"][offset + i]);
         }
     }
+}
+
+#[test]
+fn radar_fingerprint_tracks_the_full_ranking_across_pages() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    setup_git_fixture(root);
+    fs::write(root.join("new.ts"), "new\n").unwrap();
+    let store = ReviewStore::new();
+    let page = |offset| {
+        call_mcp_tool(
+            root,
+            &store,
+            "kog_diff_radar",
+            json!({"limit": 1, "offset": offset}),
+        )
+    };
+    let first = page(0);
+    let fingerprint = first["snapshot_fingerprint"].as_str().unwrap();
+    assert_eq!(fingerprint.len(), 64);
+    assert!(fingerprint.bytes().all(|byte| byte.is_ascii_hexdigit()));
+    assert_eq!(first["truncated"], true);
+    assert_eq!(page(1)["snapshot_fingerprint"], fingerprint);
+
+    fs::write(root.join("src/helper.ts"), "changed\n").unwrap();
+    let next = page(1);
+    assert_ne!(next["snapshot_fingerprint"].as_str().unwrap(), fingerprint);
 }
 
 #[test]
@@ -121,7 +149,22 @@ fn serve_raw_once(raw_response: &'static [u8]) -> (u16, std::thread::JoinHandle<
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let handle = std::thread::spawn(move || {
-        let (mut stream, _) = listener.accept().unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let timeout = Duration::from_secs(5);
+        let deadline = Instant::now() + timeout;
+        let mut stream = loop {
+            match listener.accept() {
+                Ok((stream, _)) => break stream,
+                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                    assert!(Instant::now() < deadline, "bridge connection timed out");
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                Err(error) => panic!("bridge accept failed: {error}"),
+            }
+        };
+        stream.set_nonblocking(false).unwrap();
+        stream.set_read_timeout(Some(timeout)).unwrap();
+        stream.set_write_timeout(Some(timeout)).unwrap();
         let mut buf = [0u8; 1024];
         let _ = stream.read(&mut buf);
         let _ = stream.write_all(raw_response);
