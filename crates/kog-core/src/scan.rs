@@ -81,7 +81,7 @@ pub fn scan_repo(root: &Path, scope_req: ScopeRequest) -> Result<Snapshot, KogEr
     all_paths.sort();
 
     let repo_for = |path: &str| {
-        path.match_indices('/')
+        path.rmatch_indices('/')
             .find_map(|(end, _)| git_ctx.nested_repos.get(&path[..end]))
             .map_or("", String::as_str)
     };

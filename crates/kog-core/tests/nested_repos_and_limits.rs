@@ -225,3 +225,30 @@ fn untrusted_nested_repo_stays_isolated_from_cross_repo_pairing() {
     );
     assert!(b.has_paired_test);
 }
+
+#[test]
+fn isolates_nested_tests_from_parent_sources_at_both_scan_roots() {
+    let dir = tempdir().unwrap();
+    let parent = dir.path().join("parent");
+    let child = parent.join("modules/child");
+    init_committed_repo(&parent, "src/auth.ts", 1);
+    init_committed_repo(&child, "src/auth.ts", 1);
+    fs::write(child.join("src/auth.test.ts"), "check(1);").unwrap();
+
+    for (root, prefix) in [(parent.as_path(), ""), (dir.path(), "parent/")] {
+        let snap = scan_repo(root, ScopeRequest::Auto).unwrap();
+        let pairing = |path: &str| {
+            let path = format!("{prefix}{path}");
+            snap.files
+                .iter()
+                .find(|f| f.path == path)
+                .unwrap()
+                .signals
+                .paired_test_path
+                .as_deref()
+        };
+        assert_eq!(pairing("src/auth.ts"), None);
+        let test = format!("{prefix}modules/child/src/auth.test.ts");
+        assert_eq!(pairing("modules/child/src/auth.ts"), Some(test.as_str()));
+    }
+}
