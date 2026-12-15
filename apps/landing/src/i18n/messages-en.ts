@@ -9,7 +9,7 @@ export const en = {
   },
   hero: {
     title: "Know what’s risky before you merge.",
-    lead: "KOG ranks every change by risk and maps your repo as a city. Local, deterministic, one binary.",
+    lead: "KOG ranks every scanned change by risk and maps your repo as a city. Local, deterministic, one binary.",
     install: "Install KOG",
   },
   xray: {
@@ -25,13 +25,13 @@ export const en = {
       { name: "Git Churn", detail: "Commits touching the file over the churn window (default 90 days)." },
       { name: "Size & Indentation", detail: "Non-empty LOC plus language-agnostic indentation depth." },
       { name: "Diff Magnitude", detail: "Lines added and deleted, and the rewrite ratio of the change." },
-      { name: "Test Pairing", detail: "Whether a sibling test exists and whether the diff updated it." },
+      { name: "Test Pairing", detail: "Whether a paired test exists and whether the diff updated it." },
       { name: "Sensitive Zones", detail: "auth, migrations, schemas, payments, CI workflows, manifests." },
     ],
   },
   radar: {
     title: "Review the riskiest file first.",
-    lead: "Every scanned changed file gets a Risk Score and the exact reasons behind it.",
+    lead: "Every scanned changed file gets a Risk Score and the available reasons behind it.",
     reasons: [
       "Sensitive Zone · no test updated",
       "Migration · billing schema",

@@ -11,7 +11,7 @@ An individual, deterministic measurement computed for a file — such as git chu
 _Avoid_: Heuristic, indicator, metric flag
 
 **Risk Score**:
-A normalised composite value derived transparently from a file's Risk Signals, accompanied by the exact reasons that contributed to it.
+A normalised composite value derived transparently from a file's Risk Signals, accompanied by the available reasons that contributed to it.
 _Avoid_: Danger level, priority score, grade
 
 **Risk Tier**:
@@ -22,7 +22,7 @@ _Avoid_: Severity, criticality, urgency
 A file exhibiting high risk or recurring friction, indicating a likely source of defects. Each surface selects Hotspots differently:
 - **Codebase X-Ray** Hotspots list: files with a Risk Score `>= 30`, or with git churn `>= 2` and LOC `>= 120`, sorted by Risk Score and capped at 30.
 - **Home**: the top 4 files of the risk-ranked snapshot.
-- **MCP `kog_xray`**: the full risk-ranked snapshot (optionally filtered by directory or Risk Signal), truncated to `limit`.
+- **MCP `kog_xray`**: the full snapshot ranked by Risk Score by default (optionally filtered by directory or filtered/reordered by Risk Signal: `churn`, `size`, `indent`, `sensitive`, `untested`), truncated to `limit`.
 _Avoid_: Problem file, red zone, debt file
 
 **Sensitive Zone**:

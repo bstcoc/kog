@@ -11,7 +11,7 @@
 <h1 align="center">Know what's risky before you merge.</h1>
 
 <p align="center">
-  KOG ranks every change by risk and maps your repo as a city.<br />
+  KOG ranks every scanned change by risk and maps your repo as a city.<br />
   <strong>Local, deterministic, one binary.</strong> Zero LLMs. Nothing written to your repo.
 </p>
 

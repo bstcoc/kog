@@ -90,7 +90,7 @@ cargo install --path crates/kog-cli
 Commands:
 
 - `kog` — serve `.` on `127.0.0.1:0` and open browser; the scan runs on the first snapshot request and is cached per scope until Rescan (`refresh=1`).
-- `kog <path> --no-open` — scan `<path>` and print loopback URL without opening browser.
+- `kog <path> --no-open` — serve `<path>` and print the loopback URL without opening a browser; scanning is deferred until the first snapshot request.
 - `kog <path> --port <u16>` — bind a specific loopback port.
 - `kog mcp [path]` — start the MCP `stdio` server for `[path]` (default `.`).
 - `kog update` — explicitly download the latest GitHub Release for this platform, verify its SHA-256, and replace the binary in place. It does not restart running servers. In the UI, Update installs then offers Restart KOG (same port, page reloads automatically). Restarting creates a fresh in-memory store: Review Notes and Review State are lost.
