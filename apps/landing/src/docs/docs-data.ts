@@ -32,16 +32,16 @@ export const RADAR_SHORTCUTS = [
 
 export const XRAY_MAPPING = [
   { visual: "District", metric: "Directory (<= 2 segments)" },
-  { visual: "Footprint", metric: "Non-empty LOC" },
-  { visual: "Height", metric: "90-day git churn" },
-  { visual: "Color", metric: "Risk Tier + active diff highlight" },
+  { visual: "Footprint", metric: "Non-empty LOC (clamped)" },
+  { visual: "Height", metric: "log(churn) + Risk Score" },
+  { visual: "Color", metric: "Risk Score ramp + diff roof" },
 ] as const;
 
 export const SIGNAL_WEIGHTS = [
   { name: "Git Churn", max: "25", thresholds: ">= 15: 25 · >= 8: 18 · >= 4: 10 · >= 2: 4" },
-  { name: "Size & Indentation", max: "20", thresholds: "LOC >= 500: 12 / >= 250: 7 / >= 120: 3 · Indent >= 8: 8 / >= 5: 4" },
-  { name: "Diff Magnitude", max: "25", thresholds: ">= 200: 20 · >= 80: 13 · >= 25: 6 · >= 1: 2 · >= 60% rewrite: +5" },
-  { name: "Test Pairing", max: "15", thresholds: "No paired test: 15 · Paired test untouched: 12 · Unchanged risky: 6" },
+  { name: "Size & Indentation", max: "20", thresholds: "LOC >= 500: 12 / >= 250: 7 / >= 120: 3 (no reason) · Max indent >= 8: 8 / >= 5: 4" },
+  { name: "Diff Magnitude", max: "25", thresholds: ">= 200: 20 · >= 80: 13 · >= 25: 6 · >= 1: 2 (no reason) · Rewrite (modified, >= 20 lines, >= 60% of LOC): +5" },
+  { name: "Test Pairing", max: "15", thresholds: "Changed, no paired test: 15 · Changed, paired test untouched: 12 · Unchanged, no paired test, churn >= 4 or LOC >= 120: 6" },
   { name: "Sensitive Zones", max: "20", thresholds: "1 match: 14 · 2+ matches: 20" },
 ] as const;
 

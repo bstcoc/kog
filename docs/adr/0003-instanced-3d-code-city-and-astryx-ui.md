@@ -14,5 +14,12 @@ For Codebase X-Ray, we render the repository as an interactive 3D Code City usin
 
 ## Consequences
 
-- A single `InstancedMesh` draw call keeps 5,000+ file buildings smooth at 60 fps while keeping the rendering module under our 300-line file cap.
+- Instanced rendering targets smooth 60 fps on 5,000+ file buildings while keeping the rendering module under our 300-line file cap.
 - Because 3D views can be less precise for text scanning, X-Ray always pairs the Code City with a keyboard-navigable ranked Hotspots list and `Cmd+K` search.
+
+## Implementation Status
+
+- The Hotspots view is a fixed, risk-ranked list (top 30 files with Risk Score `>= 30`, or churn `>= 2` and LOC `>= 120`), not an interactively sortable table.
+- The city uses separate `InstancedMesh` instances for district pads, buildings, and changed-file roof highlights rather than a single draw call.
+- Encoding as built: footprint is square-root scaled from LOC and clamped; height combines logarithmic churn with a Risk Score term (capped); colour interpolates the continuous Risk Score along the risk ramp.
+- 60 fps is a design target, not a measured guarantee.

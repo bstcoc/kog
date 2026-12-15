@@ -14,5 +14,9 @@ KOG ships as one compiled Rust binary (`kog`) that embeds the built frontend via
 
 ## Consequences
 
-- End users run `kog` or connect `kog mcp` with zero runtime dependencies and zero files written into the scanned repository.
+- End users run `kog` or connect `kog mcp` with no Node.js or Docker runtime and zero files written into the scanned repository. Git-derived signals (churn, Diff Scope, diffs) require the `git` executable; without it, KOG falls back to a reduced analysis (size, indentation, Test Pairing, Sensitive Zones) with no Diff Scope.
 - Adding a public landing/docs site later is a clean addition of `apps/web` (Next.js) in the existing Turborepo workspace, sharing `packages/ui` with `apps/app` (Vite).
+
+## Implementation Update
+
+- The public landing and docs site shipped as `apps/landing`, built with Vite + React (not Next.js) and sharing `@kog/ui` with `apps/app`. Its content is static, so Next.js was not needed; this supersedes the `apps/web` (Next.js) plan above.

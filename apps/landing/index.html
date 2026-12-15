@@ -98,7 +98,7 @@
                 "name": "Does KOG send source code to an LLM or the cloud?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. KOG scans and analyzes your code 100% locally in one Rust binary with zero LLM calls, zero cloud backend, zero telemetry, and zero writes to your repository. Its only outbound request is an optional HTTPS check against GitHub Releases for a newer kog version, which sends nothing about your code and is disabled with KOG_NO_UPDATE_CHECK=1."
+                  "text": "No. KOG scans and analyzes your code 100% locally in one Rust binary with zero LLM calls, zero cloud backend, zero telemetry, and zero writes to your repository. Its only outbound requests go to GitHub Releases: an automatic background check for a newer kog version while the UI runs (sends nothing about your code; disabled with KOG_NO_UPDATE_CHECK=1), and a release download only when you explicitly run kog update or click Update."
                 }
               },
               {
@@ -114,7 +114,7 @@
                 "name": "How do AI coding agents integrate with KOG?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Running kog mcp starts a built-in MCP stdio server exposing kog_diff_radar, kog_xray, kog_file_health, and kog_review_notes, bridging live human Review Notes to Claude Code, Cursor, ChatGPT, and Antigravity."
+                  "text": "Running kog mcp starts a built-in MCP stdio server exposing kog_diff_radar, kog_xray, kog_file_health, and kog_review_notes, bridging live human Review Notes to Claude Code, Cursor, Codex, and Antigravity."
                 }
               }
             ]
