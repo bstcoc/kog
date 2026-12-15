@@ -10,6 +10,9 @@ use std::sync::Arc;
 use std::thread;
 use tempfile::tempdir;
 
+#[path = "cli_integration/mcp_responses.rs"]
+mod mcp_responses;
+
 fn setup_git_fixture(root: &Path) {
     let run = |args: &[&str]| {
         let out = Command::new("git")
@@ -167,6 +170,7 @@ fn mcp_jsonrpc_exposes_all_four_tools() {
         "kog_file_health",
         json!({"path": "src/auth/login.ts"}),
     );
+    assert_eq!(health.get("diff_error"), Some(&Value::Null));
     assert_eq!(health["file"]["path"], "src/auth/login.ts");
     assert_eq!(health["notes"].as_array().expect("notes").len(), 1);
     assert!(health["diff"].as_str().expect("diff").contains("checked"));
@@ -230,6 +234,8 @@ fn mcp_bridges_review_notes_from_live_ui_server() {
         "kog_review_notes",
         json!({"action": "list"}),
     );
+    assert_eq!(listed["review_source"], "ui_bridge");
+    assert_eq!(listed["bridge_status"], "connected");
     assert_eq!(listed["count"], 1);
     assert_eq!(listed["notes"][0]["body"], "From live UI");
 
